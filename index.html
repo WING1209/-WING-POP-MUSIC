@@ -26,46 +26,6 @@
     touch-action: none;
   }
 
-  /* 縦向き警告オーバーレイ（スマホ横画面専用） */
-  #portrait-warning {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: linear-gradient(135deg, #1e1338, #0f0920);
-    z-index: 9999;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    padding: 24px;
-  }
-  .rotate-icon {
-    font-size: 3.5rem;
-    margin-bottom: 14px;
-    animation: tiltPhone 1.8s infinite ease-in-out;
-  }
-  @keyframes tiltPhone {
-    0%, 100% { transform: rotate(0deg); }
-    50% { transform: rotate(-90deg); }
-  }
-  .rotate-title {
-    font-family: 'Fredoka One', cursive;
-    font-size: 1.5rem;
-    color: #ffe600;
-    margin-bottom: 8px;
-  }
-  .rotate-desc {
-    font-size: 0.95rem;
-    color: #cbd5e1;
-    line-height: 1.5;
-  }
-  @media screen and (orientation: portrait) {
-    #portrait-warning {
-      display: flex;
-    }
-  }
-
-  /* 画面共通 */
   .screen {
     position: absolute;
     inset: 0;
@@ -95,12 +55,12 @@
   }
   @keyframes float {
     0%, 100% { transform: translateY(0) scale(1); }
-    50% { transform: translateY(-16px) scale(1.05); }
+    50% { transform: translateY(-18px) scale(1.06); }
   }
   .logo-container {
     text-align: center;
     z-index: 2;
-    padding: 10px 20px;
+    padding: 16px 20px;
     animation: popIn 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275);
   }
   @keyframes popIn {
@@ -109,28 +69,28 @@
   }
   .logo-main {
     font-family: 'Fredoka One', cursive;
-    font-size: clamp(3rem, 10vw, 4.8rem);
+    font-size: clamp(3.4rem, 14vw, 5.2rem);
     letter-spacing: 5px;
     color: #fff;
-    text-shadow: 0 5px 0 #ff2a85, 0 10px 25px rgba(0,0,0,0.45);
+    text-shadow: 0 6px 0 #ff2a85, 0 12px 26px rgba(0,0,0,0.45);
     line-height: 1;
   }
   .logo-sub {
     font-family: 'Fredoka One', cursive;
-    font-size: clamp(1rem, 3vw, 1.4rem);
+    font-size: clamp(1.05rem, 4.2vw, 1.45rem);
     color: #ffe600;
     background: rgba(0, 0, 0, 0.38);
-    padding: 4px 18px;
+    padding: 5px 20px;
     border-radius: 30px;
     display: inline-block;
-    margin-top: 8px;
+    margin-top: 10px;
     letter-spacing: 2px;
     border: 2px solid #ffe600;
   }
   .start-blink {
-    margin-top: 22px;
+    margin-top: 44px;
     font-family: 'Fredoka One', cursive;
-    font-size: clamp(1.2rem, 3.5vw, 1.6rem);
+    font-size: clamp(1.3rem, 5vw, 1.7rem);
     letter-spacing: 4px;
     color: #fff;
     text-shadow: 0 0 10px #fff, 0 0 20px #ff2a85;
@@ -142,23 +102,26 @@
     50% { opacity: 0.2; transform: scale(0.95); }
   }
 
-  /* ==================== 2. メニュー画面（横画面最適化） ==================== */
+  /* ==================== 2. メニュー画面（縦・横レスポンシブ） ==================== */
   #menu-screen {
     background: linear-gradient(180deg, #1e1338 0%, #0f0920 100%);
-    padding: 8px 18px;
+    padding: 12px 16px;
     justify-content: space-between;
+    overflow-y: auto;
   }
   .menu-top-bar {
     width: 100%;
-    max-width: 960px;
+    max-width: 920px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
   }
   .menu-header {
     font-family: 'Fredoka One', cursive;
-    font-size: 1.25rem;
+    font-size: 1.35rem;
     color: #ff6b9d;
     text-shadow: 0 2px 10px rgba(255, 107, 157, 0.5);
   }
@@ -166,36 +129,44 @@
     background: rgba(255, 230, 0, 0.14);
     border: 1px solid rgba(255, 230, 0, 0.5);
     color: #ffe600;
-    font-size: 0.75rem;
+    font-size: 0.72rem;
     font-weight: bold;
-    padding: 4px 12px;
+    padding: 4px 10px;
     border-radius: 20px;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
     white-space: nowrap;
   }
 
   .menu-grid {
     width: 100%;
-    max-width: 960px;
-    display: grid;
-    grid-template-columns: 1fr 1fr 1.15fr;
-    gap: 10px;
-    align-items: stretch;
+    max-width: 920px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
     flex: 1;
-    margin: 6px 0;
-    max-height: calc(100% - 92px);
+    justify-content: center;
   }
+  @media screen and (orientation: landscape) and (max-height: 540px) {
+    .menu-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.1fr;
+      gap: 10px;
+    }
+  }
+
   .menu-col {
     display: flex;
     flex-direction: column;
     gap: 8px;
-    justify-content: center;
   }
   .menu-box {
     width: 100%;
     background: rgba(255, 255, 255, 0.08);
     border: 1px solid rgba(255, 255, 255, 0.15);
     border-radius: 12px;
-    padding: 8px 11px;
+    padding: 9px 12px;
   }
   .menu-label {
     font-size: 0.76rem;
@@ -212,7 +183,7 @@
   }
   .select-btn {
     flex: 1;
-    padding: 7px 4px;
+    padding: 8px 4px;
     border: 2px solid rgba(255, 255, 255, 0.2);
     background: rgba(0, 0, 0, 0.35);
     color: #fff;
@@ -228,7 +199,6 @@
     box-shadow: 0 0 10px rgba(255, 42, 133, 0.55);
   }
 
-  /* スライダー */
   .slider-row {
     display: flex;
     align-items: center;
@@ -241,18 +211,18 @@
   }
   .slider-val {
     font-family: 'Fredoka One', cursive;
-    font-size: 0.82rem;
+    font-size: 0.8rem;
     color: #ffe600;
-    min-width: 56px;
+    min-width: 54px;
     text-align: right;
   }
   .mini-toggle {
     background: rgba(255, 255, 255, 0.12);
     border: 1px solid rgba(255, 255, 255, 0.25);
     color: #fff;
-    font-size: 0.72rem;
+    font-size: 0.7rem;
     font-weight: bold;
-    padding: 3px 8px;
+    padding: 2px 8px;
     border-radius: 6px;
     cursor: pointer;
   }
@@ -261,7 +231,6 @@
     border-color: #6ee7b7;
   }
 
-  /* 音源選択 */
   .source-area {
     margin-top: 6px;
   }
@@ -312,14 +281,15 @@
 
   .play-start-btn {
     width: 100%;
-    max-width: 960px;
-    padding: 9px;
+    max-width: 920px;
+    padding: 12px;
+    margin-top: 8px;
     border: none;
-    border-radius: 24px;
+    border-radius: 26px;
     background: linear-gradient(90deg, #00f2fe 0%, #4facfe 50%, #ff2a85 100%);
     color: #fff;
     font-family: 'Fredoka One', cursive;
-    font-size: 1.15rem;
+    font-size: 1.2rem;
     letter-spacing: 2px;
     box-shadow: 0 4px 16px rgba(79, 172, 254, 0.45);
     cursor: pointer;
@@ -327,7 +297,7 @@
 
   /* ==================== 3. ゲーム画面 ==================== */
   #game-screen {
-    background: #000;
+    background: #050714;
   }
   #bg-media-container {
     position: absolute;
@@ -335,7 +305,7 @@
     width: 100%;
     height: 100%;
     z-index: 1;
-    opacity: 0.45;
+    opacity: 0.35;
     pointer-events: none;
     overflow: hidden;
     display: flex;
@@ -366,9 +336,9 @@
 
   .game-hud {
     position: absolute;
-    top: 8px;
-    left: 14px;
-    right: 14px;
+    top: 10px;
+    left: 12px;
+    right: 12px;
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
@@ -376,17 +346,17 @@
     pointer-events: none;
   }
   .score-box {
-    background: rgba(15, 10, 35, 0.72);
+    background: rgba(15, 10, 35, 0.75);
     padding: 6px 12px;
     border-radius: 12px;
-    border: 1px solid rgba(255,255,255,0.16);
-    min-width: 165px;
+    border: 1px solid rgba(255,255,255,0.18);
+    min-width: 150px;
   }
   .score-title-row {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    font-size: 0.66rem;
+    font-size: 0.65rem;
     color: #38bdf8;
     font-weight: bold;
   }
@@ -396,7 +366,7 @@
     font-weight: 900;
     padding: 1px 6px;
     border-radius: 6px;
-    font-size: 0.62rem;
+    font-size: 0.6rem;
     display: none;
   }
   .fever-badge.active {
@@ -409,12 +379,12 @@
   }
   .score-val {
     font-family: 'Fredoka One', cursive;
-    font-size: 1.3rem;
+    font-size: 1.25rem;
     text-shadow: 0 2px 8px rgba(0,0,0,0.8);
   }
   .fever-gauge-wrap {
     width: 100%;
-    height: 6px;
+    height: 5px;
     background: rgba(255,255,255,0.15);
     border-radius: 4px;
     overflow: hidden;
@@ -427,7 +397,7 @@
     transition: width 0.1s linear;
   }
   .audio-status {
-    font-size: 0.62rem;
+    font-size: 0.6rem;
     color: #a5b4fc;
     margin-top: 3px;
   }
@@ -436,9 +406,9 @@
     background: rgba(255, 255, 255, 0.18);
     border: 1px solid rgba(255, 255, 255, 0.35);
     color: #fff;
-    padding: 7px 14px;
+    padding: 7px 12px;
     border-radius: 10px;
-    font-size: 0.78rem;
+    font-size: 0.76rem;
     font-weight: bold;
   }
 
@@ -447,21 +417,28 @@
     background: rgba(15, 10, 35, 0.92);
     backdrop-filter: blur(8px);
     z-index: 20;
-    padding: 12px 22px;
+    padding: 14px 18px;
   }
   .result-card {
     width: 100%;
-    max-width: 800px;
+    max-width: 780px;
     background: linear-gradient(145deg, #251a4a, #150e2e);
     border: 2px solid #ff6b9d;
     border-radius: 22px;
-    padding: 16px 22px;
-    display: grid;
-    grid-template-columns: 1fr 1.15fr;
-    gap: 18px;
-    align-items: center;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
     box-shadow: 0 10px 40px rgba(0,0,0,0.75);
     animation: popIn 0.35s ease-out;
+  }
+  @media screen and (orientation: landscape) and (max-height: 540px) {
+    .result-card {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 18px;
+      align-items: center;
+    }
   }
   .result-left {
     text-align: center;
@@ -490,7 +467,7 @@
   .best-tag {
     font-size: 0.75rem;
     color: #ffe600;
-    margin-top: 4px;
+    margin-top: 3px;
     font-weight: bold;
   }
   .stats-grid {
@@ -514,7 +491,7 @@
   }
   .popup-btn {
     flex: 1;
-    padding: 10px 6px;
+    padding: 11px 6px;
     border: none;
     border-radius: 10px;
     font-weight: 900;
@@ -535,18 +512,11 @@
 </head>
 <body>
 
-  <!-- スマホ横向き案内オーバーレイ -->
-  <div id="portrait-warning">
-    <div class="rotate-icon">📱</div>
-    <div class="rotate-title">画面を横向きにしてください</div>
-    <div class="rotate-desc">「WING ～POP MUSIC～」は<br>スマホ横画面（ランドスケープ）専用です。</div>
-  </div>
-
   <!-- 1. タイトル画面 -->
   <div id="title-screen" class="screen active" onclick="goToMenu()">
-    <div class="bg-deco" style="width:160px; height:160px; top:8%; left:-30px;"></div>
-    <div class="bg-deco" style="width:200px; height:200px; bottom:10%; right:-40px; animation-delay: 2s;"></div>
-    <div class="bg-deco" style="width:80px; height:80px; top:18%; right:16%; animation-delay: 1s;"></div>
+    <div class="bg-deco" style="width:170px; height:170px; top:8%; left:-40px;"></div>
+    <div class="bg-deco" style="width:220px; height:220px; bottom:10%; right:-50px; animation-delay: 2s;"></div>
+    <div class="bg-deco" style="width:85px; height:85px; top:18%; right:16%; animation-delay: 1s;"></div>
 
     <div class="logo-container">
       <div class="logo-main">WING</div>
@@ -563,7 +533,6 @@
     </div>
 
     <div class="menu-grid">
-      <!-- 左カラム：ボタン数・難易度 -->
       <div class="menu-col">
         <div class="menu-box">
           <span class="menu-label">🎹 ボタン数（レーン数）</span>
@@ -584,7 +553,6 @@
         </div>
       </div>
 
-      <!-- 中カラム：スキン・Hi-SPEED・判定オフセット＆キー音 -->
       <div class="menu-col">
         <div class="menu-box">
           <span class="menu-label">🎨 鍵盤スキン</span>
@@ -613,7 +581,6 @@
         </div>
       </div>
 
-      <!-- 右カラム：ゲームモード（音源） -->
       <div class="menu-col">
         <div class="menu-box" style="flex:1; display:flex; flex-direction:column; justify-content:center;">
           <span class="menu-label">🎵 ゲームモード（無音判定＆リズム連動）</span>
@@ -627,7 +594,7 @@
               📁 タップしてMP3 / WAV等を選択
             </label>
             <input type="file" id="audio-file-input" accept="audio/*,video/*">
-            <div class="url-note">※無音時はノーツを生成せず、ビート・音量に合わせて自動生成します。</div>
+            <div class="url-note">※タップ／長押し半透明帯／左右スライド対応。無音時は自動スキップします。</div>
           </div>
 
           <div id="mode-url-area" class="source-area" style="display:none;">
@@ -701,7 +668,7 @@
   const config = {
     lanes: 4,
     difficulty: 'easy',
-    skin: 'piano',      // piano, neon, retro
+    skin: 'piano',
     speedMult: 1.0,
     offsetMs: 0,
     keySE: true,
@@ -716,7 +683,7 @@
     combo: 0,
     maxCombo: 0,
     lastMilestoneCombo: 0,
-    feverGauge: 0,      // 0〜100
+    feverGauge: 0,
     isFever: false,
     feverTimer: 0,
     stats: { perfect: 0, great: 0, good: 0, miss: 0 },
@@ -725,6 +692,7 @@
     judgements: [],
     lanePressed: [],
     laneFlash: [],
+    touchLaneMap: new Map(), // identifier -> laneIndex
     lastSpawnTime: 0,
     startTime: 0,
     duration: 90000,
@@ -733,93 +701,137 @@
     lastBeatTime: 0
   };
 
-  // スキン別の鍵盤カラー定義
   const SKIN_PALETTES = {
     piano: {
-      bg: 'rgba(10, 8, 28, 0.80)',
-      line: '#ff2a85',
+      bg: 'rgba(12, 16, 32, 0.84)',
+      sideBg: 'rgba(180, 215, 235, 0.22)',
+      line: '#38bdf8',
       4: [
-        { key: '#f8fafc', note: '#38bdf8', glow: 'rgba(56, 189, 248, 0.75)' },
-        { key: '#e2e8f0', note: '#ff2a85', glow: 'rgba(255, 42, 133, 0.75)' },
-        { key: '#e2e8f0', note: '#ff2a85', glow: 'rgba(255, 42, 133, 0.75)' },
-        { key: '#f8fafc', note: '#38bdf8', glow: 'rgba(56, 189, 248, 0.75)' }
+        { key: '#f8fafc', note: '#38bdf8', longFill: 'rgba(56, 189, 248, 0.42)', slideFill: 'rgba(255, 230, 0, 0.45)', glow: 'rgba(56, 189, 248, 0.75)' },
+        { key: '#e2e8f0', note: '#a855f7', longFill: 'rgba(168, 85, 247, 0.42)', slideFill: 'rgba(255, 138, 0, 0.48)', glow: 'rgba(168, 85, 247, 0.75)' },
+        { key: '#e2e8f0', note: '#ff2a85', longFill: 'rgba(255, 42, 133, 0.42)', slideFill: 'rgba(255, 230, 0, 0.48)', glow: 'rgba(255, 42, 133, 0.75)' },
+        { key: '#f8fafc', note: '#22d3ee', longFill: 'rgba(34, 211, 238, 0.42)', slideFill: 'rgba(255, 180, 0, 0.48)', glow: 'rgba(34, 211, 238, 0.75)' }
       ],
       5: [
-        { key: '#f8fafc', note: '#38bdf8', glow: 'rgba(56, 189, 248, 0.75)' },
-        { key: '#e2e8f0', note: '#ff2a85', glow: 'rgba(255, 42, 133, 0.75)' },
-        { key: '#fef08a', note: '#eab308', glow: 'rgba(234, 179, 8, 0.85)' },
-        { key: '#e2e8f0', note: '#ff2a85', glow: 'rgba(255, 42, 133, 0.75)' },
-        { key: '#f8fafc', note: '#38bdf8', glow: 'rgba(56, 189, 248, 0.75)' }
+        { key: '#f8fafc', note: '#38bdf8', longFill: 'rgba(56, 189, 248, 0.42)', slideFill: 'rgba(255, 230, 0, 0.45)', glow: 'rgba(56, 189, 248, 0.75)' },
+        { key: '#e2e8f0', note: '#a855f7', longFill: 'rgba(168, 85, 247, 0.42)', slideFill: 'rgba(255, 138, 0, 0.48)', glow: 'rgba(168, 85, 247, 0.75)' },
+        { key: '#fef08a', note: '#facc15', longFill: 'rgba(250, 204, 21, 0.45)', slideFill: 'rgba(56, 189, 248, 0.45)', glow: 'rgba(250, 204, 21, 0.85)' },
+        { key: '#e2e8f0', note: '#ff2a85', longFill: 'rgba(255, 42, 133, 0.42)', slideFill: 'rgba(255, 230, 0, 0.48)', glow: 'rgba(255, 42, 133, 0.75)' },
+        { key: '#f8fafc', note: '#22d3ee', longFill: 'rgba(34, 211, 238, 0.42)', slideFill: 'rgba(255, 180, 0, 0.48)', glow: 'rgba(34, 211, 238, 0.75)' }
       ],
       6: [
-        { key: '#f8fafc', note: '#38bdf8', glow: 'rgba(56, 189, 248, 0.75)' },
-        { key: '#e2e8f0', note: '#ff2a85', glow: 'rgba(255, 42, 133, 0.75)' },
-        { key: '#f8fafc', note: '#a855f7', glow: 'rgba(168, 85, 247, 0.75)' },
-        { key: '#f8fafc', note: '#a855f7', glow: 'rgba(168, 85, 247, 0.75)' },
-        { key: '#e2e8f0', note: '#ff2a85', glow: 'rgba(255, 42, 133, 0.75)' },
-        { key: '#f8fafc', note: '#38bdf8', glow: 'rgba(56, 189, 248, 0.75)' }
+        { key: '#f8fafc', note: '#38bdf8', longFill: 'rgba(56, 189, 248, 0.42)', slideFill: 'rgba(255, 230, 0, 0.45)', glow: 'rgba(56, 189, 248, 0.75)' },
+        { key: '#e2e8f0', note: '#a855f7', longFill: 'rgba(168, 85, 247, 0.42)', slideFill: 'rgba(255, 138, 0, 0.48)', glow: 'rgba(168, 85, 247, 0.75)' },
+        { key: '#f8fafc', note: '#34d399', longFill: 'rgba(52, 211, 153, 0.42)', slideFill: 'rgba(255, 230, 0, 0.45)', glow: 'rgba(52, 211, 153, 0.75)' },
+        { key: '#f8fafc', note: '#34d399', longFill: 'rgba(52, 211, 153, 0.42)', slideFill: 'rgba(255, 230, 0, 0.45)', glow: 'rgba(52, 211, 153, 0.75)' },
+        { key: '#e2e8f0', note: '#ff2a85', longFill: 'rgba(255, 42, 133, 0.42)', slideFill: 'rgba(255, 138, 0, 0.48)', glow: 'rgba(255, 42, 133, 0.75)' },
+        { key: '#f8fafc', note: '#22d3ee', longFill: 'rgba(34, 211, 238, 0.42)', slideFill: 'rgba(255, 230, 0, 0.45)', glow: 'rgba(34, 211, 238, 0.75)' }
       ]
     },
     neon: {
-      bg: 'rgba(5, 10, 24, 0.84)',
-      line: '#00f2fe',
+      bg: 'rgba(8, 10, 26, 0.86)',
+      sideBg: 'rgba(20, 10, 45, 0.35)',
+      line: '#ff5500',
       4: [
-        { key: '#0f172a', note: '#00f2fe', glow: 'rgba(0, 242, 254, 0.8)' },
-        { key: '#1e1b4b', note: '#f43f5e', glow: 'rgba(244, 63, 94, 0.8)' },
-        { key: '#1e1b4b', note: '#f43f5e', glow: 'rgba(244, 63, 94, 0.8)' },
-        { key: '#0f172a', note: '#00f2fe', glow: 'rgba(0, 242, 254, 0.8)' }
+        { key: '#1e293b', note: '#ff4500', longFill: 'rgba(255, 69, 0, 0.44)', slideFill: 'rgba(255, 215, 0, 0.48)', glow: 'rgba(255, 69, 0, 0.8)' },
+        { key: '#1e1b4b', note: '#ff7b00', longFill: 'rgba(255, 123, 0, 0.44)', slideFill: 'rgba(255, 235, 59, 0.50)', glow: 'rgba(255, 123, 0, 0.8)' },
+        { key: '#1e1b4b', note: '#ff9800', longFill: 'rgba(255, 152, 0, 0.44)', slideFill: 'rgba(255, 235, 59, 0.50)', glow: 'rgba(255, 152, 0, 0.8)' },
+        { key: '#1e293b', note: '#ffbe0b', longFill: 'rgba(255, 190, 11, 0.44)', slideFill: 'rgba(255, 100, 0, 0.50)', glow: 'rgba(255, 190, 11, 0.8)' }
       ],
       5: [
-        { key: '#0f172a', note: '#00f2fe', glow: 'rgba(0, 242, 254, 0.8)' },
-        { key: '#1e1b4b', note: '#f43f5e', glow: 'rgba(244, 63, 94, 0.8)' },
-        { key: '#172554', note: '#facc15', glow: 'rgba(250, 204, 21, 0.85)' },
-        { key: '#1e1b4b', note: '#f43f5e', glow: 'rgba(244, 63, 94, 0.8)' },
-        { key: '#0f172a', note: '#00f2fe', glow: 'rgba(0, 242, 254, 0.8)' }
+        { key: '#1e293b', note: '#ff4500', longFill: 'rgba(255, 69, 0, 0.44)', slideFill: 'rgba(255, 215, 0, 0.48)', glow: 'rgba(255, 69, 0, 0.8)' },
+        { key: '#1e1b4b', note: '#ff7b00', longFill: 'rgba(255, 123, 0, 0.44)', slideFill: 'rgba(255, 235, 59, 0.50)', glow: 'rgba(255, 123, 0, 0.8)' },
+        { key: '#27272a', note: '#ffe600', longFill: 'rgba(255, 230, 0, 0.46)', slideFill: 'rgba(255, 80, 0, 0.50)', glow: 'rgba(255, 230, 0, 0.85)' },
+        { key: '#1e1b4b', note: '#ff9800', longFill: 'rgba(255, 152, 0, 0.44)', slideFill: 'rgba(255, 235, 59, 0.50)', glow: 'rgba(255, 152, 0, 0.8)' },
+        { key: '#1e293b', note: '#ffbe0b', longFill: 'rgba(255, 190, 11, 0.44)', slideFill: 'rgba(255, 100, 0, 0.50)', glow: 'rgba(255, 190, 11, 0.8)' }
       ],
       6: [
-        { key: '#0f172a', note: '#00f2fe', glow: 'rgba(0, 242, 254, 0.8)' },
-        { key: '#1e1b4b', note: '#f43f5e', glow: 'rgba(244, 63, 94, 0.8)' },
-        { key: '#2e1065', note: '#c084fc', glow: 'rgba(192, 132, 252, 0.8)' },
-        { key: '#2e1065', note: '#c084fc', glow: 'rgba(192, 132, 252, 0.8)' },
-        { key: '#1e1b4b', note: '#f43f5e', glow: 'rgba(244, 63, 94, 0.8)' },
-        { key: '#0f172a', note: '#00f2fe', glow: 'rgba(0, 242, 254, 0.8)' }
+        { key: '#1e293b', note: '#ff4500', longFill: 'rgba(255, 69, 0, 0.44)', slideFill: 'rgba(255, 215, 0, 0.48)', glow: 'rgba(255, 69, 0, 0.8)' },
+        { key: '#1e1b4b', note: '#ff7b00', longFill: 'rgba(255, 123, 0, 0.44)', slideFill: 'rgba(255, 235, 59, 0.50)', glow: 'rgba(255, 123, 0, 0.8)' },
+        { key: '#2e1065', note: '#ff9800', longFill: 'rgba(255, 152, 0, 0.44)', slideFill: 'rgba(255, 235, 59, 0.50)', glow: 'rgba(255, 152, 0, 0.8)' },
+        { key: '#2e1065', note: '#ff9800', longFill: 'rgba(255, 152, 0, 0.44)', slideFill: 'rgba(255, 235, 59, 0.50)', glow: 'rgba(255, 152, 0, 0.8)' },
+        { key: '#1e1b4b', note: '#ff7b00', longFill: 'rgba(255, 123, 0, 0.44)', slideFill: 'rgba(255, 235, 59, 0.50)', glow: 'rgba(255, 123, 0, 0.8)' },
+        { key: '#1e293b', note: '#ffbe0b', longFill: 'rgba(255, 190, 11, 0.44)', slideFill: 'rgba(255, 100, 0, 0.50)', glow: 'rgba(255, 190, 11, 0.8)' }
       ]
     },
     retro: {
-      bg: 'rgba(28, 12, 34, 0.82)',
+      bg: 'rgba(28, 12, 34, 0.84)',
+      sideBg: 'rgba(255, 230, 0, 0.12)',
       line: '#ffe600',
       4: [
-        { key: '#fde68a', note: '#ef4444', glow: 'rgba(239, 68, 68, 0.75)' },
-        { key: '#fbcfe8', note: '#10b981', glow: 'rgba(16, 185, 129, 0.75)' },
-        { key: '#fbcfe8', note: '#10b981', glow: 'rgba(16, 185, 129, 0.75)' },
-        { key: '#fde68a', note: '#ef4444', glow: 'rgba(239, 68, 68, 0.75)' }
+        { key: '#fde68a', note: '#ef4444', longFill: 'rgba(239, 68, 68, 0.42)', slideFill: 'rgba(255, 230, 0, 0.48)', glow: 'rgba(239, 68, 68, 0.75)' },
+        { key: '#fbcfe8', note: '#10b981', longFill: 'rgba(16, 185, 129, 0.42)', slideFill: 'rgba(255, 230, 0, 0.48)', glow: 'rgba(16, 185, 129, 0.75)' },
+        { key: '#fbcfe8', note: '#3b82f6', longFill: 'rgba(59, 130, 246, 0.42)', slideFill: 'rgba(255, 230, 0, 0.48)', glow: 'rgba(59, 130, 246, 0.75)' },
+        { key: '#fde68a', note: '#f97316', longFill: 'rgba(249, 115, 22, 0.42)', slideFill: 'rgba(255, 230, 0, 0.48)', glow: 'rgba(249, 115, 22, 0.75)' }
       ],
       5: [
-        { key: '#fde68a', note: '#ef4444', glow: 'rgba(239, 68, 68, 0.75)' },
-        { key: '#fbcfe8', note: '#10b981', glow: 'rgba(16, 185, 129, 0.75)' },
-        { key: '#bae6fd', note: '#f97316', glow: 'rgba(249, 115, 22, 0.85)' },
-        { key: '#fbcfe8', note: '#10b981', glow: 'rgba(16, 185, 129, 0.75)' },
-        { key: '#fde68a', note: '#ef4444', glow: 'rgba(239, 68, 68, 0.75)' }
+        { key: '#fde68a', note: '#ef4444', longFill: 'rgba(239, 68, 68, 0.42)', slideFill: 'rgba(255, 230, 0, 0.48)', glow: 'rgba(239, 68, 68, 0.75)' },
+        { key: '#fbcfe8', note: '#10b981', longFill: 'rgba(16, 185, 129, 0.42)', slideFill: 'rgba(255, 230, 0, 0.48)', glow: 'rgba(16, 185, 129, 0.75)' },
+        { key: '#bae6fd', note: '#f97316', longFill: 'rgba(249, 115, 22, 0.45)', slideFill: 'rgba(56, 189, 248, 0.48)', glow: 'rgba(249, 115, 22, 0.85)' },
+        { key: '#fbcfe8', note: '#3b82f6', longFill: 'rgba(59, 130, 246, 0.42)', slideFill: 'rgba(255, 230, 0, 0.48)', glow: 'rgba(59, 130, 246, 0.75)' },
+        { key: '#fde68a', note: '#a855f7', longFill: 'rgba(168, 85, 247, 0.42)', slideFill: 'rgba(255, 230, 0, 0.48)', glow: 'rgba(168, 85, 247, 0.75)' }
       ],
       6: [
-        { key: '#fde68a', note: '#ef4444', glow: 'rgba(239, 68, 68, 0.75)' },
-        { key: '#fbcfe8', note: '#10b981', glow: 'rgba(16, 185, 129, 0.75)' },
-        { key: '#ddd6fe', note: '#f59e0b', glow: 'rgba(245, 158, 11, 0.75)' },
-        { key: '#ddd6fe', note: '#f59e0b', glow: 'rgba(245, 158, 11, 0.75)' },
-        { key: '#fbcfe8', note: '#10b981', glow: 'rgba(16, 185, 129, 0.75)' },
-        { key: '#fde68a', note: '#ef4444', glow: 'rgba(239, 68, 68, 0.75)' }
+        { key: '#fde68a', note: '#ef4444', longFill: 'rgba(239, 68, 68, 0.42)', slideFill: 'rgba(255, 230, 0, 0.48)', glow: 'rgba(239, 68, 68, 0.75)' },
+        { key: '#fbcfe8', note: '#10b981', longFill: 'rgba(16, 185, 129, 0.42)', slideFill: 'rgba(255, 230, 0, 0.48)', glow: 'rgba(16, 185, 129, 0.75)' },
+        { key: '#ddd6fe', note: '#f59e0b', longFill: 'rgba(245, 158, 11, 0.42)', slideFill: 'rgba(255, 230, 0, 0.48)', glow: 'rgba(245, 158, 11, 0.75)' },
+        { key: '#ddd6fe', note: '#f59e0b', longFill: 'rgba(245, 158, 11, 0.42)', slideFill: 'rgba(255, 230, 0, 0.48)', glow: 'rgba(245, 158, 11, 0.75)' },
+        { key: '#fbcfe8', note: '#3b82f6', longFill: 'rgba(59, 130, 246, 0.42)', slideFill: 'rgba(255, 230, 0, 0.48)', glow: 'rgba(59, 130, 246, 0.75)' },
+        { key: '#fde68a', note: '#a855f7', longFill: 'rgba(168, 85, 247, 0.42)', slideFill: 'rgba(255, 230, 0, 0.48)', glow: 'rgba(168, 85, 247, 0.75)' }
       ]
     }
   };
 
+  // 進行度 t (0.0=奥の上端 〜 1.0=手前の判定ライン) ベースの速度設定
   const DIFF_SETTINGS = {
-    easy:   { baseSpeed: 450, minGap: 480, onsetDelta: 0.085, silenceThresh: 0.018, doubleChance: 0.16, longChance: 0.28, longMin: 140, longMax: 240 },
-    normal: { baseSpeed: 640, minGap: 320, onsetDelta: 0.065, silenceThresh: 0.015, doubleChance: 0.34, longChance: 0.36, longMin: 160, longMax: 300 },
-    hard:   { baseSpeed: 840, minGap: 210, onsetDelta: 0.048, silenceThresh: 0.012, doubleChance: 0.50, longChance: 0.44, longMin: 180, longMax: 360 }
+    easy:   { baseProgSpeed: 0.72, minGap: 520, onsetDelta: 0.085, silenceThresh: 0.018, doubleChance: 0.15, longChance: 0.25, slideChance: 0.22, durMin: 0.34, durMax: 0.56 },
+    normal: { baseProgSpeed: 1.02, minGap: 350, onsetDelta: 0.065, silenceThresh: 0.015, doubleChance: 0.32, longChance: 0.30, slideChance: 0.30, durMin: 0.36, durMax: 0.62 },
+    hard:   { baseProgSpeed: 1.35, minGap: 230, onsetDelta: 0.048, silenceThresh: 0.012, doubleChance: 0.48, longChance: 0.34, slideChance: 0.36, durMin: 0.38, durMax: 0.68 }
   };
 
+  /* ==================== 「ハ」の字（台形パースペクティブ）座標計算 ==================== */
+  function getPerspectiveGeometry(w, h) {
+    const isLandscape = w > h;
+
+    // 縦画面・横画面それぞれの画面サイズに合わせて奥行き・横幅を最適化
+    const topY = isLandscape ? Math.max(46, h * 0.09) : Math.max(82, h * 0.13);
+    const hitY = isLandscape ? h - Math.max(54, h * 0.14) : h - Math.max(115, h * 0.18);
+    const bottomY = h;
+
+    const topWidth = isLandscape
+      ? Math.min(w * 0.24, 210)
+      : Math.min(w * 0.36, 170);
+
+    const bottomWidth = isLandscape
+      ? Math.min(w * 0.74, 760)
+      : Math.min(w * 0.94, 480);
+
+    // 進行度 p (0=上端, 1=判定ライン, >1=判定ライン通過後〜画面下端)
+    function getLaneBoundsAtP(p, laneIndex) {
+      const topLeft = (w - topWidth) * 0.5;
+      const botLeft = (w - bottomWidth) * 0.5;
+      const curLeft = topLeft + (botLeft - topLeft) * p;
+      const curWidth = topWidth + (bottomWidth - topWidth) * p;
+      const laneW = curWidth / config.lanes;
+      const x1 = curLeft + laneIndex * laneW;
+      const x2 = x1 + laneW;
+      const y = topY + (hitY - topY) * p;
+      return { x1, x2, cx: (x1 + x2) * 0.5, w: laneW, y };
+    }
+
+    // 画面X座標（判定ライン付近）から最も近いレーン番号を返す（スライド操作用）
+    function getNearestLaneAtX(clientX) {
+      const botLeft = (w - bottomWidth) * 0.5;
+      const laneW = bottomWidth / config.lanes;
+      const rawLane = Math.floor((clientX - botLeft) / laneW);
+      return Math.max(0, Math.min(config.lanes - 1, rawLane));
+    }
+
+    return { w, h, isLandscape, topY, hitY, bottomY, topWidth, bottomWidth, getLaneBoundsAtP, getNearestLaneAtX };
+  }
+
   /* ==================== ハイスコア保存（localStorage） ==================== */
-  const STORAGE_KEY = 'WING_POP_MUSIC_RECORDS_V1';
+  const STORAGE_KEY = 'WING_POP_MUSIC_RECORDS_V2';
 
   function getRecordKey() {
     const title = (config.trackTitle || 'DEFAULT').slice(0, 30);
@@ -920,13 +932,11 @@
     return audioCtx;
   }
 
-  // 鍵盤タップ時のキー音（ポップなシンセ音）
   function playKeySE(laneIndex, hitType) {
     if (!config.keySE) return;
     try {
       const ctxAudio = ensureAudioContext();
       const now = ctxAudio.currentTime;
-      // レーンごとのペンタトニック音階（Hz）
       const scale = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50];
       const freq = scale[laneIndex % scale.length] * (hitType === 'PERFECT' ? 1.0 : 0.96);
 
@@ -1191,12 +1201,12 @@
         bgCtx.save();
         bgCtx.globalAlpha = Math.min(1, bgBanner.life * 1.4);
         bgCtx.textAlign = 'center';
-        bgCtx.font = '900 1.2rem "Fredoka One", "M PLUS Rounded 1c", sans-serif';
+        bgCtx.font = '900 1.15rem "Fredoka One", "M PLUS Rounded 1c", sans-serif';
         bgCtx.fillStyle = '#ffe600';
-        bgCtx.strokeStyle = 'rgba(0,0,0,0.75)';
+        bgCtx.strokeStyle = 'rgba(0,0,0,0.78)';
         bgCtx.lineWidth = 4;
-        bgCtx.strokeText(bgBanner.text, w * 0.5, h * 0.16);
-        bgCtx.fillText(bgBanner.text, w * 0.5, h * 0.16);
+        bgCtx.strokeText(bgBanner.text, w * 0.5, h * 0.11);
+        bgCtx.fillText(bgBanner.text, w * 0.5, h * 0.11);
         bgCtx.restore();
       }
     }
@@ -1374,7 +1384,7 @@
     }
   }
 
-  /* ==================== ゲームエンジン ==================== */
+  /* ==================== ゲームエンジン（ハの字パースペクティブ＆スライド対応） ==================== */
   const canvas = document.getElementById('game-canvas');
   const ctx = canvas.getContext('2d');
   let animFrameId = null;
@@ -1409,6 +1419,7 @@
       judgements: [],
       lanePressed: new Array(config.lanes).fill(false),
       laneFlash: new Array(config.lanes).fill(0),
+      touchLaneMap: new Map(),
       lastSpawnTime: performance.now(),
       startTime: performance.now(),
       duration: 90000,
@@ -1428,13 +1439,13 @@
     gameLoop(performance.now());
   }
 
+  // ノーツ生成（通常タップ / ロングトーン長押し / 左右スライド）
   function spawnNotesFromAudio(now) {
     const diff = DIFF_SETTINGS[config.difficulty];
     const elapsedSinceSpawn = now - gameState.lastSpawnTime;
     if (elapsedSinceSpawn < diff.minGap) return;
 
     const { energy, onset, isSilent } = analyzeAudioFrame();
-
     if (gameState.audioReactive && isSilent) {
       return;
     }
@@ -1447,7 +1458,7 @@
         shouldSpawn = true;
       }
     } else {
-      const bpmInterval = config.difficulty === 'easy' ? 620 : config.difficulty === 'normal' ? 420 : 280;
+      const bpmInterval = config.difficulty === 'easy' ? 640 : config.difficulty === 'normal' ? 440 : 300;
       if (now - gameState.lastBeatTime >= bpmInterval) {
         shouldSpawn = true;
         gameState.lastBeatTime = now;
@@ -1457,9 +1468,13 @@
     if (!shouldSpawn) return;
     gameState.lastSpawnTime = now;
 
+    // すでに長押し/スライド帯が上部に展開中のレーンを除外
     const busyLanes = new Set();
     gameState.notes.forEach(n => {
-      if (n.isLong && n.y - n.length < 90) busyLanes.add(n.lane);
+      if ((n.type === 'long' || n.type === 'slide') && (n.headP - n.durP) < 0.35) {
+        busyLanes.add(n.startLane);
+        busyLanes.add(n.endLane);
+      }
     });
 
     const availableLanes = [];
@@ -1474,18 +1489,32 @@
 
     for (let c = 0; c < count; c++) {
       const idx = Math.floor(Math.random() * availableLanes.length);
-      const lane = availableLanes.splice(idx, 1)[0];
+      const startLane = availableLanes.splice(idx, 1)[0];
 
-      const isLong = Math.random() < diff.longChance;
-      const length = isLong
-        ? (diff.longMin + Math.random() * (diff.longMax - diff.longMin)) * config.speedMult
-        : 0;
+      const roll = Math.random();
+      let type = 'tap';
+      let endLane = startLane;
+      let durP = 0;
+
+      if (roll < diff.longChance) {
+        type = 'long';
+        durP = diff.durMin + Math.random() * (diff.durMax - diff.durMin);
+      } else if (roll < diff.longChance + diff.slideChance && config.lanes >= 2) {
+        type = 'slide';
+        // 左右どちらかに1〜2レーン移動するスライドノーツ（画像2右側のイメージ）
+        const dir = startLane === 0 ? 1 : (startLane === config.lanes - 1 ? -1 : (Math.random() < 0.5 ? -1 : 1));
+        const step = Math.min(config.lanes - 1, Math.max(0, startLane + dir));
+        endLane = step !== startLane ? step : (startLane === 0 ? 1 : startLane - 1);
+        durP = diff.durMin + Math.random() * (diff.durMax - diff.durMin);
+      }
 
       gameState.notes.push({
-        lane: lane,
-        y: -24,
-        isLong: isLong,
-        length: length,
+        type: type,          // 'tap' | 'long' | 'slide'
+        startLane: startLane,
+        endLane: endLane,
+        currentLane: startLane,
+        headP: 0.0,        // 先端の進行度 (0.0=上端, 1.0=判定ライン)
+        durP: durP,          // 帯の長さ（進行度差）
         groupId: groupId,
         hit: false,
         holding: false,
@@ -1497,11 +1526,11 @@
   function spawnSparks(x, y, color, count = 18) {
     for (let i = 0; i < count; i++) {
       const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
-      const speed = 3 + Math.random() * 7;
+      const speed = 2.5 + Math.random() * 6.5;
       gameState.particles.push({
         x, y,
         vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed - 2,
+        vy: Math.sin(angle) * speed - 1.5,
         life: 1.0,
         color,
         size: 3 + Math.random() * 4
@@ -1509,9 +1538,9 @@
     }
   }
 
-  function addJudgementEffect(text, color, laneX, hitY) {
+  function addJudgementEffect(text, color, x, y) {
     gameState.judgements.push({
-      text, color, x: laneX, y: hitY - 38, life: 1.0
+      text, color, x, y: y - 28, life: 1.0
     });
   }
 
@@ -1546,7 +1575,7 @@
     }
   }
 
-  function registerHit(type, laneX, hitY, laneIndex) {
+  function registerHit(type, x, y, laneIndex) {
     const mult = gameState.isFever ? 1.5 : 1.0;
 
     if (type === 'PERFECT') {
@@ -1555,29 +1584,29 @@
       gameState.stats.perfect++;
       updateFever(0, 9);
       playKeySE(laneIndex, 'PERFECT');
-      spawnSparks(laneX, hitY, '#ffe600', 22);
-      spawnSparks(laneX, hitY, '#ff2a85', 12);
-      addJudgementEffect(gameState.isFever ? 'FEVER PERFECT!' : 'PERFECT!!', '#ffe600', laneX, hitY);
+      spawnSparks(x, y, '#ffe600', 22);
+      spawnSparks(x, y, '#ff2a85', 12);
+      addJudgementEffect(gameState.isFever ? 'FEVER PERFECT!' : 'PERFECT!!', '#ffe600', x, y);
     } else if (type === 'GREAT') {
       gameState.score += (700 + gameState.combo * 5) * mult;
       gameState.combo++;
       gameState.stats.great++;
       updateFever(0, 5);
       playKeySE(laneIndex, 'GREAT');
-      spawnSparks(laneX, hitY, '#38bdf8', 14);
-      addJudgementEffect('GREAT!', '#38bdf8', laneX, hitY);
+      spawnSparks(x, y, '#38bdf8', 14);
+      addJudgementEffect('GREAT!', '#38bdf8', x, y);
     } else if (type === 'GOOD') {
       gameState.score += 300 * mult;
       gameState.combo++;
       gameState.stats.good++;
       updateFever(0, 2.5);
       playKeySE(laneIndex, 'GOOD');
-      spawnSparks(laneX, hitY, '#4ade80', 8);
-      addJudgementEffect('GOOD', '#4ade80', laneX, hitY);
+      spawnSparks(x, y, '#4ade80', 8);
+      addJudgementEffect('GOOD', '#4ade80', x, y);
     } else if (type === 'MISS') {
       gameState.combo = 0;
       gameState.stats.miss++;
-      addJudgementEffect('MISS', '#f87171', laneX, hitY);
+      addJudgementEffect('MISS', '#f87171', x, y);
     }
 
     if (gameState.combo > gameState.maxCombo) {
@@ -1587,103 +1616,133 @@
     updateHud();
   }
 
-  /* ==================== タッチ操作 ==================== */
-  function getFieldMetrics() {
-    const w = canvas.width;
-    const h = canvas.height;
-    const fieldWidth = Math.min(w * 0.64, 680);
-    const fieldLeft = (w - fieldWidth) / 2;
-    const laneWidth = fieldWidth / config.lanes;
-    const hitY = h - Math.max(76, h * 0.22);
-    return { w, h, fieldWidth, fieldLeft, laneWidth, hitY };
-  }
-
-  function handleTouchUpdate(e) {
+  /* ==================== タッチ＆スライド操作（最大2点同時・スライド追従対応） ==================== */
+  function syncTouches(e) {
     if (!gameState.isPlaying) return;
     e.preventDefault();
 
     const rect = canvas.getBoundingClientRect();
-    const { fieldLeft, laneWidth, hitY } = getFieldMetrics();
+    const geom = getPerspectiveGeometry(canvas.width, canvas.height);
 
+    // 同時に押せるのは2つまで
     const activeTouches = Array.from(e.touches).slice(0, 2);
+    const activeIds = new Set(activeTouches.map(t => t.identifier));
+
+    // 離れた指を解除
+    for (const id of Array.from(gameState.touchLaneMap.keys())) {
+      if (!activeIds.has(id)) {
+        gameState.touchLaneMap.delete(id);
+      }
+    }
+
     const newPressed = new Array(config.lanes).fill(false);
 
     activeTouches.forEach(touch => {
       const tx = touch.clientX - rect.left;
-      const lane = Math.floor((tx - fieldLeft) / laneWidth);
-      if (lane >= 0 && lane < config.lanes) {
-        newPressed[lane] = true;
+      const lane = geom.getNearestLaneAtX(tx);
+      const prevLane = gameState.touchLaneMap.get(touch.identifier);
+
+      newPressed[lane] = true;
+
+      if (prevLane === undefined) {
+        // 新規タップ開始
+        gameState.touchLaneMap.set(touch.identifier, lane);
+        gameState.laneFlash[lane] = 1.0;
+        const b = geom.getLaneBoundsAtP(1.0, lane);
+        checkNoteTap(lane, b.cx, geom.hitY);
+      } else if (prevLane !== lane) {
+        // 指を左右にスライド移動中
+        gameState.touchLaneMap.set(touch.identifier, lane);
+        gameState.laneFlash[lane] = 1.0;
+        handleSlideMove(lane, geom);
       }
     });
-
-    for (let i = 0; i < config.lanes; i++) {
-      if (newPressed[i] && !gameState.lanePressed[i]) {
-        gameState.laneFlash[i] = 1.0;
-        checkLaneTap(i, fieldLeft + (i + 0.5) * laneWidth, hitY);
-      }
-    }
 
     gameState.lanePressed = newPressed;
   }
 
-  canvas.addEventListener('touchstart', handleTouchUpdate, { passive: false });
-  canvas.addEventListener('touchmove', handleTouchUpdate, { passive: false });
-  canvas.addEventListener('touchend', handleTouchUpdate, { passive: false });
-  canvas.addEventListener('touchcancel', handleTouchUpdate, { passive: false });
+  function handleSlideMove(newLane, geom) {
+    for (const n of gameState.notes) {
+      if (n.type === 'slide' && n.holding && !n.completed) {
+        // スライド進行度に応じて期待されるレーン位置へ近づいたか判定
+        const span = Math.max(0.05, n.durP);
+        const holdProgress = Math.min(1, Math.max(0, (n.headP - 1.0) / span));
+        const expectedLane = Math.round(n.startLane + (n.endLane - n.startLane) * holdProgress);
+        if (Math.abs(newLane - expectedLane) <= 1) {
+          n.currentLane = newLane;
+          const b = geom.getLaneBoundsAtP(1.0, newLane);
+          playKeySE(newLane, 'GREAT');
+          spawnSparks(b.cx, geom.hitY, '#ffe600', 8);
+        }
+      }
+    }
+  }
 
+  canvas.addEventListener('touchstart', syncTouches, { passive: false });
+  canvas.addEventListener('touchmove', syncTouches, { passive: false });
+  canvas.addEventListener('touchend', syncTouches, { passive: false });
+  canvas.addEventListener('touchcancel', syncTouches, { passive: false });
+
+  // PCマウス確認用
   canvas.addEventListener('mousedown', (e) => {
     if (!gameState.isPlaying) return;
-    const { fieldLeft, laneWidth, hitY } = getFieldMetrics();
-    const lane = Math.floor((e.clientX - fieldLeft) / laneWidth);
-    if (lane >= 0 && lane < config.lanes) {
-      gameState.lanePressed[lane] = true;
-      gameState.laneFlash[lane] = 1.0;
-      checkLaneTap(lane, fieldLeft + (lane + 0.5) * laneWidth, hitY);
-    }
+    const geom = getPerspectiveGeometry(canvas.width, canvas.height);
+    const lane = geom.getNearestLaneAtX(e.clientX);
+    gameState.lanePressed[lane] = true;
+    gameState.laneFlash[lane] = 1.0;
+    const b = geom.getLaneBoundsAtP(1.0, lane);
+    checkNoteTap(lane, b.cx, geom.hitY);
+  });
+  canvas.addEventListener('mousemove', (e) => {
+    if (!gameState.isPlaying || (e.buttons & 1) === 0) return;
+    const geom = getPerspectiveGeometry(canvas.width, canvas.height);
+    const lane = geom.getNearestLaneAtX(e.clientX);
+    gameState.lanePressed.fill(false);
+    gameState.lanePressed[lane] = true;
+    handleSlideMove(lane, geom);
   });
   window.addEventListener('mouseup', () => {
     gameState.lanePressed.fill(false);
   });
 
-  function checkLaneTap(lane, laneX, hitY) {
+  function checkNoteTap(lane, x, hitY) {
     let target = null;
-    let minDist = Infinity;
-
-    // 判定オフセット（px換算: 約0.6px/ms）
-    const offsetPx = config.offsetMs * 0.6;
+    let minPDiff = Infinity;
+    const offsetP = (config.offsetMs / 1000) * (DIFF_SETTINGS[config.difficulty].baseProgSpeed * config.speedMult);
 
     for (const n of gameState.notes) {
-      if (n.lane === lane && !n.hit && !n.completed) {
-        const dist = Math.abs((n.y + offsetPx) - hitY);
-        if (dist < minDist) {
-          minDist = dist;
+      if (!n.hit && !n.completed && n.startLane === lane) {
+        const pDiff = Math.abs((n.headP + offsetP) - 1.0);
+        if (pDiff < minPDiff) {
+          minPDiff = pDiff;
           target = n;
         }
       }
     }
 
-    if (!target || minDist > 115) {
+    if (!target || minPDiff > 0.24) {
       playKeySE(lane, 'NONE');
       return;
     }
 
     target.hit = true;
-    if (target.isLong) {
+    if (target.type === 'long' || target.type === 'slide') {
       target.holding = true;
+      target.currentLane = lane;
     } else {
       target.completed = true;
     }
 
-    if (minDist <= 40) {
-      registerHit('PERFECT', laneX, hitY, lane);
-    } else if (minDist <= 76) {
-      registerHit('GREAT', laneX, hitY, lane);
+    if (minPDiff <= 0.085) {
+      registerHit('PERFECT', x, hitY, lane);
+    } else if (minPDiff <= 0.155) {
+      registerHit('GREAT', x, hitY, lane);
     } else {
-      registerHit('GOOD', laneX, hitY, lane);
+      registerHit('GOOD', x, hitY, lane);
     }
   }
 
-  /* ==================== メイン描画ループ ==================== */
+  /* ==================== メイン描画ループ（ハの字レーン・半透明ロング帯・スライド帯） ==================== */
   let lastFrameTime = performance.now();
 
   function gameLoop(now) {
@@ -1700,67 +1759,93 @@
     spawnNotesFromAudio(now);
     updateAndDrawBgEffects(dt);
 
-    const { w, h, fieldWidth, fieldLeft, laneWidth, hitY } = getFieldMetrics();
-    const speed = DIFF_SETTINGS[config.difficulty].baseSpeed * config.speedMult;
+    const geom = getPerspectiveGeometry(canvas.width, canvas.height);
+    const { w, h, topY, hitY, bottomY, topWidth, bottomWidth, getLaneBoundsAtP } = geom;
+    const progSpeed = DIFF_SETTINGS[config.difficulty].baseProgSpeed * config.speedMult;
     const palette = SKIN_PALETTES[config.skin];
     const theme = palette[config.lanes];
 
     ctx.clearRect(0, 0, w, h);
 
-    // 1. 鍵盤フィールド背景
-    ctx.fillStyle = gameState.isFever ? 'rgba(35, 10, 50, 0.82)' : palette.bg;
-    ctx.fillRect(fieldLeft, 0, fieldWidth, h);
+    // 1. 「ハ」の字（台形）フィールド背景描画
+    const topLeft = (w - topWidth) * 0.5;
+    const topRight = topLeft + topWidth;
+    const botLeft = (w - bottomWidth) * 0.5;
+    const botRight = botLeft + bottomWidth;
 
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(topLeft, topY);
+    ctx.lineTo(topRight, topY);
+    ctx.lineTo(botRight, bottomY);
+    ctx.lineTo(botLeft, bottomY);
+    ctx.closePath();
+    ctx.fillStyle = gameState.isFever ? 'rgba(38, 12, 58, 0.86)' : palette.bg;
+    ctx.fill();
+    ctx.clip();
+
+    // 各レーンの光るビームと区切り線（「ハ」の字に広がるライン）
     for (let i = 0; i < config.lanes; i++) {
-      const lx = fieldLeft + i * laneWidth;
+      const bTop = getLaneBoundsAtP(0, i);
+      const bHit = getLaneBoundsAtP(1.0, i);
+      const bBot = getLaneBoundsAtP(1.25, i);
 
       if (gameState.lanePressed[i] || gameState.laneFlash[i] > 0) {
-        const alpha = gameState.lanePressed[i] ? 0.45 : gameState.laneFlash[i] * 0.35;
-        const grad = ctx.createLinearGradient(0, hitY, 0, Math.max(0, hitY - 260));
-        grad.addColorStop(0, theme[i].glow.replace(/0\.[785]+\)/, `${alpha})`));
-        grad.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = grad;
-        ctx.fillRect(lx, Math.max(0, hitY - 260), laneWidth, 260);
-        gameState.laneFlash[i] = Math.max(0, gameState.laneFlash[i] - dt * 4);
+        const alpha = gameState.lanePressed[i] ? 0.42 : gameState.laneFlash[i] * 0.32;
+        ctx.beginPath();
+        ctx.moveTo(bTop.x1, bTop.y);
+        ctx.lineTo(bTop.x2, bTop.y);
+        ctx.lineTo(bHit.x2, bHit.y);
+        ctx.lineTo(bHit.x1, bHit.y);
+        ctx.closePath();
+        ctx.fillStyle = theme[i].glow.replace(/0\.[785]+\)/, `${alpha})`);
+        ctx.fill();
+        gameState.laneFlash[i] = Math.max(0, gameState.laneFlash[i] - dt * 4.5);
       }
 
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
-      ctx.lineWidth = 1;
+      // レーン境界線
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+      ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.moveTo(lx, 0);
-      ctx.lineTo(lx, h);
+      ctx.moveTo(bTop.x1, bTop.y);
+      ctx.lineTo(bBot.x1, bBot.y);
       ctx.stroke();
 
-      const keyTop = hitY + 8;
-      const keyHeight = h - keyTop;
+      // 判定ラインより手前のタッチパッドゾーン（鍵盤風）
+      ctx.beginPath();
+      ctx.moveTo(bHit.x1, bHit.y + 4);
+      ctx.lineTo(bHit.x2, bHit.y + 4);
+      ctx.lineTo(bBot.x2, bBot.y);
+      ctx.lineTo(bBot.x1, bBot.y);
+      ctx.closePath();
       ctx.fillStyle = gameState.lanePressed[i] ? theme[i].note : theme[i].key;
-      ctx.fillRect(lx + 2, keyTop, laneWidth - 4, keyHeight);
-
-      ctx.fillStyle = 'rgba(0,0,0,0.28)';
-      ctx.fillRect(lx + 2, h - 12, laneWidth - 4, 12);
+      ctx.globalAlpha = gameState.lanePressed[i] ? 0.55 : 0.22;
+      ctx.fill();
+      ctx.globalAlpha = 1.0;
     }
 
-    // 2. 判定ライン
-    const lineCol = gameState.isFever ? '#ffe600' : palette.line;
-    ctx.fillStyle = lineCol;
-    ctx.shadowColor = lineCol;
-    ctx.shadowBlur = 14;
-    ctx.fillRect(fieldLeft, hitY - 3, fieldWidth, 6);
-    ctx.shadowBlur = 0;
+    // 右端境界線
+    const bTopEnd = getLaneBoundsAtP(0, config.lanes);
+    const bBotEnd = getLaneBoundsAtP(1.25, config.lanes);
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+    ctx.beginPath();
+    ctx.moveTo(bTopEnd.x1, bTopEnd.y);
+    ctx.lineTo(bBotEnd.x1, bBotEnd.y);
+    ctx.stroke();
 
-    // 3. コンボ表示
+    // 2. コンボ表示（レーン中央）
     if (gameState.combo >= 2) {
       ctx.save();
       ctx.textAlign = 'center';
-      ctx.font = '900 2.4rem "Fredoka One", sans-serif';
-      ctx.fillStyle = gameState.isFever ? 'rgba(255, 230, 0, 0.35)' : 'rgba(255, 255, 255, 0.25)';
-      ctx.fillText(gameState.combo, w / 2, h * 0.38);
-      ctx.font = 'bold 0.75rem "M PLUS Rounded 1c", sans-serif';
-      ctx.fillText(gameState.isFever ? 'FEVER COMBO' : 'COMBO', w / 2, h * 0.38 + 18);
+      ctx.font = '900 2.5rem "Fredoka One", sans-serif';
+      ctx.fillStyle = gameState.isFever ? 'rgba(255, 230, 0, 0.34)' : 'rgba(255, 255, 255, 0.22)';
+      ctx.fillText(gameState.combo, w * 0.5, (topY + hitY) * 0.54);
+      ctx.font = 'bold 0.78rem "M PLUS Rounded 1c", sans-serif';
+      ctx.fillText(gameState.isFever ? 'FEVER COMBO' : 'COMBO', w * 0.5, (topY + hitY) * 0.54 + 20);
       ctx.restore();
     }
 
-    // 4. 同時押しガイドライン描画
+    // 3. 2つ同時押しガイドライン
     const groupedNotes = new Map();
     for (const n of gameState.notes) {
       if (!n.completed && n.groupId) {
@@ -1770,88 +1855,165 @@
     }
     groupedNotes.forEach(pair => {
       if (pair.length === 2) {
-        const x1 = fieldLeft + (pair[0].lane + 0.5) * laneWidth;
-        const x2 = fieldLeft + (pair[1].lane + 0.5) * laneWidth;
-        const yAvg = (pair[0].y + pair[1].y) * 0.5;
+        const b1 = getLaneBoundsAtP(Math.max(0, pair[0].headP), pair[0].startLane);
+        const b2 = getLaneBoundsAtP(Math.max(0, pair[1].headP), pair[1].startLane);
         ctx.save();
-        ctx.strokeStyle = 'rgba(255, 230, 0, 0.7)';
+        ctx.strokeStyle = 'rgba(255, 230, 0, 0.75)';
         ctx.lineWidth = 3;
         ctx.setLineDash([6, 4]);
         ctx.beginPath();
-        ctx.moveTo(x1, pair[0].y);
-        ctx.lineTo(x2, pair[1].y);
+        ctx.moveTo(b1.cx, b1.y);
+        ctx.lineTo(b2.cx, b2.y);
         ctx.stroke();
-
-        ctx.setLineDash([]);
-        ctx.fillStyle = '#ffe600';
-        ctx.font = 'bold 0.65rem "M PLUS Rounded 1c", sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('2x', (x1 + x2) * 0.5, yAvg - 6);
         ctx.restore();
       }
     });
 
-    // 5. ノーツ更新＆描画
+    // 4. ノーツ更新＆描画（通常「ー」・長押し半透明帯・左右スライド帯）
     for (let i = gameState.notes.length - 1; i >= 0; i--) {
       const n = gameState.notes[i];
-      n.y += speed * dt;
+      n.headP += progSpeed * dt;
 
-      const lx = fieldLeft + n.lane * laneWidth;
-      const centerX = lx + laneWidth / 2;
-      const noteColor = theme[n.lane].note;
+      const tailP = Math.max(0, n.headP - n.durP);
+      const startTheme = theme[n.startLane];
+      const endTheme = theme[n.endLane];
 
-      if (n.isLong) {
+      // 長押し（long）＆ スライド（slide）の半透明区間描画（画像1・2イメージ）
+      if ((n.type === 'long' || n.type === 'slide') && !n.completed) {
+        const activeFrontP = n.holding ? Math.max(tailP, 1.0) : Math.max(0, n.headP);
+        const activeBackP = tailP;
+
+        if (activeFrontP > activeBackP) {
+          // 進行度に沿ってスライド位置を補間する関数
+          const getLaneAtProgress = (p) => {
+            if (n.type !== 'slide') return n.startLane;
+            const span = Math.max(0.05, n.durP);
+            const ratio = Math.min(1, Math.max(0, (p - (1.0 - n.durP)) / span));
+            return n.startLane + (n.endLane - n.startLane) * ratio;
+          };
+
+          const steps = 10;
+          const leftPts = [];
+          const rightPts = [];
+
+          for (let s = 0; s <= steps; s++) {
+            const pVal = activeBackP + (activeFrontP - activeBackP) * (s / steps);
+            const laneFloat = getLaneAtProgress(pVal);
+            const baseIdx = Math.floor(laneFloat);
+            const frac = laneFloat - baseIdx;
+            const bA = getLaneBoundsAtP(pVal, Math.max(0, Math.min(config.lanes - 1, baseIdx)));
+            const bB = getLaneBoundsAtP(pVal, Math.max(0, Math.min(config.lanes - 1, baseIdx + 1)));
+            const x1 = bA.x1 + (bB.x1 - bA.x1) * frac;
+            const x2 = bA.x2 + (bB.x2 - bA.x2) * frac;
+            const pad = (x2 - x1) * 0.14;
+            leftPts.push({ x: x1 + pad, y: bA.y });
+            rightPts.push({ x: x2 - pad, y: bA.y });
+          }
+
+          ctx.beginPath();
+          leftPts.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
+          for (let idx = rightPts.length - 1; idx >= 0; idx--) {
+            ctx.lineTo(rightPts[idx].x, rightPts[idx].y);
+          }
+          ctx.closePath();
+
+          if (n.type === 'slide') {
+            ctx.fillStyle = n.holding ? 'rgba(255, 230, 0, 0.58)' : startTheme.slideFill;
+          } else {
+            ctx.fillStyle = n.holding ? 'rgba(255, 230, 0, 0.55)' : startTheme.longFill;
+          }
+          ctx.fill();
+
+          // 区間エッジの縁取りライン
+          ctx.strokeStyle = n.holding ? '#ffe600' : endTheme.note;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+
+        // 長押し・スライド継続中の判定
         if (n.holding) {
-          if (gameState.lanePressed[n.lane]) {
-            gameState.score += (500 * dt) * (gameState.isFever ? 1.5 : 1.0);
+          const anyFingerDown = gameState.lanePressed.some(Boolean);
+          if (anyFingerDown) {
+            gameState.score += (520 * dt) * (gameState.isFever ? 1.5 : 1.0);
             updateHud();
-            if (Math.random() < 0.4) spawnSparks(centerX, hitY, noteColor, 2);
-            if (n.y - n.length >= hitY) {
+            const span = Math.max(0.05, n.durP);
+            const ratio = Math.min(1, Math.max(0, (n.headP - (1.0 - n.durP)) / span));
+            const curLaneFloat = n.type === 'slide'
+              ? n.startLane + (n.endLane - n.startLane) * ratio
+              : n.startLane;
+            const bHit = getLaneBoundsAtP(1.0, Math.round(curLaneFloat));
+            if (Math.random() < 0.42) {
+              spawnSparks(bHit.cx, hitY, n.type === 'slide' ? '#ffe600' : endTheme.note, 2);
+            }
+            if (tailP >= 1.0) {
               n.completed = true;
             }
           } else {
+            // 指を離した場合はMISS
             n.holding = false;
             n.completed = true;
-            registerHit('MISS', centerX, hitY, n.lane);
+            const bMiss = getLaneBoundsAtP(1.0, n.currentLane);
+            registerHit('MISS', bMiss.cx, hitY, n.currentLane);
           }
         }
-
-        if (!n.completed) {
-          const topY = n.y - n.length;
-          const bottomY = n.holding ? hitY : n.y;
-          const barH = Math.max(0, bottomY - topY);
-
-          ctx.fillStyle = n.holding ? '#ffe60099' : noteColor + '77';
-          ctx.fillRect(lx + 10, topY, laneWidth - 20, barH);
-
-          ctx.fillStyle = '#ffe600';
-          ctx.fillRect(lx + 8, topY - 4, laneWidth - 16, 8);
-        }
       }
 
-      if (!n.completed && !n.holding) {
-        const noteH = 20;
-        ctx.fillStyle = noteColor;
-        ctx.shadowColor = noteColor;
-        ctx.shadowBlur = 10;
+      // ノーツ始点（「ー」バー）描画（未ヒットまたは長押し待ち中）
+      if (!n.completed && !n.holding && n.headP >= 0 && n.headP <= 1.25) {
+        const b = getLaneBoundsAtP(n.headP, n.startLane);
+        const scale = 0.45 + 0.55 * n.headP;
+        const noteH = Math.max(8, 18 * scale);
+        const padX = b.w * 0.1;
+
+        ctx.save();
+        ctx.fillStyle = n.type === 'slide' ? '#ff9800' : startTheme.note;
+        ctx.shadowColor = ctx.fillStyle;
+        ctx.shadowBlur = 10 * scale;
         ctx.beginPath();
-        ctx.roundRect(lx + 5, n.y - noteH / 2, laneWidth - 10, noteH, 5);
+        ctx.roundRect(b.x1 + padX, b.y - noteH * 0.5, Math.max(6, b.w - padX * 2), noteH, 5 * scale);
         ctx.fill();
 
+        // 中央の白いハイライトライン
         ctx.fillStyle = '#ffffff';
-        ctx.fillRect(lx + 12, n.y - 2.5, laneWidth - 24, 5);
-        ctx.shadowBlur = 0;
+        ctx.fillRect(b.x1 + padX * 2, b.y - noteH * 0.14, Math.max(4, b.w - padX * 4), noteH * 0.28);
+
+        // スライドノーツは移動先方向矢印表示
+        if (n.type === 'slide') {
+          const arrow = n.endLane > n.startLane ? '▶' : '◀';
+          ctx.fillStyle = '#ffe600';
+          ctx.font = `900 ${Math.max(10, Math.round(13 * scale))}px "M PLUS Rounded 1c", sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.fillText(arrow, b.cx, b.y - noteH * 0.7);
+        }
+        ctx.restore();
       }
 
-      if (!n.hit && !n.completed && n.y > hitY + 95) {
+      // 見逃し（MISS）判定
+      if (!n.hit && !n.completed && n.headP > 1.22) {
         n.completed = true;
-        registerHit('MISS', centerX, hitY, n.lane);
+        const bMiss = getLaneBoundsAtP(1.0, n.startLane);
+        registerHit('MISS', bMiss.cx, hitY, n.startLane);
       }
 
-      if (n.completed || (n.y - n.length > h + 50)) {
+      // 画面外削除
+      if (n.completed || tailP > 1.35) {
         gameState.notes.splice(i, 1);
       }
     }
+
+    // 5. 判定ライン（「ハ」の字の底辺ライン）
+    ctx.save();
+    ctx.strokeStyle = gameState.isFever ? '#ffe600' : palette.line;
+    ctx.shadowColor = ctx.strokeStyle;
+    ctx.shadowBlur = 14;
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(getLaneBoundsAtP(1.0, 0).x1, hitY);
+    ctx.lineTo(getLaneBoundsAtP(1.0, config.lanes - 1).x2, hitY);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.restore(); // 台形クリップ解除
 
     // 6. 火花パーティクル描画
     for (let i = gameState.particles.length - 1; i >= 0; i--) {
