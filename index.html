@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>WING ～POP MUSIC～</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=M+PLUS+Rounded+1c:wght@700;900&display=swap');
@@ -23,14 +23,55 @@
     background: #120d26;
     font-family: 'M PLUS Rounded 1c', sans-serif;
     color: #fff;
-    touch-action: manipulation;
+    touch-action: none;
+  }
+
+  /* 縦向き警告オーバーレイ（スマホ横画面専用） */
+  #portrait-warning {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(135deg, #1e1338, #0f0920);
+    z-index: 9999;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px;
+  }
+  .rotate-icon {
+    font-size: 3.5rem;
+    margin-bottom: 14px;
+    animation: tiltPhone 1.8s infinite ease-in-out;
+  }
+  @keyframes tiltPhone {
+    0%, 100% { transform: rotate(0deg); }
+    50% { transform: rotate(-90deg); }
+  }
+  .rotate-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.5rem;
+    color: #ffe600;
+    margin-bottom: 8px;
+  }
+  .rotate-desc {
+    font-size: 0.95rem;
+    color: #cbd5e1;
+    line-height: 1.5;
+  }
+
+  @media screen and (orientation: portrait) {
+    #portrait-warning {
+      display: flex;
+    }
   }
 
   /* 画面共通管理 */
   .screen {
     position: absolute;
-    top: 0; left: 0;
-    width: 100%; height: 100%;
+    inset: 0;
+    width: 100%;
+    height: 100%;
     display: none;
     flex-direction: column;
     align-items: center;
@@ -47,7 +88,6 @@
     overflow: hidden;
   }
 
-  /* ポップな背景装飾（音符や円） */
   .bg-deco {
     position: absolute;
     border-radius: 50%;
@@ -57,47 +97,46 @@
   }
   @keyframes float {
     0%, 100% { transform: translateY(0) scale(1); }
-    50% { transform: translateY(-20px) scale(1.05); }
+    50% { transform: translateY(-16px) scale(1.05); }
   }
 
   .logo-container {
     text-align: center;
     z-index: 2;
-    padding: 20px;
-    animation: popIn 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    padding: 10px 20px;
+    animation: popIn 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275);
   }
   @keyframes popIn {
-    0% { transform: scale(0.5); opacity: 0; }
+    0% { transform: scale(0.6); opacity: 0; }
     100% { transform: scale(1); opacity: 1; }
   }
 
   .logo-main {
     font-family: 'Fredoka One', cursive;
-    font-size: 4.5rem;
-    letter-spacing: 4px;
+    font-size: clamp(3rem, 10vw, 4.8rem);
+    letter-spacing: 5px;
     color: #fff;
-    text-shadow: 0 5px 0 #ff2a85, 0 10px 25px rgba(0,0,0,0.4);
+    text-shadow: 0 5px 0 #ff2a85, 0 10px 25px rgba(0,0,0,0.45);
     line-height: 1;
   }
 
   .logo-sub {
     font-family: 'Fredoka One', cursive;
-    font-size: 1.4rem;
+    font-size: clamp(1rem, 3vw, 1.4rem);
     color: #ffe600;
-    background: rgba(0, 0, 0, 0.35);
-    padding: 6px 20px;
+    background: rgba(0, 0, 0, 0.38);
+    padding: 4px 18px;
     border-radius: 30px;
     display: inline-block;
-    margin-top: 10px;
+    margin-top: 8px;
     letter-spacing: 2px;
     border: 2px solid #ffe600;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
   }
 
   .start-blink {
-    margin-top: 60px;
+    margin-top: 24px;
     font-family: 'Fredoka One', cursive;
-    font-size: 1.5rem;
+    font-size: clamp(1.2rem, 3.5vw, 1.6rem);
     letter-spacing: 4px;
     color: #fff;
     text-shadow: 0 0 10px #fff, 0 0 20px #ff2a85;
@@ -112,34 +151,58 @@
   /* ==================== 2. メニュー画面 ==================== */
   #menu-screen {
     background: linear-gradient(180deg, #1e1338 0%, #0f0920 100%);
-    padding: 20px;
+    padding: 10px 24px;
     justify-content: space-between;
-    overflow-y: auto;
+  }
+
+  .menu-top-bar {
+    width: 100%;
+    max-width: 900px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
   }
 
   .menu-header {
     font-family: 'Fredoka One', cursive;
-    font-size: 1.8rem;
+    font-size: 1.4rem;
     color: #ff6b9d;
     text-shadow: 0 2px 10px rgba(255, 107, 157, 0.5);
-    margin-top: 10px;
+  }
+
+  .menu-grid {
+    width: 100%;
+    max-width: 900px;
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 14px;
+    align-items: stretch;
+    flex: 1;
+    margin: 8px 0;
+    max-height: calc(100% - 105px);
+  }
+
+  .menu-col {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    justify-content: center;
   }
 
   .menu-box {
     width: 100%;
-    max-width: 420px;
     background: rgba(255, 255, 255, 0.08);
     border: 1px solid rgba(255, 255, 255, 0.15);
-    border-radius: 16px;
-    padding: 15px;
-    margin: 8px 0;
+    border-radius: 14px;
+    padding: 10px 14px;
   }
 
   .menu-label {
-    font-size: 0.9rem;
+    font-size: 0.82rem;
     color: #a5b4fc;
-    margin-bottom: 10px;
+    margin-bottom: 6px;
     display: block;
+    font-weight: bold;
   }
 
   .btn-group {
@@ -149,27 +212,25 @@
 
   .select-btn {
     flex: 1;
-    padding: 12px 5px;
+    padding: 9px 6px;
     border: 2px solid rgba(255, 255, 255, 0.2);
-    background: rgba(0, 0, 0, 0.3);
+    background: rgba(0, 0, 0, 0.35);
     color: #fff;
     border-radius: 10px;
     font-weight: bold;
-    font-size: 0.95rem;
+    font-size: 0.88rem;
     cursor: pointer;
-    transition: all 0.15s;
+    transition: all 0.12s;
   }
 
   .select-btn.active {
     background: linear-gradient(135deg, #ff2a85, #ff7b00);
     border-color: #ffe600;
-    box-shadow: 0 0 15px rgba(255, 42, 133, 0.6);
-    transform: translateY(-2px);
+    box-shadow: 0 0 12px rgba(255, 42, 133, 0.6);
   }
 
-  /* 音源選択エリア */
   .source-area {
-    margin-top: 10px;
+    margin-top: 8px;
   }
   input[type="file"] {
     display: none;
@@ -177,49 +238,58 @@
   .file-label {
     display: block;
     width: 100%;
-    padding: 12px;
+    padding: 9px 12px;
     background: #2b214d;
     border: 2px dashed #6366f1;
     border-radius: 10px;
     text-align: center;
-    font-size: 0.9rem;
+    font-size: 0.84rem;
     color: #e0e7ff;
     cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .url-input {
     width: 100%;
-    padding: 12px;
+    padding: 9px 12px;
     border-radius: 10px;
     border: 2px solid #6366f1;
     background: rgba(0, 0, 0, 0.5);
     color: #fff;
-    font-size: 0.9rem;
+    font-size: 0.85rem;
     outline: none;
+    user-select: text;
+    -webkit-user-select: text;
   }
   .url-note {
-    font-size: 0.72rem;
+    font-size: 0.7rem;
     color: #94a3b8;
-    margin-top: 6px;
-    line-height: 1.3;
+    margin-top: 4px;
+    line-height: 1.25;
+  }
+  .url-extracted {
+    font-size: 0.7rem;
+    color: #4ade80;
+    margin-top: 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .play-start-btn {
     width: 100%;
-    max-width: 420px;
-    padding: 16px;
-    margin: 15px 0 20px;
+    max-width: 900px;
+    padding: 11px;
     border: none;
-    border-radius: 30px;
+    border-radius: 26px;
     background: linear-gradient(90deg, #00f2fe 0%, #4facfe 50%, #ff2a85 100%);
     color: #fff;
     font-family: 'Fredoka One', cursive;
-    font-size: 1.5rem;
+    font-size: 1.25rem;
     letter-spacing: 2px;
-    box-shadow: 0 6px 20px rgba(79, 172, 254, 0.5);
+    box-shadow: 0 4px 16px rgba(79, 172, 254, 0.45);
     cursor: pointer;
-  }
-  .play-start-btn:active {
-    transform: scale(0.97);
   }
 
   /* ==================== 3. ゲーム画面 ==================== */
@@ -227,11 +297,11 @@
     background: #000;
   }
 
-  /* 背景動画・YouTubeコンテナ */
   #bg-media-container {
     position: absolute;
-    top: 0; left: 0;
-    width: 100%; height: 100%;
+    inset: 0;
+    width: 100%;
+    height: 100%;
     z-index: 1;
     opacity: 0.45;
     pointer-events: none;
@@ -247,20 +317,30 @@
     border: none;
   }
 
-  /* ゲームキャンバス */
-  #game-canvas {
+  /* 50コンボ背景演出用キャンバス（背景メディアの上・ノーツの下） */
+  #bg-effect-canvas {
     position: absolute;
-    top: 0; left: 0;
-    width: 100%; height: 100%;
+    inset: 0;
+    width: 100%;
+    height: 100%;
     z-index: 2;
+    pointer-events: none;
   }
 
-  /* 上部HUD（スコア・中断ボタン） */
+  /* ゲームプレイ用キャンバス */
+  #game-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 3;
+  }
+
   .game-hud {
     position: absolute;
-    top: 0; left: 0;
-    width: 100%;
-    padding: 12px 16px;
+    top: 8px;
+    left: 14px;
+    right: 14px;
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
@@ -268,61 +348,76 @@
     pointer-events: none;
   }
   .score-box {
-    text-align: left;
+    background: rgba(15, 10, 35, 0.65);
+    padding: 6px 14px;
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.15);
   }
   .score-title {
-    font-size: 0.75rem;
+    font-size: 0.68rem;
     color: #38bdf8;
     font-weight: bold;
   }
   .score-val {
     font-family: 'Fredoka One', cursive;
-    font-size: 1.6rem;
+    font-size: 1.35rem;
     text-shadow: 0 2px 8px rgba(0,0,0,0.8);
+  }
+  .audio-status {
+    font-size: 0.65rem;
+    color: #a5b4fc;
+    margin-top: 2px;
   }
   .pause-btn {
     pointer-events: auto;
-    background: rgba(255, 255, 255, 0.15);
-    border: 1px solid rgba(255, 255, 255, 0.3);
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.35);
     color: #fff;
-    padding: 6px 12px;
-    border-radius: 8px;
-    font-size: 0.85rem;
+    padding: 7px 14px;
+    border-radius: 10px;
+    font-size: 0.8rem;
     font-weight: bold;
   }
 
-  /* ==================== 4. リザルト＆ポップアップ ==================== */
+  /* ==================== 4. リザルト画面 ==================== */
   #result-screen {
     background: rgba(15, 10, 35, 0.92);
     backdrop-filter: blur(8px);
     z-index: 20;
-    padding: 20px;
+    padding: 14px 24px;
   }
 
   .result-card {
     width: 100%;
-    max-width: 380px;
+    max-width: 780px;
     background: linear-gradient(145deg, #251a4a, #150e2e);
     border: 2px solid #ff6b9d;
-    border-radius: 24px;
-    padding: 25px 20px;
+    border-radius: 22px;
+    padding: 18px 24px;
+    display: grid;
+    grid-template-columns: 1fr 1.1fr;
+    gap: 20px;
+    align-items: center;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.75);
+    animation: popIn 0.35s ease-out;
+  }
+
+  .result-left {
     text-align: center;
-    box-shadow: 0 10px 40px rgba(0,0,0,0.7);
-    animation: popIn 0.4s ease-out;
   }
 
   .result-title {
     font-family: 'Fredoka One', cursive;
-    font-size: 1.4rem;
+    font-size: 1.15rem;
     color: #38bdf8;
     letter-spacing: 2px;
   }
 
   .rank-display {
     font-family: 'Fredoka One', cursive;
-    font-size: 5.5rem;
-    line-height: 1.1;
-    margin: 10px 0;
+    font-size: 4.2rem;
+    line-height: 1.05;
+    margin: 4px 0;
     background: linear-gradient(180deg, #fff 10%, #ffe600 50%, #ff2a85 90%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -331,20 +426,19 @@
 
   .result-score {
     font-family: 'Fredoka One', cursive;
-    font-size: 2rem;
+    font-size: 1.5rem;
     color: #fff;
-    margin-bottom: 15px;
   }
 
   .stats-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    background: rgba(0, 0, 0, 0.3);
-    padding: 12px;
+    gap: 6px;
+    background: rgba(0, 0, 0, 0.32);
+    padding: 10px;
     border-radius: 12px;
-    font-size: 0.9rem;
-    margin-bottom: 20px;
+    font-size: 0.82rem;
+    margin-bottom: 12px;
   }
   .stat-item {
     display: flex;
@@ -352,19 +446,17 @@
     padding: 0 6px;
   }
 
-  /* ポップアップメニューボタン */
   .popup-menu {
     display: flex;
-    flex-direction: column;
-    gap: 10px;
+    gap: 8px;
   }
   .popup-btn {
-    width: 100%;
-    padding: 14px;
+    flex: 1;
+    padding: 11px 6px;
     border: none;
-    border-radius: 12px;
+    border-radius: 10px;
     font-weight: 900;
-    font-size: 1rem;
+    font-size: 0.85rem;
     color: #fff;
     cursor: pointer;
   }
@@ -381,11 +473,18 @@
 </head>
 <body>
 
+  <!-- スマホ横向き案内オーバーレイ -->
+  <div id="portrait-warning">
+    <div class="rotate-icon">📱</div>
+    <div class="rotate-title">画面を横向きにしてください</div>
+    <div class="rotate-desc">「WING ～POP MUSIC～」は<br>スマホ横画面（ランドスケープ）専用です。</div>
+  </div>
+
   <!-- 1. タイトル画面 -->
   <div id="title-screen" class="screen active" onclick="goToMenu()">
-    <div class="bg-deco" style="width:180px; height:180px; top:10%; left:-40px;"></div>
-    <div class="bg-deco" style="width:240px; height:240px; bottom:15%; right:-60px; animation-delay: 2s;"></div>
-    <div class="bg-deco" style="width:90px; height:90px; top:25%; right:15%; animation-delay: 1s;"></div>
+    <div class="bg-deco" style="width:160px; height:160px; top:8%; left:-30px;"></div>
+    <div class="bg-deco" style="width:200px; height:200px; bottom:10%; right:-40px; animation-delay: 2s;"></div>
+    <div class="bg-deco" style="width:80px; height:80px; top:18%; right:16%; animation-delay: 1s;"></div>
 
     <div class="logo-container">
       <div class="logo-main">WING</div>
@@ -396,48 +495,59 @@
 
   <!-- 2. メニュー画面 -->
   <div id="menu-screen" class="screen">
-    <div class="menu-header">GAME SETTINGS</div>
-
-    <!-- ボタン数（レーン数）選択 -->
-    <div class="menu-box">
-      <span class="menu-label">🎹 ボタン数（レーン数）</span>
-      <div class="btn-group" id="lane-group">
-        <button class="select-btn active" data-val="4">4 BUTTON</button>
-        <button class="select-btn" data-val="5">5 BUTTON</button>
-        <button class="select-btn" data-val="6">6 BUTTON</button>
-      </div>
+    <div class="menu-top-bar">
+      <div class="menu-header">GAME SETTINGS</div>
+      <div style="font-size:0.78rem; color:#94a3b8;">LANDSCAPE MODE</div>
     </div>
 
-    <!-- 難易度選択 -->
-    <div class="menu-box">
-      <span class="menu-label">🔥 難易度</span>
-      <div class="btn-group" id="diff-group">
-        <button class="select-btn active" data-val="easy">簡単</button>
-        <button class="select-btn" data-val="normal">ノーマル</button>
-        <button class="select-btn" data-val="hard">難しい</button>
-      </div>
-    </div>
+    <div class="menu-grid">
+      <div class="menu-col">
+        <!-- ボタン数（レーン数）選択 -->
+        <div class="menu-box">
+          <span class="menu-label">🎹 ボタン数（ピアノ鍵盤レーン）</span>
+          <div class="btn-group" id="lane-group">
+            <button class="select-btn active" data-val="4">4 BUTTON</button>
+            <button class="select-btn" data-val="5">5 BUTTON</button>
+            <button class="select-btn" data-val="6">6 BUTTON</button>
+          </div>
+        </div>
 
-    <!-- ゲームモード（音源）選択 -->
-    <div class="menu-box">
-      <span class="menu-label">🎵 ゲームモード（音源選択）</span>
-      <div class="btn-group" id="mode-group">
-        <button class="select-btn active" data-val="file">スマホ内音声</button>
-        <button class="select-btn" data-val="url">URL読み込み</button>
-      </div>
-
-      <!-- ローカルファイル選択 -->
-      <div id="mode-file-area" class="source-area">
-        <label for="audio-file-input" class="file-label" id="file-name-display">
-          📁 タップしてMP3 / WAV等を選択
-        </label>
-        <input type="file" id="audio-file-input" accept="audio/*,video/*">
+        <!-- 難易度選択 -->
+        <div class="menu-box">
+          <span class="menu-label">🔥 難易度</span>
+          <div class="btn-group" id="diff-group">
+            <button class="select-btn active" data-val="easy">簡単</button>
+            <button class="select-btn" data-val="normal">ノーマル</button>
+            <button class="select-btn" data-val="hard">難しい</button>
+          </div>
+        </div>
       </div>
 
-      <!-- URL入力 -->
-      <div id="mode-url-area" class="source-area" style="display:none;">
-        <input type="text" id="media-url-input" class="url-input" placeholder="YouTube または 音声/動画URLを貼り付け">
-        <div class="url-note">※YouTubeのURLは背景動画＆音声として再生されます。直リンク(.mp3/.mp4)にも対応。</div>
+      <div class="menu-col">
+        <!-- ゲームモード（音源）選択 -->
+        <div class="menu-box" style="flex:1; display:flex; flex-direction:column; justify-content:center;">
+          <span class="menu-label">🎵 ゲームモード（無音判定＆リズム連動生成）</span>
+          <div class="btn-group" id="mode-group">
+            <button class="select-btn active" data-val="file">スマホ内音声</button>
+            <button class="select-btn" data-val="url">URL読み込み</button>
+          </div>
+
+          <!-- ローカルファイル選択 -->
+          <div id="mode-file-area" class="source-area">
+            <label for="audio-file-input" class="file-label" id="file-name-display">
+              📁 タップしてMP3 / WAV等を選択
+            </label>
+            <input type="file" id="audio-file-input" accept="audio/*,video/*">
+            <div class="url-note">※出だしの無音区間ではノーツを生成せず、音のビート・音量に合わせて自動生成します。</div>
+          </div>
+
+          <!-- URL入力 -->
+          <div id="mode-url-area" class="source-area" style="display:none;">
+            <input type="text" id="media-url-input" class="url-input" placeholder="文章やURLを貼り付け（余計な文字は自動除外）">
+            <div class="url-extracted" id="url-extracted-preview"></div>
+            <div class="url-note">※URL以外の文字が混ざっていても自動で https:// 部分を抽出・補正します。</div>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -447,53 +557,57 @@
   <!-- 3. ゲーム画面 -->
   <div id="game-screen" class="screen">
     <div id="bg-media-container"></div>
+    <canvas id="bg-effect-canvas"></canvas>
     <canvas id="game-canvas"></canvas>
 
     <div class="game-hud">
       <div class="score-box">
         <div class="score-title">SCORE</div>
         <div class="score-val" id="hud-score">000000</div>
+        <div class="audio-status" id="audio-sync-status">RHYTHM SYNC: STANDBY</div>
       </div>
       <button class="pause-btn" onclick="finishGame()">終了 / 結果へ</button>
     </div>
   </div>
 
-  <!-- 4. リザルト画面（ポップアップメニュー付き） -->
+  <!-- 4. リザルト画面 -->
   <div id="result-screen" class="screen">
     <div class="result-card">
-      <div class="result-title">STAGE CLEAR</div>
-      <div class="rank-display" id="res-rank">SSS</div>
-      <div class="result-score" id="res-score">0</div>
-
-      <div class="stats-grid">
-        <div class="stat-item"><span style="color:#ffe600;">PERFECT</span><span id="stat-perfect">0</span></div>
-        <div class="stat-item"><span style="color:#38bdf8;">GREAT</span><span id="stat-great">0</span></div>
-        <div class="stat-item"><span style="color:#4ade80;">GOOD</span><span id="stat-good">0</span></div>
-        <div class="stat-item"><span style="color:#f87171;">MISS</span><span id="stat-miss">0</span></div>
-        <div class="stat-item" style="grid-column: span 2; border-top:1px solid rgba(255,255,255,0.1); padding-top:6px;">
-          <span style="color:#e879f9;">MAX COMBO</span><span id="stat-combo">0</span>
-        </div>
+      <div class="result-left">
+        <div class="result-title">STAGE CLEAR</div>
+        <div class="rank-display" id="res-rank">SSS</div>
+        <div class="result-score" id="res-score">0</div>
       </div>
 
-      <div class="popup-menu">
-        <button class="popup-btn btn-retry" onclick="retryGame()">🔄 リトライ</button>
-        <button class="popup-btn btn-mode" onclick="backToMenu()">🎛️ モード画面へ</button>
-        <button class="popup-btn btn-exit" onclick="exitGame()">🚪 ゲーム終了</button>
+      <div class="result-right">
+        <div class="stats-grid">
+          <div class="stat-item"><span style="color:#ffe600;">PERFECT</span><span id="stat-perfect">0</span></div>
+          <div class="stat-item"><span style="color:#38bdf8;">GREAT</span><span id="stat-great">0</span></div>
+          <div class="stat-item"><span style="color:#4ade80;">GOOD</span><span id="stat-good">0</span></div>
+          <div class="stat-item"><span style="color:#f87171;">MISS</span><span id="stat-miss">0</span></div>
+          <div class="stat-item" style="grid-column: span 2; border-top:1px solid rgba(255,255,255,0.1); padding-top:5px;">
+            <span style="color:#e879f9;">MAX COMBO</span><span id="stat-combo">0</span>
+          </div>
+        </div>
+
+        <div class="popup-menu">
+          <button class="popup-btn btn-retry" onclick="retryGame()">🔄 リトライ</button>
+          <button class="popup-btn btn-mode" onclick="backToMenu()">🎛️ モード画面</button>
+          <button class="popup-btn btn-exit" onclick="exitGame()">🚪 終了</button>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- 音声再生用（ローカルファイル用） -->
-  <audio id="local-audio-player" playsinline></audio>
+  <audio id="local-audio-player" playsinline crossorigin="anonymous"></audio>
 
 <script>
-  /* ==================== ゲーム設定・状態管理 ==================== */
+  /* ==================== 設定・状態管理 ==================== */
   const config = {
     lanes: 4,
-    difficulty: 'easy', // easy, normal, hard
-    mode: 'file',       // file, url
-    fileUrl: null,
-    inputUrl: ''
+    difficulty: 'easy',
+    mode: 'file',
+    fileUrl: null
   };
 
   let gameState = {
@@ -501,6 +615,7 @@
     score: 0,
     combo: 0,
     maxCombo: 0,
+    lastMilestoneCombo: 0,
     stats: { perfect: 0, great: 0, good: 0, miss: 0 },
     notes: [],
     particles: [],
@@ -509,21 +624,23 @@
     laneFlash: [],
     lastSpawnTime: 0,
     startTime: 0,
-    duration: 90000 // デフォルト90秒（音声の長さがあれば自動更新）
+    duration: 90000,
+    audioReactive: false,
+    prevEnergy: 0,
+    lastBeatTime: 0
   };
 
-  // レーンごとのピアノ鍵盤風カラー定義
   const LANE_THEMES = {
     4: [
-      { key: '#f8fafc', note: '#38bdf8', glow: 'rgba(56, 189, 248, 0.7)' }, // 白鍵(水色)
-      { key: '#e2e8f0', note: '#ff2a85', glow: 'rgba(255, 42, 133, 0.7)' }, // 白鍵(ピンク)
-      { key: '#e2e8f0', note: '#ff2a85', glow: 'rgba(255, 42, 133, 0.7)' }, // 白鍵(ピンク)
-      { key: '#f8fafc', note: '#38bdf8', glow: 'rgba(56, 189, 248, 0.7)' }  // 白鍵(水色)
+      { key: '#f8fafc', note: '#38bdf8', glow: 'rgba(56, 189, 248, 0.7)' },
+      { key: '#e2e8f0', note: '#ff2a85', glow: 'rgba(255, 42, 133, 0.7)' },
+      { key: '#e2e8f0', note: '#ff2a85', glow: 'rgba(255, 42, 133, 0.7)' },
+      { key: '#f8fafc', note: '#38bdf8', glow: 'rgba(56, 189, 248, 0.7)' }
     ],
     5: [
       { key: '#f8fafc', note: '#38bdf8', glow: 'rgba(56, 189, 248, 0.7)' },
       { key: '#e2e8f0', note: '#ff2a85', glow: 'rgba(255, 42, 133, 0.7)' },
-      { key: '#fef08a', note: '#eab308', glow: 'rgba(234, 179, 8, 0.8)' },   // 中央アクセント(黄)
+      { key: '#fef08a', note: '#eab308', glow: 'rgba(234, 179, 8, 0.85)' },
       { key: '#e2e8f0', note: '#ff2a85', glow: 'rgba(255, 42, 133, 0.7)' },
       { key: '#f8fafc', note: '#38bdf8', glow: 'rgba(56, 189, 248, 0.7)' }
     ],
@@ -538,12 +655,385 @@
   };
 
   const DIFF_SETTINGS = {
-    easy:   { speed: 420, spawnInterval: 650, doubleChance: 0.15, longChance: 0.15 },
-    normal: { speed: 620, spawnInterval: 420, doubleChance: 0.30, longChance: 0.25 },
-    hard:   { speed: 850, spawnInterval: 270, doubleChance: 0.45, longChance: 0.35 }
+    easy:   { speed: 460, minGap: 480, onsetDelta: 0.085, silenceThresh: 0.018, doubleChance: 0.15, longChance: 0.28, longMin: 140, longMax: 240 },
+    normal: { speed: 660, minGap: 320, onsetDelta: 0.065, silenceThresh: 0.015, doubleChance: 0.32, longChance: 0.35, longMin: 160, longMax: 300 },
+    hard:   { speed: 880, minGap: 210, onsetDelta: 0.048, silenceThresh: 0.012, doubleChance: 0.48, longChance: 0.42, longMin: 180, longMax: 360 }
   };
 
-  /* ==================== UIイベント設定 ==================== */
+  /* ==================== URL抽出・https:// 補正 ==================== */
+  function sanitizeMediaUrl(rawText) {
+    if (!rawText) return '';
+    const trimmed = rawText.trim();
+    if (!trimmed) return '';
+
+    // 文章中から http:// または https:// で始まるURL部分を抽出
+    const httpMatch = trimmed.match(/https?:\/\/[^\s"'<>]+/i);
+    if (httpMatch) {
+      return httpMatch[0].replace(/^http:\/\//i, 'https://');
+    }
+
+    // www. 〇〇 やドメイン形式が混ざっている場合も https:// から始まる形に補正
+    const domainMatch = trimmed.match(/(?:www\.)?[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}(?:\/[^\s"'<>]*)?/);
+    if (domainMatch) {
+      return 'https://' + domainMatch[0].replace(/^https?:\/\//i, '');
+    }
+
+    return '';
+  }
+
+  const urlInputEl = document.getElementById('media-url-input');
+  const urlPreviewEl = document.getElementById('url-extracted-preview');
+
+  function updateUrlInputSanitize() {
+    const cleanUrl = sanitizeMediaUrl(urlInputEl.value);
+    if (cleanUrl) {
+      urlInputEl.value = cleanUrl;
+      urlPreviewEl.textContent = `✓ 適用URL: ${cleanUrl}`;
+    } else {
+      urlPreviewEl.textContent = '';
+    }
+    return cleanUrl;
+  }
+
+  urlInputEl.addEventListener('blur', updateUrlInputSanitize);
+  urlInputEl.addEventListener('change', updateUrlInputSanitize);
+
+  /* ==================== 50コンボ背景演出（10種ランダム） ==================== */
+  const bgEffectCanvas = document.getElementById('bg-effect-canvas');
+  const bgCtx = bgEffectCanvas.getContext('2d');
+
+  const BG_EFFECT_NAMES = [
+    'FIREWORKS (花火)',
+    'THUNDER (雷)',
+    'AURORA (オーロラ)',
+    'METEOR SHOWER (流れ星)',
+    'NEON RINGS (ネオンリング)',
+    'LASER GRID (レーザー)',
+    'STAR & PETAL STORM (星と花びら)',
+    'LIGHT PILLARS (光の柱)',
+    'CYBER VORTEX (サイバー渦)',
+    'SHOCKWAVE (衝撃波)'
+  ];
+
+  let activeBgEffects = [];
+  let bgBanner = null;
+
+  function triggerCombo50BgEffect(comboCount) {
+    const effectId = Math.floor(Math.random() * 10);
+    const w = bgEffectCanvas.width;
+    const h = bgEffectCanvas.height;
+
+    bgBanner = {
+      text: `${comboCount} COMBO!! ${BG_EFFECT_NAMES[effectId]}`,
+      life: 1.0
+    };
+
+    if (effectId === 0) {
+      // 0: 花火パーティクル（複数発同時打ち上げ）
+      const colors = ['#ff2a85', '#ffe600', '#00f2fe', '#a855f7', '#4ade80'];
+      for (let b = 0; b < 5; b++) {
+        const cx = w * (0.18 + Math.random() * 0.64);
+        const cy = h * (0.18 + Math.random() * 0.35);
+        const col = colors[b % colors.length];
+        for (let i = 0; i < 36; i++) {
+          const ang = (Math.PI * 2 * i) / 36 + Math.random() * 0.1;
+          const spd = 2.5 + Math.random() * 6.5;
+          activeBgEffects.push({
+            kind: 'spark',
+            x: cx, y: cy,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            color: col,
+            life: 1.0,
+            decay: 0.75 + Math.random() * 0.35
+          });
+        }
+      }
+    } else if (effectId === 1) {
+      // 1: 雷（複数本の稲妻＋フラッシュ）
+      activeBgEffects.push({ kind: 'flash', life: 0.85, color: 'rgba(220, 240, 255, 0.55)' });
+      for (let t = 0; t < 4; t++) {
+        const startX = w * (0.15 + Math.random() * 0.7);
+        const pts = [{ x: startX, y: 0 }];
+        let curX = startX;
+        let curY = 0;
+        while (curY < h * 0.85) {
+          curX += (Math.random() - 0.5) * 70;
+          curY += 35 + Math.random() * 45;
+          pts.push({ x: curX, y: curY });
+        }
+        activeBgEffects.push({
+          kind: 'bolt',
+          pts: pts,
+          color: t % 2 === 0 ? '#38bdf8' : '#fef08a',
+          life: 1.0
+        });
+      }
+    } else if (effectId === 2) {
+      // 2: オーロラカーテン
+      activeBgEffects.push({
+        kind: 'aurora',
+        life: 1.0,
+        phase: Math.random() * Math.PI * 2
+      });
+    } else if (effectId === 3) {
+      // 3: 流れ星シャワー
+      for (let m = 0; m < 16; m++) {
+        activeBgEffects.push({
+          kind: 'meteor',
+          x: Math.random() * w * 1.2,
+          y: -20 - Math.random() * h * 0.4,
+          vx: -(6 + Math.random() * 6),
+          vy: 5 + Math.random() * 5,
+          len: 50 + Math.random() * 50,
+          color: m % 2 === 0 ? '#ffe600' : '#38bdf8',
+          life: 1.0
+        });
+      }
+    } else if (effectId === 4) {
+      // 4: ネオンリング展開
+      for (let r = 0; r < 5; r++) {
+        activeBgEffects.push({
+          kind: 'ring',
+          x: w * 0.5,
+          y: h * 0.45,
+          radius: 20 + r * 35,
+          maxR: Math.max(w, h) * 0.65,
+          color: r % 2 === 0 ? '#ff2a85' : '#00f2fe',
+          life: 1.0
+        });
+      }
+    } else if (effectId === 5) {
+      // 5: レーザーグリッド
+      for (let l = 0; l < 10; l++) {
+        activeBgEffects.push({
+          kind: 'laser',
+          x1: (w / 10) * l,
+          y1: 0,
+          x2: w - (w / 10) * l,
+          y2: h,
+          color: l % 2 === 0 ? '#ff2a85' : '#4ade80',
+          life: 1.0
+        });
+      }
+    } else if (effectId === 6) {
+      // 6: 星と花びら吹雪
+      const palette = ['#ff85b3', '#ffe600', '#c084fc', '#67e8f9'];
+      for (let s = 0; s < 45; s++) {
+        activeBgEffects.push({
+          kind: 'petal',
+          x: Math.random() * w,
+          y: -15 - Math.random() * h * 0.5,
+          vx: (Math.random() - 0.5) * 4,
+          vy: 2.5 + Math.random() * 4.5,
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.18,
+          size: 6 + Math.random() * 7,
+          color: palette[s % palette.length],
+          life: 1.0
+        });
+      }
+    } else if (effectId === 7) {
+      // 7: 光の柱（ライトピラー）
+      for (let p = 0; p < 7; p++) {
+        activeBgEffects.push({
+          kind: 'pillar',
+          x: w * (0.1 + p * 0.13),
+          width: 24 + Math.random() * 24,
+          color: p % 2 === 0 ? '#38bdf8' : '#ff2a85',
+          life: 1.0
+        });
+      }
+    } else if (effectId === 8) {
+      // 8: サイバー渦潮（ボルテックス）
+      for (let v = 0; v < 48; v++) {
+        activeBgEffects.push({
+          kind: 'vortex',
+          angle: (Math.PI * 2 * v) / 48,
+          dist: 30 + (v % 6) * 28,
+          cx: w * 0.5,
+          cy: h * 0.45,
+          color: v % 2 === 0 ? '#a855f7' : '#ffe600',
+          life: 1.0
+        });
+      }
+    } else {
+      // 9: 衝撃波（ショックウェーブ）
+      activeBgEffects.push({ kind: 'flash', life: 0.55, color: 'rgba(255, 230, 0, 0.35)' });
+      for (let k = 0; k < 3; k++) {
+        activeBgEffects.push({
+          kind: 'shockwave',
+          x: w * 0.5,
+          y: h * 0.5,
+          radius: 30 + k * 25,
+          color: '#ffffff',
+          life: 1.0
+        });
+      }
+    }
+  }
+
+  function updateAndDrawBgEffects(dt) {
+    const w = bgEffectCanvas.width;
+    const h = bgEffectCanvas.height;
+    bgCtx.clearRect(0, 0, w, h);
+
+    for (let i = activeBgEffects.length - 1; i >= 0; i--) {
+      const ef = activeBgEffects[i];
+
+      if (ef.kind === 'spark') {
+        ef.x += ef.vx;
+        ef.y += ef.vy;
+        ef.vy += 0.12;
+        ef.vx *= 0.98;
+        ef.life -= dt * ef.decay;
+        if (ef.life <= 0) { activeBgEffects.splice(i, 1); continue; }
+        bgCtx.globalAlpha = Math.max(0, ef.life);
+        bgCtx.fillStyle = ef.color;
+        bgCtx.beginPath();
+        bgCtx.arc(ef.x, ef.y, 4.5, 0, Math.PI * 2);
+        bgCtx.fill();
+      } else if (ef.kind === 'flash') {
+        ef.life -= dt * 2.2;
+        if (ef.life <= 0) { activeBgEffects.splice(i, 1); continue; }
+        bgCtx.globalAlpha = Math.max(0, ef.life);
+        bgCtx.fillStyle = ef.color;
+        bgCtx.fillRect(0, 0, w, h);
+      } else if (ef.kind === 'bolt') {
+        ef.life -= dt * 2.4;
+        if (ef.life <= 0) { activeBgEffects.splice(i, 1); continue; }
+        bgCtx.save();
+        bgCtx.globalAlpha = Math.max(0, ef.life);
+        bgCtx.strokeStyle = ef.color;
+        bgCtx.shadowColor = ef.color;
+        bgCtx.shadowBlur = 18;
+        bgCtx.lineWidth = 4;
+        bgCtx.beginPath();
+        ef.pts.forEach((pt, idx) => {
+          if (idx === 0) bgCtx.moveTo(pt.x, pt.y);
+          else bgCtx.lineTo(pt.x, pt.y);
+        });
+        bgCtx.stroke();
+        bgCtx.restore();
+      } else if (ef.kind === 'aurora') {
+        ef.life -= dt * 0.75;
+        ef.phase += dt * 3.5;
+        if (ef.life <= 0) { activeBgEffects.splice(i, 1); continue; }
+        bgCtx.save();
+        bgCtx.globalAlpha = Math.max(0, ef.life * 0.55);
+        const grad = bgCtx.createLinearGradient(0, 0, 0, h * 0.7);
+        grad.addColorStop(0, '#00f2fe');
+        grad.addColorStop(0.5, '#a855f7');
+        grad.addColorStop(1, 'rgba(0,0,0,0)');
+        bgCtx.fillStyle = grad;
+        bgCtx.beginPath();
+        bgCtx.moveTo(0, 0);
+        for (let x = 0; x <= w; x += 30) {
+          const y = h * 0.28 + Math.sin(x * 0.012 + ef.phase) * 45;
+          bgCtx.lineTo(x, y);
+        }
+        bgCtx.lineTo(w, 0);
+        bgCtx.closePath();
+        bgCtx.fill();
+        bgCtx.restore();
+      } else if (ef.kind === 'meteor') {
+        ef.x += ef.vx;
+        ef.y += ef.vy;
+        ef.life -= dt * 1.1;
+        if (ef.life <= 0) { activeBgEffects.splice(i, 1); continue; }
+        bgCtx.save();
+        bgCtx.globalAlpha = Math.max(0, ef.life);
+        bgCtx.strokeStyle = ef.color;
+        bgCtx.lineWidth = 3;
+        bgCtx.beginPath();
+        bgCtx.moveTo(ef.x, ef.y);
+        bgCtx.lineTo(ef.x - ef.vx * 5, ef.y - ef.vy * 5);
+        bgCtx.stroke();
+        bgCtx.restore();
+      } else if (ef.kind === 'ring' || ef.kind === 'shockwave') {
+        ef.radius += dt * (ef.kind === 'shockwave' ? 900 : 480);
+        ef.life -= dt * 1.25;
+        if (ef.life <= 0) { activeBgEffects.splice(i, 1); continue; }
+        bgCtx.save();
+        bgCtx.globalAlpha = Math.max(0, ef.life);
+        bgCtx.strokeStyle = ef.color;
+        bgCtx.lineWidth = ef.kind === 'shockwave' ? 7 : 4;
+        bgCtx.beginPath();
+        bgCtx.arc(ef.x, ef.y, ef.radius, 0, Math.PI * 2);
+        bgCtx.stroke();
+        bgCtx.restore();
+      } else if (ef.kind === 'laser') {
+        ef.life -= dt * 1.5;
+        if (ef.life <= 0) { activeBgEffects.splice(i, 1); continue; }
+        bgCtx.save();
+        bgCtx.globalAlpha = Math.max(0, ef.life * 0.65);
+        bgCtx.strokeStyle = ef.color;
+        bgCtx.lineWidth = 3;
+        bgCtx.beginPath();
+        bgCtx.moveTo(ef.x1, ef.y1);
+        bgCtx.lineTo(ef.x2, ef.y2);
+        bgCtx.stroke();
+        bgCtx.restore();
+      } else if (ef.kind === 'petal') {
+        ef.x += ef.vx;
+        ef.y += ef.vy;
+        ef.rot += ef.vRot;
+        ef.life -= dt * 0.85;
+        if (ef.life <= 0) { activeBgEffects.splice(i, 1); continue; }
+        bgCtx.save();
+        bgCtx.globalAlpha = Math.max(0, ef.life);
+        bgCtx.translate(ef.x, ef.y);
+        bgCtx.rotate(ef.rot);
+        bgCtx.fillStyle = ef.color;
+        bgCtx.fillRect(-ef.size / 2, -ef.size / 4, ef.size, ef.size / 2);
+        bgCtx.restore();
+      } else if (ef.kind === 'pillar') {
+        ef.life -= dt * 1.4;
+        if (ef.life <= 0) { activeBgEffects.splice(i, 1); continue; }
+        bgCtx.save();
+        bgCtx.globalAlpha = Math.max(0, ef.life * 0.45);
+        bgCtx.fillStyle = ef.color;
+        bgCtx.fillRect(ef.x - ef.width / 2, 0, ef.width, h);
+        bgCtx.restore();
+      } else if (ef.kind === 'vortex') {
+        ef.angle += dt * 7;
+        ef.dist += dt * 120;
+        ef.life -= dt * 1.1;
+        if (ef.life <= 0) { activeBgEffects.splice(i, 1); continue; }
+        const vx = ef.cx + Math.cos(ef.angle) * ef.dist;
+        const vy = ef.cy + Math.sin(ef.angle) * ef.dist;
+        bgCtx.save();
+        bgCtx.globalAlpha = Math.max(0, ef.life);
+        bgCtx.fillStyle = ef.color;
+        bgCtx.beginPath();
+        bgCtx.arc(vx, vy, 5, 0, Math.PI * 2);
+        bgCtx.fill();
+        bgCtx.restore();
+      }
+    }
+    bgCtx.globalAlpha = 1.0;
+
+    // 50コンボ発動バナー表示
+    if (bgBanner) {
+      bgBanner.life -= dt * 0.85;
+      if (bgBanner.life <= 0) {
+        bgBanner = null;
+      } else {
+        bgCtx.save();
+        bgCtx.globalAlpha = Math.min(1, bgBanner.life * 1.4);
+        bgCtx.textAlign = 'center';
+        bgCtx.font = '900 1.25rem "Fredoka One", "M PLUS Rounded 1c", sans-serif';
+        bgCtx.fillStyle = '#ffe600';
+        bgCtx.strokeStyle = 'rgba(0,0,0,0.75)';
+        bgCtx.lineWidth = 4;
+        bgCtx.strokeText(bgBanner.text, w * 0.5, h * 0.16);
+        bgCtx.fillText(bgBanner.text, w * 0.5, h * 0.16);
+        bgCtx.restore();
+      }
+    }
+  }
+
+  /* ==================== UIイベント ==================== */
   function showScreen(id) {
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
     document.getElementById(id).classList.add('active');
@@ -553,7 +1043,6 @@
     showScreen('menu-screen');
   }
 
-  // ボタン選択の共通処理
   function setupButtonGroup(groupId, callback) {
     const btns = document.querySelectorAll(`#${groupId} .select-btn`);
     btns.forEach(btn => {
@@ -573,7 +1062,6 @@
     document.getElementById('mode-url-area').style.display = val === 'url' ? 'block' : 'none';
   });
 
-  // ファイル選択時
   document.getElementById('audio-file-input').addEventListener('change', (e) => {
     const file = e.target.files[0];
     if (file) {
@@ -582,13 +1070,75 @@
     }
   });
 
+  /* ==================== Web Audio API 音声解析エンジン ==================== */
+  let audioCtx = null;
+  let analyser = null;
+  let freqData = null;
+  let mediaElementSource = null;
+
+  function initAudioAnalyser(mediaEl) {
+    try {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!audioCtx) {
+        audioCtx = new AudioContextClass();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      if (!analyser) {
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 1024;
+        analyser.smoothingTimeConstant = 0.65;
+        freqData = new Uint8Array(analyser.frequencyBinCount);
+      }
+      if (!mediaElementSource && mediaEl) {
+        mediaElementSource = audioCtx.createMediaElementSource(mediaEl);
+        mediaElementSource.connect(analyser);
+        analyser.connect(audioCtx.destination);
+      }
+      gameState.audioReactive = true;
+      document.getElementById('audio-sync-status').textContent = 'RHYTHM SYNC: AUDIO WAVE ACTIVE';
+    } catch (err) {
+      gameState.audioReactive = false;
+      document.getElementById('audio-sync-status').textContent = 'RHYTHM SYNC: AUTO BEAT MODE';
+    }
+  }
+
+  function analyzeAudioFrame() {
+    if (!gameState.audioReactive || !analyser || !freqData) {
+      return { energy: 0.3, onset: 0, isSilent: false };
+    }
+    analyser.getByteFrequencyData(freqData);
+
+    let sum = 0;
+    let bassSum = 0;
+    const count = 180;
+    const bassCount = 40;
+
+    for (let i = 0; i < count; i++) {
+      const v = freqData[i] / 255;
+      sum += v;
+      if (i < bassCount) bassSum += v;
+    }
+
+    const avgEnergy = sum / count;
+    const bassEnergy = bassSum / bassCount;
+    const combined = avgEnergy * 0.55 + bassEnergy * 0.45;
+
+    const diff = DIFF_SETTINGS[config.difficulty];
+    const isSilent = combined < diff.silenceThresh;
+    const onset = Math.max(0, combined - gameState.prevEnergy);
+    gameState.prevEnergy = combined * 0.75 + gameState.prevEnergy * 0.25;
+
+    return { energy: combined, onset, isSilent };
+  }
+
   /* ==================== メディア読み込み・再生管理 ==================== */
   const localAudio = document.getElementById('local-audio-player');
   const bgContainer = document.getElementById('bg-media-container');
   let ytPlayer = null;
   let ytReady = false;
 
-  // YouTube IFrame APIの非同期読み込み
   const tag = document.createElement('script');
   tag.src = "https://www.youtube.com/iframe_api";
   document.head.appendChild(tag);
@@ -604,7 +1154,6 @@
 
   function stopAllMedia() {
     localAudio.pause();
-    localAudio.src = '';
     bgContainer.innerHTML = '';
     if (ytPlayer && typeof ytPlayer.destroy === 'function') {
       ytPlayer.destroy();
@@ -614,13 +1163,14 @@
 
   function setupMediaAndStart() {
     stopAllMedia();
-    gameState.duration = 90000; // デフォルト90秒
+    gameState.duration = 90000;
+    gameState.audioReactive = false;
 
     if (config.mode === 'file') {
       if (!config.fileUrl) {
-        // ファイル未選択時はデモ用無音タイマー（60秒）でプレイ可能にする
-        alert('音声ファイルが選択されていないため、デモモード（60秒）で開始します！');
-        gameState.duration = 60000;
+        alert('音声ファイルが未選択のため、デモモード（45秒）で開始します！');
+        gameState.duration = 45000;
+        document.getElementById('audio-sync-status').textContent = 'RHYTHM SYNC: DEMO MODE';
         beginLoop();
         return;
       }
@@ -631,21 +1181,24 @@
         }
       };
       localAudio.onended = () => finishGame();
-      localAudio.play().catch(() => {});
+      localAudio.play().then(() => {
+        initAudioAnalyser(localAudio);
+      }).catch(() => {});
       beginLoop();
 
     } else if (config.mode === 'url') {
-      const url = document.getElementById('media-url-input').value.trim();
+      const url = updateUrlInputSanitize();
       if (!url) {
-        alert('URLが入力されていないため、デモモード（60秒）で開始します！');
-        gameState.duration = 60000;
+        alert('有効なURLが見つからないため、デモモード（45秒）で開始します！');
+        gameState.duration = 45000;
+        document.getElementById('audio-sync-status').textContent = 'RHYTHM SYNC: DEMO MODE';
         beginLoop();
         return;
       }
 
       const ytId = extractYouTubeID(url);
       if (ytId && ytReady) {
-        // YouTube動画背景＆音声再生
+        document.getElementById('audio-sync-status').textContent = 'RHYTHM SYNC: YT VIDEO + BEAT';
         const div = document.createElement('div');
         div.id = 'yt-player';
         bgContainer.appendChild(div);
@@ -671,12 +1224,12 @@
         });
         beginLoop();
       } else {
-        // 直接の動画/音声URL (.mp4, .mp3など)
         const video = document.createElement('video');
         video.id = 'bg-video';
         video.src = url;
         video.playsInline = true;
         video.autoplay = true;
+        video.crossOrigin = 'anonymous';
         bgContainer.appendChild(video);
 
         video.onloadedmetadata = () => {
@@ -685,15 +1238,17 @@
           }
         };
         video.onended = () => finishGame();
-        video.play().catch(() => {
-          alert('URLの読み込みに失敗しました。デモモードで動作します。');
+        video.play().then(() => {
+          initAudioAnalyser(video);
+        }).catch(() => {
+          document.getElementById('audio-sync-status').textContent = 'RHYTHM SYNC: FALLBACK BEAT';
         });
         beginLoop();
       }
     }
   }
 
-  /* ==================== ゲームエンジン（Canvas描画＆判定） ==================== */
+  /* ==================== ゲームエンジン ==================== */
   const canvas = document.getElementById('game-canvas');
   const ctx = canvas.getContext('2d');
   let animFrameId = null;
@@ -701,11 +1256,15 @@
   function resizeCanvas() {
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
+    bgEffectCanvas.width = window.innerWidth;
+    bgEffectCanvas.height = window.innerHeight;
   }
   window.addEventListener('resize', resizeCanvas);
 
   function startGame() {
     resizeCanvas();
+    activeBgEffects = [];
+    bgBanner = null;
     showScreen('game-screen');
 
     gameState = {
@@ -713,6 +1272,7 @@
       score: 0,
       combo: 0,
       maxCombo: 0,
+      lastMilestoneCombo: 0,
       stats: { perfect: 0, great: 0, good: 0, miss: 0 },
       notes: [],
       particles: [],
@@ -721,7 +1281,10 @@
       laneFlash: new Array(config.lanes).fill(0),
       lastSpawnTime: performance.now(),
       startTime: performance.now(),
-      duration: 90000
+      duration: 90000,
+      audioReactive: false,
+      prevEnergy: 0,
+      lastBeatTime: performance.now()
     };
     updateHud();
     setupMediaAndStart();
@@ -730,20 +1293,43 @@
   function beginLoop() {
     gameState.startTime = performance.now();
     gameState.lastSpawnTime = performance.now();
+    gameState.lastBeatTime = performance.now();
     if (animFrameId) cancelAnimationFrame(animFrameId);
     gameLoop(performance.now());
   }
 
-  // ノーツのランダム生成（最大2つ同時押し・長押し対応）
-  function spawnNotes(now) {
+  function spawnNotesFromAudio(now) {
     const diff = DIFF_SETTINGS[config.difficulty];
-    if (now - gameState.lastSpawnTime < diff.spawnInterval) return;
+    const elapsedSinceSpawn = now - gameState.lastSpawnTime;
+    if (elapsedSinceSpawn < diff.minGap) return;
+
+    const { energy, onset, isSilent } = analyzeAudioFrame();
+
+    if (gameState.audioReactive && isSilent) {
+      return;
+    }
+
+    let shouldSpawn = false;
+    if (gameState.audioReactive) {
+      if (onset >= diff.onsetDelta) {
+        shouldSpawn = true;
+      } else if (energy > diff.silenceThresh * 1.8 && elapsedSinceSpawn >= diff.minGap * 1.65) {
+        shouldSpawn = true;
+      }
+    } else {
+      const bpmInterval = config.difficulty === 'easy' ? 620 : config.difficulty === 'normal' ? 420 : 280;
+      if (now - gameState.lastBeatTime >= bpmInterval) {
+        shouldSpawn = true;
+        gameState.lastBeatTime = now;
+      }
+    }
+
+    if (!shouldSpawn) return;
     gameState.lastSpawnTime = now;
 
-    // 現在画面上部で長押し中のレーンを除外
     const busyLanes = new Set();
     gameState.notes.forEach(n => {
-      if (n.isLong && n.y - n.length < 80) busyLanes.add(n.lane);
+      if (n.isLong && n.y - n.length < 90) busyLanes.add(n.lane);
     });
 
     const availableLanes = [];
@@ -752,18 +1338,21 @@
     }
     if (availableLanes.length === 0) return;
 
-    // 同時押し数は最大2つまで
-    const count = (availableLanes.length >= 2 && Math.random() < diff.doubleChance) ? 2 : 1;
+    const doubleProb = diff.doubleChance + (onset > 0.14 ? 0.15 : 0);
+    const count = (availableLanes.length >= 2 && Math.random() < doubleProb) ? 2 : 1;
 
     for (let c = 0; c < count; c++) {
       const idx = Math.floor(Math.random() * availableLanes.length);
       const lane = availableLanes.splice(idx, 1)[0];
+
       const isLong = Math.random() < diff.longChance;
-      const length = isLong ? (120 + Math.random() * 180) : 0;
+      const length = isLong
+        ? (diff.longMin + Math.random() * (diff.longMax - diff.longMin))
+        : 0;
 
       gameState.notes.push({
         lane: lane,
-        y: -20,
+        y: -24,
         isLong: isLong,
         length: length,
         hit: false,
@@ -773,7 +1362,6 @@
     }
   }
 
-  // 火花パーティクル生成
   function spawnSparks(x, y, color, count = 18) {
     for (let i = 0; i < count; i++) {
       const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
@@ -790,19 +1378,26 @@
     }
   }
 
-  // 判定テキストエフェクト追加
   function addJudgementEffect(text, color, laneX, hitY) {
     gameState.judgements.push({
       text: text,
       color: color,
       x: laneX,
-      y: hitY - 45,
+      y: hitY - 38,
       life: 1.0
     });
   }
 
   function updateHud() {
     document.getElementById('hud-score').textContent = String(Math.floor(gameState.score)).padStart(6, '0');
+  }
+
+  function checkCombo50Milestone() {
+    const milestone = Math.floor(gameState.combo / 50) * 50;
+    if (milestone >= 50 && milestone > gameState.lastMilestoneCombo) {
+      gameState.lastMilestoneCombo = milestone;
+      triggerCombo50BgEffect(milestone);
+    }
   }
 
   function registerHit(type, laneX, hitY) {
@@ -834,21 +1429,28 @@
     if (gameState.combo > gameState.maxCombo) {
       gameState.maxCombo = gameState.combo;
     }
+    checkCombo50Milestone();
     updateHud();
   }
 
-  /* ==================== タッチ操作（最大2点同時タップ対応） ==================== */
+  /* ==================== タッチ操作 ==================== */
+  function getFieldMetrics() {
+    const w = canvas.width;
+    const h = canvas.height;
+    const fieldWidth = Math.min(w * 0.64, 680);
+    const fieldLeft = (w - fieldWidth) / 2;
+    const laneWidth = fieldWidth / config.lanes;
+    const hitY = h - Math.max(76, h * 0.22);
+    return { w, h, fieldWidth, fieldLeft, laneWidth, hitY };
+  }
+
   function handleTouchUpdate(e) {
     if (!gameState.isPlaying) return;
     e.preventDefault();
 
     const rect = canvas.getBoundingClientRect();
-    const fieldWidth = Math.min(canvas.width, 500);
-    const fieldLeft = (canvas.width - fieldWidth) / 2;
-    const laneWidth = fieldWidth / config.lanes;
-    const hitY = canvas.height - 130;
+    const { fieldLeft, laneWidth, hitY } = getFieldMetrics();
 
-    // 同時に押せるのは2つまで（先頭2タッチのみ有効）
     const activeTouches = Array.from(e.touches).slice(0, 2);
     const newPressed = new Array(config.lanes).fill(false);
 
@@ -860,7 +1462,6 @@
       }
     });
 
-    // 新しく押された瞬間（タップ）を検出
     for (let i = 0; i < config.lanes; i++) {
       if (newPressed[i] && !gameState.lanePressed[i]) {
         gameState.laneFlash[i] = 1.0;
@@ -876,13 +1477,9 @@
   canvas.addEventListener('touchend', handleTouchUpdate, { passive: false });
   canvas.addEventListener('touchcancel', handleTouchUpdate, { passive: false });
 
-  // PCデバッグ用マウスクリック対応
   canvas.addEventListener('mousedown', (e) => {
     if (!gameState.isPlaying) return;
-    const fieldWidth = Math.min(canvas.width, 500);
-    const fieldLeft = (canvas.width - fieldWidth) / 2;
-    const laneWidth = fieldWidth / config.lanes;
-    const hitY = canvas.height - 130;
+    const { fieldLeft, laneWidth, hitY } = getFieldMetrics();
     const lane = Math.floor((e.clientX - fieldLeft) / laneWidth);
     if (lane >= 0 && lane < config.lanes) {
       gameState.lanePressed[lane] = true;
@@ -895,7 +1492,6 @@
   });
 
   function checkLaneTap(lane, laneX, hitY) {
-    // 判定ラインに最も近い未ヒットノーツを探す
     let target = null;
     let minDist = Infinity;
 
@@ -909,7 +1505,7 @@
       }
     }
 
-    if (!target || minDist > 110) return; // 判定圏外
+    if (!target || minDist > 115) return;
 
     target.hit = true;
     if (target.isLong) {
@@ -918,9 +1514,9 @@
       target.completed = true;
     }
 
-    if (minDist <= 38) {
+    if (minDist <= 40) {
       registerHit('PERFECT', laneX, hitY);
-    } else if (minDist <= 72) {
+    } else if (minDist <= 76) {
       registerHit('GREAT', laneX, hitY);
     } else {
       registerHit('GOOD', laneX, hitY);
@@ -932,85 +1528,72 @@
 
   function gameLoop(now) {
     if (!gameState.isPlaying) return;
-    const dt = (now - lastFrameTime) / 1000;
+    const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
     lastFrameTime = now;
 
-    // 終了時間チェック
     if (now - gameState.startTime >= gameState.duration) {
       finishGame();
       return;
     }
 
-    spawnNotes(now);
+    spawnNotesFromAudio(now);
+    updateAndDrawBgEffects(dt);
 
-    const w = canvas.width;
-    const h = canvas.height;
-    const fieldWidth = Math.min(w, 500);
-    const fieldLeft = (w - fieldWidth) / 2;
-    const laneWidth = fieldWidth / config.lanes;
-    const hitY = h - 130;
+    const { w, h, fieldWidth, fieldLeft, laneWidth, hitY } = getFieldMetrics();
     const speed = DIFF_SETTINGS[config.difficulty].speed;
     const theme = LANE_THEMES[config.lanes];
 
     ctx.clearRect(0, 0, w, h);
 
-    // 1. レーン背景＆ピアノ鍵盤風ボトム描画
     ctx.fillStyle = 'rgba(10, 8, 28, 0.78)';
     ctx.fillRect(fieldLeft, 0, fieldWidth, h);
 
     for (let i = 0; i < config.lanes; i++) {
       const lx = fieldLeft + i * laneWidth;
 
-      // タップ時の光るビームエフェクト
       if (gameState.lanePressed[i] || gameState.laneFlash[i] > 0) {
         const alpha = gameState.lanePressed[i] ? 0.45 : gameState.laneFlash[i] * 0.35;
-        const grad = ctx.createLinearGradient(0, hitY, 0, hitY - 350);
+        const grad = ctx.createLinearGradient(0, hitY, 0, Math.max(0, hitY - 260));
         grad.addColorStop(0, theme[i].glow.replace('0.7', String(alpha)));
         grad.addColorStop(1, 'rgba(0,0,0,0)');
         ctx.fillStyle = grad;
-        ctx.fillRect(lx, hitY - 350, laneWidth, 350);
+        ctx.fillRect(lx, Math.max(0, hitY - 260), laneWidth, 260);
         gameState.laneFlash[i] = Math.max(0, gameState.laneFlash[i] - dt * 4);
       }
 
-      // レーン境界線
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(lx, 0);
       ctx.lineTo(lx, h);
       ctx.stroke();
 
-      // 下部ピアノ鍵盤風キー表示
-      const keyTop = hitY + 12;
+      const keyTop = hitY + 8;
       const keyHeight = h - keyTop;
       ctx.fillStyle = gameState.lanePressed[i] ? theme[i].note : theme[i].key;
       ctx.fillRect(lx + 2, keyTop, laneWidth - 4, keyHeight);
 
-      // 鍵盤の立体感シャドウ
-      ctx.fillStyle = 'rgba(0,0,0,0.25)';
-      ctx.fillRect(lx + 2, h - 18, laneWidth - 4, 18);
+      ctx.fillStyle = 'rgba(0,0,0,0.28)';
+      ctx.fillRect(lx + 2, h - 12, laneWidth - 4, 12);
     }
 
-    // 2. 判定ライン描画
     ctx.fillStyle = '#ff2a85';
     ctx.shadowColor = '#ff2a85';
-    ctx.shadowBlur = 15;
-    ctx.fillRect(fieldLeft, hitY - 4, fieldWidth, 8);
+    ctx.shadowBlur = 14;
+    ctx.fillRect(fieldLeft, hitY - 3, fieldWidth, 6);
     ctx.shadowBlur = 0;
 
-    // 3. コンボ表示（フィールド中央）
     if (gameState.combo >= 2) {
       ctx.save();
       ctx.textAlign = 'center';
-      ctx.font = '900 3.2rem "Fredoka One", sans-serif';
+      ctx.font = '900 2.4rem "Fredoka One", sans-serif';
       ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
-      ctx.fillText(gameState.combo, w / 2, h * 0.42);
-      ctx.font = 'bold 0.9rem "M PLUS Rounded 1c", sans-serif';
-      ctx.fillText('COMBO', w / 2, h * 0.42 + 22);
+      ctx.fillText(gameState.combo, w / 2, h * 0.38);
+      ctx.font = 'bold 0.75rem "M PLUS Rounded 1c", sans-serif';
+      ctx.fillText('COMBO', w / 2, h * 0.38 + 18);
       ctx.restore();
     }
 
-    // 4. ノーツ更新＆描画（上から「ー」型の四角が流れる）
     for (let i = gameState.notes.length - 1; i >= 0; i--) {
       const n = gameState.notes[i];
       n.y += speed * dt;
@@ -1019,22 +1602,19 @@
       const centerX = lx + laneWidth / 2;
       const noteColor = theme[n.lane].note;
 
-      // ロングノーツ（長押し）処理
       if (n.isLong) {
         if (n.holding) {
           if (gameState.lanePressed[n.lane]) {
-            // 長押し継続中：火花とスコア加算
-            gameState.score += 400 * dt;
+            gameState.score += 500 * dt;
             updateHud();
-            if (Math.random() < 0.35) spawnSparks(centerX, hitY, noteColor, 2);
-
+            if (Math.random() < 0.4) spawnSparks(centerX, hitY, noteColor, 2);
             if (n.y - n.length >= hitY) {
               n.completed = true;
             }
           } else {
-            // 途中で指を離した
             n.holding = false;
             n.completed = true;
+            registerHit('MISS', centerX, hitY);
           }
         }
 
@@ -1043,46 +1623,43 @@
           const bottomY = n.holding ? hitY : n.y;
           const barH = Math.max(0, bottomY - topY);
 
-          // ロング帯描画
-          ctx.fillStyle = noteColor + '88';
-          ctx.fillRect(lx + 8, topY, laneWidth - 16, barH);
+          ctx.fillStyle = n.holding ? '#ffe60099' : noteColor + '77';
+          ctx.fillRect(lx + 10, topY, laneWidth - 20, barH);
+
+          ctx.fillStyle = '#ffe600';
+          ctx.fillRect(lx + 8, topY - 4, laneWidth - 16, 8);
         }
       }
 
-      // 「ー」型の四角ノーツ本体描画
-      if (!n.completed && (!n.holding)) {
-        const noteH = 22;
+      if (!n.completed && !n.holding) {
+        const noteH = 20;
         ctx.fillStyle = noteColor;
         ctx.shadowColor = noteColor;
-        ctx.shadowBlur = 12;
+        ctx.shadowBlur = 10;
         ctx.beginPath();
-        ctx.roundRect(lx + 5, n.y - noteH / 2, laneWidth - 10, noteH, 6);
+        ctx.roundRect(lx + 5, n.y - noteH / 2, laneWidth - 10, noteH, 5);
         ctx.fill();
 
-        // 中央の白いハイライトライン（「ー」の強調）
         ctx.fillStyle = '#ffffff';
-        ctx.fillRect(lx + 12, n.y - 3, laneWidth - 24, 6);
+        ctx.fillRect(lx + 12, n.y - 2.5, laneWidth - 24, 5);
         ctx.shadowBlur = 0;
       }
 
-      // 見逃し（MISS）判定
       if (!n.hit && !n.completed && n.y > hitY + 95) {
         n.completed = true;
         registerHit('MISS', centerX, hitY);
       }
 
-      // 画面外に出たノーツを削除
       if (n.completed || (n.y - n.length > h + 50)) {
         gameState.notes.splice(i, 1);
       }
     }
 
-    // 5. 火花パーティクル描画
     for (let i = gameState.particles.length - 1; i >= 0; i--) {
       const p = gameState.particles[i];
       p.x += p.vx;
       p.y += p.vy;
-      p.vy += 0.25; // 重力
+      p.vy += 0.25;
       p.life -= dt * 2.2;
 
       if (p.life <= 0) {
@@ -1098,10 +1675,9 @@
       ctx.globalAlpha = 1.0;
     }
 
-    // 6. 判定文字エフェクト描画
     for (let i = gameState.judgements.length - 1; i >= 0; i--) {
       const j = gameState.judgements[i];
-      j.y -= 35 * dt;
+      j.y -= 30 * dt;
       j.life -= dt * 1.8;
 
       if (j.life <= 0) {
@@ -1112,10 +1688,10 @@
       ctx.save();
       ctx.globalAlpha = j.life;
       ctx.textAlign = 'center';
-      ctx.font = '900 1.2rem "Fredoka One", sans-serif';
+      ctx.font = '900 1.05rem "Fredoka One", sans-serif';
       ctx.fillStyle = j.color;
       ctx.strokeStyle = '#000';
-      ctx.lineWidth = 4;
+      ctx.lineWidth = 3.5;
       ctx.strokeText(j.text, j.x, j.y);
       ctx.fillText(j.text, j.x, j.y);
       ctx.restore();
@@ -1124,15 +1700,12 @@
     animFrameId = requestAnimationFrame(gameLoop);
   }
 
-  /* ==================== ゲーム終了・ランク評価・メニュー操作 ==================== */
+  /* ==================== リザルト・遷移処理 ==================== */
   function calculateRank() {
     const { perfect, great, good, miss } = gameState.stats;
     const total = perfect + great + good + miss;
     if (total === 0) return 'D';
-
-    // 達成率計算（PERFECT=100%, GREAT=75%, GOOD=40%）
     const rate = ((perfect * 1.0 + great * 0.75 + good * 0.4) / total) * 100;
-
     if (rate >= 96 && miss === 0) return 'SSS';
     if (rate >= 90) return 'S';
     if (rate >= 80) return 'A';
