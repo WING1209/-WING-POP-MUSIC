@@ -59,14 +59,13 @@
     color: #cbd5e1;
     line-height: 1.5;
   }
-
   @media screen and (orientation: portrait) {
     #portrait-warning {
       display: flex;
     }
   }
 
-  /* 画面共通管理 */
+  /* 画面共通 */
   .screen {
     position: absolute;
     inset: 0;
@@ -87,7 +86,6 @@
     background: linear-gradient(135deg, #ff6b9d 0%, #c86dd7 50%, #3023ae 100%);
     overflow: hidden;
   }
-
   .bg-deco {
     position: absolute;
     border-radius: 50%;
@@ -99,7 +97,6 @@
     0%, 100% { transform: translateY(0) scale(1); }
     50% { transform: translateY(-16px) scale(1.05); }
   }
-
   .logo-container {
     text-align: center;
     z-index: 2;
@@ -110,7 +107,6 @@
     0% { transform: scale(0.6); opacity: 0; }
     100% { transform: scale(1); opacity: 1; }
   }
-
   .logo-main {
     font-family: 'Fredoka One', cursive;
     font-size: clamp(3rem, 10vw, 4.8rem);
@@ -119,7 +115,6 @@
     text-shadow: 0 5px 0 #ff2a85, 0 10px 25px rgba(0,0,0,0.45);
     line-height: 1;
   }
-
   .logo-sub {
     font-family: 'Fredoka One', cursive;
     font-size: clamp(1rem, 3vw, 1.4rem);
@@ -132,9 +127,8 @@
     letter-spacing: 2px;
     border: 2px solid #ffe600;
   }
-
   .start-blink {
-    margin-top: 24px;
+    margin-top: 22px;
     font-family: 'Fredoka One', cursive;
     font-size: clamp(1.2rem, 3.5vw, 1.6rem);
     letter-spacing: 4px;
@@ -148,89 +142,128 @@
     50% { opacity: 0.2; transform: scale(0.95); }
   }
 
-  /* ==================== 2. メニュー画面 ==================== */
+  /* ==================== 2. メニュー画面（横画面最適化） ==================== */
   #menu-screen {
     background: linear-gradient(180deg, #1e1338 0%, #0f0920 100%);
-    padding: 10px 24px;
+    padding: 8px 18px;
     justify-content: space-between;
   }
-
   .menu-top-bar {
     width: 100%;
-    max-width: 900px;
+    max-width: 960px;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 10px;
   }
-
   .menu-header {
     font-family: 'Fredoka One', cursive;
-    font-size: 1.4rem;
+    font-size: 1.25rem;
     color: #ff6b9d;
     text-shadow: 0 2px 10px rgba(255, 107, 157, 0.5);
+  }
+  .best-record-badge {
+    background: rgba(255, 230, 0, 0.14);
+    border: 1px solid rgba(255, 230, 0, 0.5);
+    color: #ffe600;
+    font-size: 0.75rem;
+    font-weight: bold;
+    padding: 4px 12px;
+    border-radius: 20px;
+    white-space: nowrap;
   }
 
   .menu-grid {
     width: 100%;
-    max-width: 900px;
+    max-width: 960px;
     display: grid;
-    grid-template-columns: 1fr 1.2fr;
-    gap: 14px;
+    grid-template-columns: 1fr 1fr 1.15fr;
+    gap: 10px;
     align-items: stretch;
     flex: 1;
-    margin: 8px 0;
-    max-height: calc(100% - 105px);
+    margin: 6px 0;
+    max-height: calc(100% - 92px);
   }
-
   .menu-col {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 8px;
     justify-content: center;
   }
-
   .menu-box {
     width: 100%;
     background: rgba(255, 255, 255, 0.08);
     border: 1px solid rgba(255, 255, 255, 0.15);
-    border-radius: 14px;
-    padding: 10px 14px;
+    border-radius: 12px;
+    padding: 8px 11px;
   }
-
   .menu-label {
-    font-size: 0.82rem;
+    font-size: 0.76rem;
     color: #a5b4fc;
-    margin-bottom: 6px;
-    display: block;
+    margin-bottom: 5px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
     font-weight: bold;
   }
-
   .btn-group {
     display: flex;
-    gap: 8px;
+    gap: 6px;
   }
-
   .select-btn {
     flex: 1;
-    padding: 9px 6px;
+    padding: 7px 4px;
     border: 2px solid rgba(255, 255, 255, 0.2);
     background: rgba(0, 0, 0, 0.35);
     color: #fff;
-    border-radius: 10px;
+    border-radius: 8px;
     font-weight: bold;
-    font-size: 0.88rem;
+    font-size: 0.8rem;
     cursor: pointer;
     transition: all 0.12s;
   }
-
   .select-btn.active {
     background: linear-gradient(135deg, #ff2a85, #ff7b00);
     border-color: #ffe600;
-    box-shadow: 0 0 12px rgba(255, 42, 133, 0.6);
+    box-shadow: 0 0 10px rgba(255, 42, 133, 0.55);
   }
 
+  /* スライダー */
+  .slider-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  input[type="range"] {
+    flex: 1;
+    accent-color: #ff2a85;
+    cursor: pointer;
+  }
+  .slider-val {
+    font-family: 'Fredoka One', cursive;
+    font-size: 0.82rem;
+    color: #ffe600;
+    min-width: 56px;
+    text-align: right;
+  }
+  .mini-toggle {
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: #fff;
+    font-size: 0.72rem;
+    font-weight: bold;
+    padding: 3px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .mini-toggle.on {
+    background: #10b981;
+    border-color: #6ee7b7;
+  }
+
+  /* 音源選択 */
   .source-area {
-    margin-top: 8px;
+    margin-top: 6px;
   }
   input[type="file"] {
     display: none;
@@ -238,12 +271,12 @@
   .file-label {
     display: block;
     width: 100%;
-    padding: 9px 12px;
+    padding: 8px 10px;
     background: #2b214d;
     border: 2px dashed #6366f1;
-    border-radius: 10px;
+    border-radius: 9px;
     text-align: center;
-    font-size: 0.84rem;
+    font-size: 0.8rem;
     color: #e0e7ff;
     cursor: pointer;
     white-space: nowrap;
@@ -252,26 +285,26 @@
   }
   .url-input {
     width: 100%;
-    padding: 9px 12px;
-    border-radius: 10px;
+    padding: 8px 10px;
+    border-radius: 9px;
     border: 2px solid #6366f1;
     background: rgba(0, 0, 0, 0.5);
     color: #fff;
-    font-size: 0.85rem;
+    font-size: 0.8rem;
     outline: none;
     user-select: text;
     -webkit-user-select: text;
   }
   .url-note {
-    font-size: 0.7rem;
+    font-size: 0.66rem;
     color: #94a3b8;
     margin-top: 4px;
     line-height: 1.25;
   }
   .url-extracted {
-    font-size: 0.7rem;
+    font-size: 0.68rem;
     color: #4ade80;
-    margin-top: 3px;
+    margin-top: 2px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -279,14 +312,14 @@
 
   .play-start-btn {
     width: 100%;
-    max-width: 900px;
-    padding: 11px;
+    max-width: 960px;
+    padding: 9px;
     border: none;
-    border-radius: 26px;
+    border-radius: 24px;
     background: linear-gradient(90deg, #00f2fe 0%, #4facfe 50%, #ff2a85 100%);
     color: #fff;
     font-family: 'Fredoka One', cursive;
-    font-size: 1.25rem;
+    font-size: 1.15rem;
     letter-spacing: 2px;
     box-shadow: 0 4px 16px rgba(79, 172, 254, 0.45);
     cursor: pointer;
@@ -296,7 +329,6 @@
   #game-screen {
     background: #000;
   }
-
   #bg-media-container {
     position: absolute;
     inset: 0;
@@ -316,8 +348,6 @@
     object-fit: cover;
     border: none;
   }
-
-  /* 50コンボ背景演出用キャンバス（背景メディアの上・ノーツの下） */
   #bg-effect-canvas {
     position: absolute;
     inset: 0;
@@ -326,8 +356,6 @@
     z-index: 2;
     pointer-events: none;
   }
-
-  /* ゲームプレイ用キャンバス */
   #game-canvas {
     position: absolute;
     inset: 0;
@@ -348,25 +376,60 @@
     pointer-events: none;
   }
   .score-box {
-    background: rgba(15, 10, 35, 0.65);
-    padding: 6px 14px;
+    background: rgba(15, 10, 35, 0.72);
+    padding: 6px 12px;
     border-radius: 12px;
-    border: 1px solid rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.16);
+    min-width: 165px;
   }
-  .score-title {
-    font-size: 0.68rem;
+  .score-title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.66rem;
     color: #38bdf8;
     font-weight: bold;
   }
+  .fever-badge {
+    background: linear-gradient(90deg, #ff2a85, #ffe600);
+    color: #120d26;
+    font-weight: 900;
+    padding: 1px 6px;
+    border-radius: 6px;
+    font-size: 0.62rem;
+    display: none;
+  }
+  .fever-badge.active {
+    display: inline-block;
+    animation: pulseFever 0.4s infinite alternate;
+  }
+  @keyframes pulseFever {
+    from { transform: scale(1); }
+    to { transform: scale(1.08); }
+  }
   .score-val {
     font-family: 'Fredoka One', cursive;
-    font-size: 1.35rem;
+    font-size: 1.3rem;
     text-shadow: 0 2px 8px rgba(0,0,0,0.8);
   }
+  .fever-gauge-wrap {
+    width: 100%;
+    height: 6px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-top: 4px;
+  }
+  .fever-gauge-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #00f2fe, #ff2a85, #ffe600);
+    transition: width 0.1s linear;
+  }
   .audio-status {
-    font-size: 0.65rem;
+    font-size: 0.62rem;
     color: #a5b4fc;
-    margin-top: 2px;
+    margin-top: 3px;
   }
   .pause-btn {
     pointer-events: auto;
@@ -375,7 +438,7 @@
     color: #fff;
     padding: 7px 14px;
     border-radius: 10px;
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     font-weight: bold;
   }
 
@@ -384,38 +447,34 @@
     background: rgba(15, 10, 35, 0.92);
     backdrop-filter: blur(8px);
     z-index: 20;
-    padding: 14px 24px;
+    padding: 12px 22px;
   }
-
   .result-card {
     width: 100%;
-    max-width: 780px;
+    max-width: 800px;
     background: linear-gradient(145deg, #251a4a, #150e2e);
     border: 2px solid #ff6b9d;
     border-radius: 22px;
-    padding: 18px 24px;
+    padding: 16px 22px;
     display: grid;
-    grid-template-columns: 1fr 1.1fr;
-    gap: 20px;
+    grid-template-columns: 1fr 1.15fr;
+    gap: 18px;
     align-items: center;
     box-shadow: 0 10px 40px rgba(0,0,0,0.75);
     animation: popIn 0.35s ease-out;
   }
-
   .result-left {
     text-align: center;
   }
-
   .result-title {
     font-family: 'Fredoka One', cursive;
-    font-size: 1.15rem;
+    font-size: 1.1rem;
     color: #38bdf8;
     letter-spacing: 2px;
   }
-
   .rank-display {
     font-family: 'Fredoka One', cursive;
-    font-size: 4.2rem;
+    font-size: 4rem;
     line-height: 1.05;
     margin: 4px 0;
     background: linear-gradient(180deg, #fff 10%, #ffe600 50%, #ff2a85 90%);
@@ -423,40 +482,43 @@
     -webkit-text-fill-color: transparent;
     filter: drop-shadow(0 4px 12px rgba(255, 230, 0, 0.5));
   }
-
   .result-score {
     font-family: 'Fredoka One', cursive;
-    font-size: 1.5rem;
+    font-size: 1.45rem;
     color: #fff;
   }
-
+  .best-tag {
+    font-size: 0.75rem;
+    color: #ffe600;
+    margin-top: 4px;
+    font-weight: bold;
+  }
   .stats-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 6px;
+    gap: 5px;
     background: rgba(0, 0, 0, 0.32);
-    padding: 10px;
+    padding: 9px;
     border-radius: 12px;
-    font-size: 0.82rem;
-    margin-bottom: 12px;
+    font-size: 0.8rem;
+    margin-bottom: 10px;
   }
   .stat-item {
     display: flex;
     justify-content: space-between;
     padding: 0 6px;
   }
-
   .popup-menu {
     display: flex;
     gap: 8px;
   }
   .popup-btn {
     flex: 1;
-    padding: 11px 6px;
+    padding: 10px 6px;
     border: none;
     border-radius: 10px;
     font-weight: 900;
-    font-size: 0.85rem;
+    font-size: 0.84rem;
     color: #fff;
     cursor: pointer;
   }
@@ -497,14 +559,14 @@
   <div id="menu-screen" class="screen">
     <div class="menu-top-bar">
       <div class="menu-header">GAME SETTINGS</div>
-      <div style="font-size:0.78rem; color:#94a3b8;">LANDSCAPE MODE</div>
+      <div class="best-record-badge" id="menu-best-badge">BEST: 0 / RANK: -</div>
     </div>
 
     <div class="menu-grid">
+      <!-- 左カラム：ボタン数・難易度 -->
       <div class="menu-col">
-        <!-- ボタン数（レーン数）選択 -->
         <div class="menu-box">
-          <span class="menu-label">🎹 ボタン数（ピアノ鍵盤レーン）</span>
+          <span class="menu-label">🎹 ボタン数（レーン数）</span>
           <div class="btn-group" id="lane-group">
             <button class="select-btn active" data-val="4">4 BUTTON</button>
             <button class="select-btn" data-val="5">5 BUTTON</button>
@@ -512,7 +574,6 @@
           </div>
         </div>
 
-        <!-- 難易度選択 -->
         <div class="menu-box">
           <span class="menu-label">🔥 難易度</span>
           <div class="btn-group" id="diff-group">
@@ -523,29 +584,56 @@
         </div>
       </div>
 
+      <!-- 中カラム：スキン・Hi-SPEED・判定オフセット＆キー音 -->
       <div class="menu-col">
-        <!-- ゲームモード（音源）選択 -->
+        <div class="menu-box">
+          <span class="menu-label">🎨 鍵盤スキン</span>
+          <div class="btn-group" id="skin-group">
+            <button class="select-btn active" data-val="piano">ピアノ</button>
+            <button class="select-btn" data-val="neon">ネオン</button>
+            <button class="select-btn" data-val="retro">レトロ</button>
+          </div>
+        </div>
+
+        <div class="menu-box">
+          <span class="menu-label">
+            <span>⚡ ノーツ速度 (Hi-SPEED)</span>
+            <button class="mini-toggle on" id="keyse-toggle" onclick="toggleKeySE()">キー音: ON</button>
+          </span>
+          <div class="slider-row">
+            <input type="range" id="speed-slider" min="0.7" max="2.2" step="0.1" value="1.0">
+            <span class="slider-val" id="speed-val">1.0x</span>
+          </div>
+
+          <span class="menu-label" style="margin-top:6px;">⏱️ 判定オフセット（音ズレ調整）</span>
+          <div class="slider-row">
+            <input type="range" id="offset-slider" min="-100" max="100" step="10" value="0">
+            <span class="slider-val" id="offset-val">0 ms</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右カラム：ゲームモード（音源） -->
+      <div class="menu-col">
         <div class="menu-box" style="flex:1; display:flex; flex-direction:column; justify-content:center;">
-          <span class="menu-label">🎵 ゲームモード（無音判定＆リズム連動生成）</span>
+          <span class="menu-label">🎵 ゲームモード（無音判定＆リズム連動）</span>
           <div class="btn-group" id="mode-group">
             <button class="select-btn active" data-val="file">スマホ内音声</button>
             <button class="select-btn" data-val="url">URL読み込み</button>
           </div>
 
-          <!-- ローカルファイル選択 -->
           <div id="mode-file-area" class="source-area">
             <label for="audio-file-input" class="file-label" id="file-name-display">
               📁 タップしてMP3 / WAV等を選択
             </label>
             <input type="file" id="audio-file-input" accept="audio/*,video/*">
-            <div class="url-note">※出だしの無音区間ではノーツを生成せず、音のビート・音量に合わせて自動生成します。</div>
+            <div class="url-note">※無音時はノーツを生成せず、ビート・音量に合わせて自動生成します。</div>
           </div>
 
-          <!-- URL入力 -->
           <div id="mode-url-area" class="source-area" style="display:none;">
             <input type="text" id="media-url-input" class="url-input" placeholder="文章やURLを貼り付け（余計な文字は自動除外）">
             <div class="url-extracted" id="url-extracted-preview"></div>
-            <div class="url-note">※URL以外の文字が混ざっていても自動で https:// 部分を抽出・補正します。</div>
+            <div class="url-note">※余計な文字が混ざっていても自動で https:// 部分を抽出・補正します。</div>
           </div>
         </div>
       </div>
@@ -562,8 +650,14 @@
 
     <div class="game-hud">
       <div class="score-box">
-        <div class="score-title">SCORE</div>
+        <div class="score-title-row">
+          <span>SCORE</span>
+          <span class="fever-badge" id="fever-badge">FEVER x1.5!</span>
+        </div>
         <div class="score-val" id="hud-score">000000</div>
+        <div class="fever-gauge-wrap">
+          <div class="fever-gauge-fill" id="fever-gauge-fill"></div>
+        </div>
         <div class="audio-status" id="audio-sync-status">RHYTHM SYNC: STANDBY</div>
       </div>
       <button class="pause-btn" onclick="finishGame()">終了 / 結果へ</button>
@@ -577,6 +671,7 @@
         <div class="result-title">STAGE CLEAR</div>
         <div class="rank-display" id="res-rank">SSS</div>
         <div class="result-score" id="res-score">0</div>
+        <div class="best-tag" id="res-best-tag"></div>
       </div>
 
       <div class="result-right">
@@ -606,8 +701,13 @@
   const config = {
     lanes: 4,
     difficulty: 'easy',
+    skin: 'piano',      // piano, neon, retro
+    speedMult: 1.0,
+    offsetMs: 0,
+    keySE: true,
     mode: 'file',
-    fileUrl: null
+    fileUrl: null,
+    trackTitle: 'DEMO'
   };
 
   let gameState = {
@@ -616,6 +716,9 @@
     combo: 0,
     maxCombo: 0,
     lastMilestoneCombo: 0,
+    feverGauge: 0,      // 0〜100
+    isFever: false,
+    feverTimer: 0,
     stats: { perfect: 0, great: 0, good: 0, miss: 0 },
     notes: [],
     particles: [],
@@ -630,35 +733,136 @@
     lastBeatTime: 0
   };
 
-  const LANE_THEMES = {
-    4: [
-      { key: '#f8fafc', note: '#38bdf8', glow: 'rgba(56, 189, 248, 0.7)' },
-      { key: '#e2e8f0', note: '#ff2a85', glow: 'rgba(255, 42, 133, 0.7)' },
-      { key: '#e2e8f0', note: '#ff2a85', glow: 'rgba(255, 42, 133, 0.7)' },
-      { key: '#f8fafc', note: '#38bdf8', glow: 'rgba(56, 189, 248, 0.7)' }
-    ],
-    5: [
-      { key: '#f8fafc', note: '#38bdf8', glow: 'rgba(56, 189, 248, 0.7)' },
-      { key: '#e2e8f0', note: '#ff2a85', glow: 'rgba(255, 42, 133, 0.7)' },
-      { key: '#fef08a', note: '#eab308', glow: 'rgba(234, 179, 8, 0.85)' },
-      { key: '#e2e8f0', note: '#ff2a85', glow: 'rgba(255, 42, 133, 0.7)' },
-      { key: '#f8fafc', note: '#38bdf8', glow: 'rgba(56, 189, 248, 0.7)' }
-    ],
-    6: [
-      { key: '#f8fafc', note: '#38bdf8', glow: 'rgba(56, 189, 248, 0.7)' },
-      { key: '#e2e8f0', note: '#ff2a85', glow: 'rgba(255, 42, 133, 0.7)' },
-      { key: '#f8fafc', note: '#a855f7', glow: 'rgba(168, 85, 247, 0.7)' },
-      { key: '#f8fafc', note: '#a855f7', glow: 'rgba(168, 85, 247, 0.7)' },
-      { key: '#e2e8f0', note: '#ff2a85', glow: 'rgba(255, 42, 133, 0.7)' },
-      { key: '#f8fafc', note: '#38bdf8', glow: 'rgba(56, 189, 248, 0.7)' }
-    ]
+  // スキン別の鍵盤カラー定義
+  const SKIN_PALETTES = {
+    piano: {
+      bg: 'rgba(10, 8, 28, 0.80)',
+      line: '#ff2a85',
+      4: [
+        { key: '#f8fafc', note: '#38bdf8', glow: 'rgba(56, 189, 248, 0.75)' },
+        { key: '#e2e8f0', note: '#ff2a85', glow: 'rgba(255, 42, 133, 0.75)' },
+        { key: '#e2e8f0', note: '#ff2a85', glow: 'rgba(255, 42, 133, 0.75)' },
+        { key: '#f8fafc', note: '#38bdf8', glow: 'rgba(56, 189, 248, 0.75)' }
+      ],
+      5: [
+        { key: '#f8fafc', note: '#38bdf8', glow: 'rgba(56, 189, 248, 0.75)' },
+        { key: '#e2e8f0', note: '#ff2a85', glow: 'rgba(255, 42, 133, 0.75)' },
+        { key: '#fef08a', note: '#eab308', glow: 'rgba(234, 179, 8, 0.85)' },
+        { key: '#e2e8f0', note: '#ff2a85', glow: 'rgba(255, 42, 133, 0.75)' },
+        { key: '#f8fafc', note: '#38bdf8', glow: 'rgba(56, 189, 248, 0.75)' }
+      ],
+      6: [
+        { key: '#f8fafc', note: '#38bdf8', glow: 'rgba(56, 189, 248, 0.75)' },
+        { key: '#e2e8f0', note: '#ff2a85', glow: 'rgba(255, 42, 133, 0.75)' },
+        { key: '#f8fafc', note: '#a855f7', glow: 'rgba(168, 85, 247, 0.75)' },
+        { key: '#f8fafc', note: '#a855f7', glow: 'rgba(168, 85, 247, 0.75)' },
+        { key: '#e2e8f0', note: '#ff2a85', glow: 'rgba(255, 42, 133, 0.75)' },
+        { key: '#f8fafc', note: '#38bdf8', glow: 'rgba(56, 189, 248, 0.75)' }
+      ]
+    },
+    neon: {
+      bg: 'rgba(5, 10, 24, 0.84)',
+      line: '#00f2fe',
+      4: [
+        { key: '#0f172a', note: '#00f2fe', glow: 'rgba(0, 242, 254, 0.8)' },
+        { key: '#1e1b4b', note: '#f43f5e', glow: 'rgba(244, 63, 94, 0.8)' },
+        { key: '#1e1b4b', note: '#f43f5e', glow: 'rgba(244, 63, 94, 0.8)' },
+        { key: '#0f172a', note: '#00f2fe', glow: 'rgba(0, 242, 254, 0.8)' }
+      ],
+      5: [
+        { key: '#0f172a', note: '#00f2fe', glow: 'rgba(0, 242, 254, 0.8)' },
+        { key: '#1e1b4b', note: '#f43f5e', glow: 'rgba(244, 63, 94, 0.8)' },
+        { key: '#172554', note: '#facc15', glow: 'rgba(250, 204, 21, 0.85)' },
+        { key: '#1e1b4b', note: '#f43f5e', glow: 'rgba(244, 63, 94, 0.8)' },
+        { key: '#0f172a', note: '#00f2fe', glow: 'rgba(0, 242, 254, 0.8)' }
+      ],
+      6: [
+        { key: '#0f172a', note: '#00f2fe', glow: 'rgba(0, 242, 254, 0.8)' },
+        { key: '#1e1b4b', note: '#f43f5e', glow: 'rgba(244, 63, 94, 0.8)' },
+        { key: '#2e1065', note: '#c084fc', glow: 'rgba(192, 132, 252, 0.8)' },
+        { key: '#2e1065', note: '#c084fc', glow: 'rgba(192, 132, 252, 0.8)' },
+        { key: '#1e1b4b', note: '#f43f5e', glow: 'rgba(244, 63, 94, 0.8)' },
+        { key: '#0f172a', note: '#00f2fe', glow: 'rgba(0, 242, 254, 0.8)' }
+      ]
+    },
+    retro: {
+      bg: 'rgba(28, 12, 34, 0.82)',
+      line: '#ffe600',
+      4: [
+        { key: '#fde68a', note: '#ef4444', glow: 'rgba(239, 68, 68, 0.75)' },
+        { key: '#fbcfe8', note: '#10b981', glow: 'rgba(16, 185, 129, 0.75)' },
+        { key: '#fbcfe8', note: '#10b981', glow: 'rgba(16, 185, 129, 0.75)' },
+        { key: '#fde68a', note: '#ef4444', glow: 'rgba(239, 68, 68, 0.75)' }
+      ],
+      5: [
+        { key: '#fde68a', note: '#ef4444', glow: 'rgba(239, 68, 68, 0.75)' },
+        { key: '#fbcfe8', note: '#10b981', glow: 'rgba(16, 185, 129, 0.75)' },
+        { key: '#bae6fd', note: '#f97316', glow: 'rgba(249, 115, 22, 0.85)' },
+        { key: '#fbcfe8', note: '#10b981', glow: 'rgba(16, 185, 129, 0.75)' },
+        { key: '#fde68a', note: '#ef4444', glow: 'rgba(239, 68, 68, 0.75)' }
+      ],
+      6: [
+        { key: '#fde68a', note: '#ef4444', glow: 'rgba(239, 68, 68, 0.75)' },
+        { key: '#fbcfe8', note: '#10b981', glow: 'rgba(16, 185, 129, 0.75)' },
+        { key: '#ddd6fe', note: '#f59e0b', glow: 'rgba(245, 158, 11, 0.75)' },
+        { key: '#ddd6fe', note: '#f59e0b', glow: 'rgba(245, 158, 11, 0.75)' },
+        { key: '#fbcfe8', note: '#10b981', glow: 'rgba(16, 185, 129, 0.75)' },
+        { key: '#fde68a', note: '#ef4444', glow: 'rgba(239, 68, 68, 0.75)' }
+      ]
+    }
   };
 
   const DIFF_SETTINGS = {
-    easy:   { speed: 460, minGap: 480, onsetDelta: 0.085, silenceThresh: 0.018, doubleChance: 0.15, longChance: 0.28, longMin: 140, longMax: 240 },
-    normal: { speed: 660, minGap: 320, onsetDelta: 0.065, silenceThresh: 0.015, doubleChance: 0.32, longChance: 0.35, longMin: 160, longMax: 300 },
-    hard:   { speed: 880, minGap: 210, onsetDelta: 0.048, silenceThresh: 0.012, doubleChance: 0.48, longChance: 0.42, longMin: 180, longMax: 360 }
+    easy:   { baseSpeed: 450, minGap: 480, onsetDelta: 0.085, silenceThresh: 0.018, doubleChance: 0.16, longChance: 0.28, longMin: 140, longMax: 240 },
+    normal: { baseSpeed: 640, minGap: 320, onsetDelta: 0.065, silenceThresh: 0.015, doubleChance: 0.34, longChance: 0.36, longMin: 160, longMax: 300 },
+    hard:   { baseSpeed: 840, minGap: 210, onsetDelta: 0.048, silenceThresh: 0.012, doubleChance: 0.50, longChance: 0.44, longMin: 180, longMax: 360 }
   };
+
+  /* ==================== ハイスコア保存（localStorage） ==================== */
+  const STORAGE_KEY = 'WING_POP_MUSIC_RECORDS_V1';
+
+  function getRecordKey() {
+    const title = (config.trackTitle || 'DEFAULT').slice(0, 30);
+    return `${config.lanes}K_${config.difficulty}_${title}`;
+  }
+
+  function loadRecords() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    } catch {
+      return {};
+    }
+  }
+
+  function updateMenuBestBadge() {
+    const records = loadRecords();
+    const rec = records[getRecordKey()];
+    const badge = document.getElementById('menu-best-badge');
+    if (rec) {
+      badge.textContent = `BEST: ${rec.score.toLocaleString()} / RANK: ${rec.rank} / MAX:${rec.maxCombo}`;
+    } else {
+      badge.textContent = `BEST: 0 / RANK: - (${config.lanes}K・${config.difficulty.toUpperCase()})`;
+    }
+  }
+
+  function saveScoreRecord(score, rank, maxCombo) {
+    const records = loadRecords();
+    const key = getRecordKey();
+    const prev = records[key];
+    const isNewBest = !prev || score > prev.score;
+
+    records[key] = {
+      score: Math.max(score, prev ? prev.score : 0),
+      rank: isNewBest ? rank : (prev ? prev.rank : rank),
+      maxCombo: Math.max(maxCombo, prev ? prev.maxCombo : 0)
+    };
+
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    } catch {}
+    updateMenuBestBadge();
+    return isNewBest;
+  }
 
   /* ==================== URL抽出・https:// 補正 ==================== */
   function sanitizeMediaUrl(rawText) {
@@ -666,13 +870,11 @@
     const trimmed = rawText.trim();
     if (!trimmed) return '';
 
-    // 文章中から http:// または https:// で始まるURL部分を抽出
     const httpMatch = trimmed.match(/https?:\/\/[^\s"'<>]+/i);
     if (httpMatch) {
       return httpMatch[0].replace(/^http:\/\//i, 'https://');
     }
 
-    // www. 〇〇 やドメイン形式が混ざっている場合も https:// から始まる形に補正
     const domainMatch = trimmed.match(/(?:www\.)?[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}(?:\/[^\s"'<>]*)?/);
     if (domainMatch) {
       return 'https://' + domainMatch[0].replace(/^https?:\/\//i, '');
@@ -689,416 +891,78 @@
     if (cleanUrl) {
       urlInputEl.value = cleanUrl;
       urlPreviewEl.textContent = `✓ 適用URL: ${cleanUrl}`;
+      config.trackTitle = cleanUrl.replace(/^https?:\/\//i, '');
     } else {
       urlPreviewEl.textContent = '';
+      config.trackTitle = 'URL_DEMO';
     }
+    updateMenuBestBadge();
     return cleanUrl;
   }
 
   urlInputEl.addEventListener('blur', updateUrlInputSanitize);
   urlInputEl.addEventListener('change', updateUrlInputSanitize);
 
-  /* ==================== 50コンボ背景演出（10種ランダム） ==================== */
-  const bgEffectCanvas = document.getElementById('bg-effect-canvas');
-  const bgCtx = bgEffectCanvas.getContext('2d');
-
-  const BG_EFFECT_NAMES = [
-    'FIREWORKS (花火)',
-    'THUNDER (雷)',
-    'AURORA (オーロラ)',
-    'METEOR SHOWER (流れ星)',
-    'NEON RINGS (ネオンリング)',
-    'LASER GRID (レーザー)',
-    'STAR & PETAL STORM (星と花びら)',
-    'LIGHT PILLARS (光の柱)',
-    'CYBER VORTEX (サイバー渦)',
-    'SHOCKWAVE (衝撃波)'
-  ];
-
-  let activeBgEffects = [];
-  let bgBanner = null;
-
-  function triggerCombo50BgEffect(comboCount) {
-    const effectId = Math.floor(Math.random() * 10);
-    const w = bgEffectCanvas.width;
-    const h = bgEffectCanvas.height;
-
-    bgBanner = {
-      text: `${comboCount} COMBO!! ${BG_EFFECT_NAMES[effectId]}`,
-      life: 1.0
-    };
-
-    if (effectId === 0) {
-      // 0: 花火パーティクル（複数発同時打ち上げ）
-      const colors = ['#ff2a85', '#ffe600', '#00f2fe', '#a855f7', '#4ade80'];
-      for (let b = 0; b < 5; b++) {
-        const cx = w * (0.18 + Math.random() * 0.64);
-        const cy = h * (0.18 + Math.random() * 0.35);
-        const col = colors[b % colors.length];
-        for (let i = 0; i < 36; i++) {
-          const ang = (Math.PI * 2 * i) / 36 + Math.random() * 0.1;
-          const spd = 2.5 + Math.random() * 6.5;
-          activeBgEffects.push({
-            kind: 'spark',
-            x: cx, y: cy,
-            vx: Math.cos(ang) * spd,
-            vy: Math.sin(ang) * spd,
-            color: col,
-            life: 1.0,
-            decay: 0.75 + Math.random() * 0.35
-          });
-        }
-      }
-    } else if (effectId === 1) {
-      // 1: 雷（複数本の稲妻＋フラッシュ）
-      activeBgEffects.push({ kind: 'flash', life: 0.85, color: 'rgba(220, 240, 255, 0.55)' });
-      for (let t = 0; t < 4; t++) {
-        const startX = w * (0.15 + Math.random() * 0.7);
-        const pts = [{ x: startX, y: 0 }];
-        let curX = startX;
-        let curY = 0;
-        while (curY < h * 0.85) {
-          curX += (Math.random() - 0.5) * 70;
-          curY += 35 + Math.random() * 45;
-          pts.push({ x: curX, y: curY });
-        }
-        activeBgEffects.push({
-          kind: 'bolt',
-          pts: pts,
-          color: t % 2 === 0 ? '#38bdf8' : '#fef08a',
-          life: 1.0
-        });
-      }
-    } else if (effectId === 2) {
-      // 2: オーロラカーテン
-      activeBgEffects.push({
-        kind: 'aurora',
-        life: 1.0,
-        phase: Math.random() * Math.PI * 2
-      });
-    } else if (effectId === 3) {
-      // 3: 流れ星シャワー
-      for (let m = 0; m < 16; m++) {
-        activeBgEffects.push({
-          kind: 'meteor',
-          x: Math.random() * w * 1.2,
-          y: -20 - Math.random() * h * 0.4,
-          vx: -(6 + Math.random() * 6),
-          vy: 5 + Math.random() * 5,
-          len: 50 + Math.random() * 50,
-          color: m % 2 === 0 ? '#ffe600' : '#38bdf8',
-          life: 1.0
-        });
-      }
-    } else if (effectId === 4) {
-      // 4: ネオンリング展開
-      for (let r = 0; r < 5; r++) {
-        activeBgEffects.push({
-          kind: 'ring',
-          x: w * 0.5,
-          y: h * 0.45,
-          radius: 20 + r * 35,
-          maxR: Math.max(w, h) * 0.65,
-          color: r % 2 === 0 ? '#ff2a85' : '#00f2fe',
-          life: 1.0
-        });
-      }
-    } else if (effectId === 5) {
-      // 5: レーザーグリッド
-      for (let l = 0; l < 10; l++) {
-        activeBgEffects.push({
-          kind: 'laser',
-          x1: (w / 10) * l,
-          y1: 0,
-          x2: w - (w / 10) * l,
-          y2: h,
-          color: l % 2 === 0 ? '#ff2a85' : '#4ade80',
-          life: 1.0
-        });
-      }
-    } else if (effectId === 6) {
-      // 6: 星と花びら吹雪
-      const palette = ['#ff85b3', '#ffe600', '#c084fc', '#67e8f9'];
-      for (let s = 0; s < 45; s++) {
-        activeBgEffects.push({
-          kind: 'petal',
-          x: Math.random() * w,
-          y: -15 - Math.random() * h * 0.5,
-          vx: (Math.random() - 0.5) * 4,
-          vy: 2.5 + Math.random() * 4.5,
-          rot: Math.random() * Math.PI * 2,
-          vRot: (Math.random() - 0.5) * 0.18,
-          size: 6 + Math.random() * 7,
-          color: palette[s % palette.length],
-          life: 1.0
-        });
-      }
-    } else if (effectId === 7) {
-      // 7: 光の柱（ライトピラー）
-      for (let p = 0; p < 7; p++) {
-        activeBgEffects.push({
-          kind: 'pillar',
-          x: w * (0.1 + p * 0.13),
-          width: 24 + Math.random() * 24,
-          color: p % 2 === 0 ? '#38bdf8' : '#ff2a85',
-          life: 1.0
-        });
-      }
-    } else if (effectId === 8) {
-      // 8: サイバー渦潮（ボルテックス）
-      for (let v = 0; v < 48; v++) {
-        activeBgEffects.push({
-          kind: 'vortex',
-          angle: (Math.PI * 2 * v) / 48,
-          dist: 30 + (v % 6) * 28,
-          cx: w * 0.5,
-          cy: h * 0.45,
-          color: v % 2 === 0 ? '#a855f7' : '#ffe600',
-          life: 1.0
-        });
-      }
-    } else {
-      // 9: 衝撃波（ショックウェーブ）
-      activeBgEffects.push({ kind: 'flash', life: 0.55, color: 'rgba(255, 230, 0, 0.35)' });
-      for (let k = 0; k < 3; k++) {
-        activeBgEffects.push({
-          kind: 'shockwave',
-          x: w * 0.5,
-          y: h * 0.5,
-          radius: 30 + k * 25,
-          color: '#ffffff',
-          life: 1.0
-        });
-      }
-    }
-  }
-
-  function updateAndDrawBgEffects(dt) {
-    const w = bgEffectCanvas.width;
-    const h = bgEffectCanvas.height;
-    bgCtx.clearRect(0, 0, w, h);
-
-    for (let i = activeBgEffects.length - 1; i >= 0; i--) {
-      const ef = activeBgEffects[i];
-
-      if (ef.kind === 'spark') {
-        ef.x += ef.vx;
-        ef.y += ef.vy;
-        ef.vy += 0.12;
-        ef.vx *= 0.98;
-        ef.life -= dt * ef.decay;
-        if (ef.life <= 0) { activeBgEffects.splice(i, 1); continue; }
-        bgCtx.globalAlpha = Math.max(0, ef.life);
-        bgCtx.fillStyle = ef.color;
-        bgCtx.beginPath();
-        bgCtx.arc(ef.x, ef.y, 4.5, 0, Math.PI * 2);
-        bgCtx.fill();
-      } else if (ef.kind === 'flash') {
-        ef.life -= dt * 2.2;
-        if (ef.life <= 0) { activeBgEffects.splice(i, 1); continue; }
-        bgCtx.globalAlpha = Math.max(0, ef.life);
-        bgCtx.fillStyle = ef.color;
-        bgCtx.fillRect(0, 0, w, h);
-      } else if (ef.kind === 'bolt') {
-        ef.life -= dt * 2.4;
-        if (ef.life <= 0) { activeBgEffects.splice(i, 1); continue; }
-        bgCtx.save();
-        bgCtx.globalAlpha = Math.max(0, ef.life);
-        bgCtx.strokeStyle = ef.color;
-        bgCtx.shadowColor = ef.color;
-        bgCtx.shadowBlur = 18;
-        bgCtx.lineWidth = 4;
-        bgCtx.beginPath();
-        ef.pts.forEach((pt, idx) => {
-          if (idx === 0) bgCtx.moveTo(pt.x, pt.y);
-          else bgCtx.lineTo(pt.x, pt.y);
-        });
-        bgCtx.stroke();
-        bgCtx.restore();
-      } else if (ef.kind === 'aurora') {
-        ef.life -= dt * 0.75;
-        ef.phase += dt * 3.5;
-        if (ef.life <= 0) { activeBgEffects.splice(i, 1); continue; }
-        bgCtx.save();
-        bgCtx.globalAlpha = Math.max(0, ef.life * 0.55);
-        const grad = bgCtx.createLinearGradient(0, 0, 0, h * 0.7);
-        grad.addColorStop(0, '#00f2fe');
-        grad.addColorStop(0.5, '#a855f7');
-        grad.addColorStop(1, 'rgba(0,0,0,0)');
-        bgCtx.fillStyle = grad;
-        bgCtx.beginPath();
-        bgCtx.moveTo(0, 0);
-        for (let x = 0; x <= w; x += 30) {
-          const y = h * 0.28 + Math.sin(x * 0.012 + ef.phase) * 45;
-          bgCtx.lineTo(x, y);
-        }
-        bgCtx.lineTo(w, 0);
-        bgCtx.closePath();
-        bgCtx.fill();
-        bgCtx.restore();
-      } else if (ef.kind === 'meteor') {
-        ef.x += ef.vx;
-        ef.y += ef.vy;
-        ef.life -= dt * 1.1;
-        if (ef.life <= 0) { activeBgEffects.splice(i, 1); continue; }
-        bgCtx.save();
-        bgCtx.globalAlpha = Math.max(0, ef.life);
-        bgCtx.strokeStyle = ef.color;
-        bgCtx.lineWidth = 3;
-        bgCtx.beginPath();
-        bgCtx.moveTo(ef.x, ef.y);
-        bgCtx.lineTo(ef.x - ef.vx * 5, ef.y - ef.vy * 5);
-        bgCtx.stroke();
-        bgCtx.restore();
-      } else if (ef.kind === 'ring' || ef.kind === 'shockwave') {
-        ef.radius += dt * (ef.kind === 'shockwave' ? 900 : 480);
-        ef.life -= dt * 1.25;
-        if (ef.life <= 0) { activeBgEffects.splice(i, 1); continue; }
-        bgCtx.save();
-        bgCtx.globalAlpha = Math.max(0, ef.life);
-        bgCtx.strokeStyle = ef.color;
-        bgCtx.lineWidth = ef.kind === 'shockwave' ? 7 : 4;
-        bgCtx.beginPath();
-        bgCtx.arc(ef.x, ef.y, ef.radius, 0, Math.PI * 2);
-        bgCtx.stroke();
-        bgCtx.restore();
-      } else if (ef.kind === 'laser') {
-        ef.life -= dt * 1.5;
-        if (ef.life <= 0) { activeBgEffects.splice(i, 1); continue; }
-        bgCtx.save();
-        bgCtx.globalAlpha = Math.max(0, ef.life * 0.65);
-        bgCtx.strokeStyle = ef.color;
-        bgCtx.lineWidth = 3;
-        bgCtx.beginPath();
-        bgCtx.moveTo(ef.x1, ef.y1);
-        bgCtx.lineTo(ef.x2, ef.y2);
-        bgCtx.stroke();
-        bgCtx.restore();
-      } else if (ef.kind === 'petal') {
-        ef.x += ef.vx;
-        ef.y += ef.vy;
-        ef.rot += ef.vRot;
-        ef.life -= dt * 0.85;
-        if (ef.life <= 0) { activeBgEffects.splice(i, 1); continue; }
-        bgCtx.save();
-        bgCtx.globalAlpha = Math.max(0, ef.life);
-        bgCtx.translate(ef.x, ef.y);
-        bgCtx.rotate(ef.rot);
-        bgCtx.fillStyle = ef.color;
-        bgCtx.fillRect(-ef.size / 2, -ef.size / 4, ef.size, ef.size / 2);
-        bgCtx.restore();
-      } else if (ef.kind === 'pillar') {
-        ef.life -= dt * 1.4;
-        if (ef.life <= 0) { activeBgEffects.splice(i, 1); continue; }
-        bgCtx.save();
-        bgCtx.globalAlpha = Math.max(0, ef.life * 0.45);
-        bgCtx.fillStyle = ef.color;
-        bgCtx.fillRect(ef.x - ef.width / 2, 0, ef.width, h);
-        bgCtx.restore();
-      } else if (ef.kind === 'vortex') {
-        ef.angle += dt * 7;
-        ef.dist += dt * 120;
-        ef.life -= dt * 1.1;
-        if (ef.life <= 0) { activeBgEffects.splice(i, 1); continue; }
-        const vx = ef.cx + Math.cos(ef.angle) * ef.dist;
-        const vy = ef.cy + Math.sin(ef.angle) * ef.dist;
-        bgCtx.save();
-        bgCtx.globalAlpha = Math.max(0, ef.life);
-        bgCtx.fillStyle = ef.color;
-        bgCtx.beginPath();
-        bgCtx.arc(vx, vy, 5, 0, Math.PI * 2);
-        bgCtx.fill();
-        bgCtx.restore();
-      }
-    }
-    bgCtx.globalAlpha = 1.0;
-
-    // 50コンボ発動バナー表示
-    if (bgBanner) {
-      bgBanner.life -= dt * 0.85;
-      if (bgBanner.life <= 0) {
-        bgBanner = null;
-      } else {
-        bgCtx.save();
-        bgCtx.globalAlpha = Math.min(1, bgBanner.life * 1.4);
-        bgCtx.textAlign = 'center';
-        bgCtx.font = '900 1.25rem "Fredoka One", "M PLUS Rounded 1c", sans-serif';
-        bgCtx.fillStyle = '#ffe600';
-        bgCtx.strokeStyle = 'rgba(0,0,0,0.75)';
-        bgCtx.lineWidth = 4;
-        bgCtx.strokeText(bgBanner.text, w * 0.5, h * 0.16);
-        bgCtx.fillText(bgBanner.text, w * 0.5, h * 0.16);
-        bgCtx.restore();
-      }
-    }
-  }
-
-  /* ==================== UIイベント ==================== */
-  function showScreen(id) {
-    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-    document.getElementById(id).classList.add('active');
-  }
-
-  function goToMenu() {
-    showScreen('menu-screen');
-  }
-
-  function setupButtonGroup(groupId, callback) {
-    const btns = document.querySelectorAll(`#${groupId} .select-btn`);
-    btns.forEach(btn => {
-      btn.addEventListener('click', () => {
-        btns.forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        callback(btn.dataset.val);
-      });
-    });
-  }
-
-  setupButtonGroup('lane-group', val => config.lanes = parseInt(val));
-  setupButtonGroup('diff-group', val => config.difficulty = val);
-  setupButtonGroup('mode-group', val => {
-    config.mode = val;
-    document.getElementById('mode-file-area').style.display = val === 'file' ? 'block' : 'none';
-    document.getElementById('mode-url-area').style.display = val === 'url' ? 'block' : 'none';
-  });
-
-  document.getElementById('audio-file-input').addEventListener('change', (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      config.fileUrl = URL.createObjectURL(file);
-      document.getElementById('file-name-display').textContent = `🎵 ${file.name}`;
-    }
-  });
-
-  /* ==================== Web Audio API 音声解析エンジン ==================== */
+  /* ==================== Web Audio API（音声解析＆キー音シンセ） ==================== */
   let audioCtx = null;
   let analyser = null;
   let freqData = null;
   let mediaElementSource = null;
 
+  function ensureAudioContext() {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!audioCtx) {
+      audioCtx = new AudioContextClass();
+    }
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+    return audioCtx;
+  }
+
+  // 鍵盤タップ時のキー音（ポップなシンセ音）
+  function playKeySE(laneIndex, hitType) {
+    if (!config.keySE) return;
+    try {
+      const ctxAudio = ensureAudioContext();
+      const now = ctxAudio.currentTime;
+      // レーンごとのペンタトニック音階（Hz）
+      const scale = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50];
+      const freq = scale[laneIndex % scale.length] * (hitType === 'PERFECT' ? 1.0 : 0.96);
+
+      const osc = ctxAudio.createOscillator();
+      const gain = ctxAudio.createGain();
+      osc.type = config.skin === 'retro' ? 'square' : 'triangle';
+      osc.frequency.setValueAtTime(freq, now);
+      osc.frequency.exponentialRampToValueAtTime(freq * 1.15, now + 0.045);
+
+      gain.gain.setValueAtTime(0.14, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+
+      osc.connect(gain);
+      gain.connect(ctxAudio.destination);
+      osc.start(now);
+      osc.stop(now + 0.095);
+    } catch {}
+  }
+
   function initAudioAnalyser(mediaEl) {
     try {
-      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-      if (!audioCtx) {
-        audioCtx = new AudioContextClass();
-      }
-      if (audioCtx.state === 'suspended') {
-        audioCtx.resume();
-      }
+      const ctxAudio = ensureAudioContext();
       if (!analyser) {
-        analyser = audioCtx.createAnalyser();
+        analyser = ctxAudio.createAnalyser();
         analyser.fftSize = 1024;
         analyser.smoothingTimeConstant = 0.65;
         freqData = new Uint8Array(analyser.frequencyBinCount);
       }
       if (!mediaElementSource && mediaEl) {
-        mediaElementSource = audioCtx.createMediaElementSource(mediaEl);
+        mediaElementSource = ctxAudio.createMediaElementSource(mediaEl);
         mediaElementSource.connect(analyser);
-        analyser.connect(audioCtx.destination);
+        analyser.connect(ctxAudio.destination);
       }
       gameState.audioReactive = true;
       document.getElementById('audio-sync-status').textContent = 'RHYTHM SYNC: AUDIO WAVE ACTIVE';
-    } catch (err) {
+    } catch {
       gameState.audioReactive = false;
       document.getElementById('audio-sync-status').textContent = 'RHYTHM SYNC: AUTO BEAT MODE';
     }
@@ -1132,6 +996,272 @@
 
     return { energy: combined, onset, isSilent };
   }
+
+  /* ==================== 50コンボ背景演出（10種ランダム） ==================== */
+  const bgEffectCanvas = document.getElementById('bg-effect-canvas');
+  const bgCtx = bgEffectCanvas.getContext('2d');
+
+  const BG_EFFECT_NAMES = [
+    'FIREWORKS (花火)',
+    'THUNDER (雷)',
+    'AURORA (オーロラ)',
+    'METEOR SHOWER (流れ星)',
+    'NEON RINGS (ネオンリング)',
+    'LASER GRID (レーザー)',
+    'STAR & PETAL STORM (星と花びら)',
+    'LIGHT PILLARS (光の柱)',
+    'CYBER VORTEX (サイバー渦)',
+    'SHOCKWAVE (衝撃波)'
+  ];
+
+  let activeBgEffects = [];
+  let bgBanner = null;
+
+  function triggerCombo50BgEffect(comboCount) {
+    const effectId = Math.floor(Math.random() * 10);
+    const w = bgEffectCanvas.width;
+    const h = bgEffectCanvas.height;
+
+    bgBanner = {
+      text: `${comboCount} COMBO!! ${BG_EFFECT_NAMES[effectId]}`,
+      life: 1.0
+    };
+
+    if (effectId === 0) {
+      const colors = ['#ff2a85', '#ffe600', '#00f2fe', '#a855f7', '#4ade80'];
+      for (let b = 0; b < 5; b++) {
+        const cx = w * (0.18 + Math.random() * 0.64);
+        const cy = h * (0.18 + Math.random() * 0.35);
+        const col = colors[b % colors.length];
+        for (let i = 0; i < 36; i++) {
+          const ang = (Math.PI * 2 * i) / 36 + Math.random() * 0.1;
+          const spd = 2.5 + Math.random() * 6.5;
+          activeBgEffects.push({
+            kind: 'spark', x: cx, y: cy,
+            vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
+            color: col, life: 1.0, decay: 0.75 + Math.random() * 0.35
+          });
+        }
+      }
+    } else if (effectId === 1) {
+      activeBgEffects.push({ kind: 'flash', life: 0.85, color: 'rgba(220, 240, 255, 0.55)' });
+      for (let t = 0; t < 4; t++) {
+        const startX = w * (0.15 + Math.random() * 0.7);
+        const pts = [{ x: startX, y: 0 }];
+        let curX = startX, curY = 0;
+        while (curY < h * 0.85) {
+          curX += (Math.random() - 0.5) * 70;
+          curY += 35 + Math.random() * 45;
+          pts.push({ x: curX, y: curY });
+        }
+        activeBgEffects.push({ kind: 'bolt', pts, color: t % 2 === 0 ? '#38bdf8' : '#fef08a', life: 1.0 });
+      }
+    } else if (effectId === 2) {
+      activeBgEffects.push({ kind: 'aurora', life: 1.0, phase: Math.random() * Math.PI * 2 });
+    } else if (effectId === 3) {
+      for (let m = 0; m < 16; m++) {
+        activeBgEffects.push({
+          kind: 'meteor', x: Math.random() * w * 1.2, y: -20 - Math.random() * h * 0.4,
+          vx: -(6 + Math.random() * 6), vy: 5 + Math.random() * 5,
+          color: m % 2 === 0 ? '#ffe600' : '#38bdf8', life: 1.0
+        });
+      }
+    } else if (effectId === 4) {
+      for (let r = 0; r < 5; r++) {
+        activeBgEffects.push({
+          kind: 'ring', x: w * 0.5, y: h * 0.45, radius: 20 + r * 35,
+          color: r % 2 === 0 ? '#ff2a85' : '#00f2fe', life: 1.0
+        });
+      }
+    } else if (effectId === 5) {
+      for (let l = 0; l < 10; l++) {
+        activeBgEffects.push({
+          kind: 'laser', x1: (w / 10) * l, y1: 0, x2: w - (w / 10) * l, y2: h,
+          color: l % 2 === 0 ? '#ff2a85' : '#4ade80', life: 1.0
+        });
+      }
+    } else if (effectId === 6) {
+      const palette = ['#ff85b3', '#ffe600', '#c084fc', '#67e8f9'];
+      for (let s = 0; s < 45; s++) {
+        activeBgEffects.push({
+          kind: 'petal', x: Math.random() * w, y: -15 - Math.random() * h * 0.5,
+          vx: (Math.random() - 0.5) * 4, vy: 2.5 + Math.random() * 4.5,
+          rot: Math.random() * Math.PI * 2, vRot: (Math.random() - 0.5) * 0.18,
+          size: 6 + Math.random() * 7, color: palette[s % palette.length], life: 1.0
+        });
+      }
+    } else if (effectId === 7) {
+      for (let p = 0; p < 7; p++) {
+        activeBgEffects.push({
+          kind: 'pillar', x: w * (0.1 + p * 0.13), width: 24 + Math.random() * 24,
+          color: p % 2 === 0 ? '#38bdf8' : '#ff2a85', life: 1.0
+        });
+      }
+    } else if (effectId === 8) {
+      for (let v = 0; v < 48; v++) {
+        activeBgEffects.push({
+          kind: 'vortex', angle: (Math.PI * 2 * v) / 48, dist: 30 + (v % 6) * 28,
+          cx: w * 0.5, cy: h * 0.45, color: v % 2 === 0 ? '#a855f7' : '#ffe600', life: 1.0
+        });
+      }
+    } else {
+      activeBgEffects.push({ kind: 'flash', life: 0.55, color: 'rgba(255, 230, 0, 0.35)' });
+      for (let k = 0; k < 3; k++) {
+        activeBgEffects.push({
+          kind: 'shockwave', x: w * 0.5, y: h * 0.5, radius: 30 + k * 25,
+          color: '#ffffff', life: 1.0
+        });
+      }
+    }
+  }
+
+  function updateAndDrawBgEffects(dt) {
+    const w = bgEffectCanvas.width;
+    const h = bgEffectCanvas.height;
+    bgCtx.clearRect(0, 0, w, h);
+
+    for (let i = activeBgEffects.length - 1; i >= 0; i--) {
+      const ef = activeBgEffects[i];
+      if (ef.kind === 'spark') {
+        ef.x += ef.vx; ef.y += ef.vy; ef.vy += 0.12; ef.vx *= 0.98; ef.life -= dt * ef.decay;
+        if (ef.life <= 0) { activeBgEffects.splice(i, 1); continue; }
+        bgCtx.globalAlpha = Math.max(0, ef.life); bgCtx.fillStyle = ef.color;
+        bgCtx.beginPath(); bgCtx.arc(ef.x, ef.y, 4.5, 0, Math.PI * 2); bgCtx.fill();
+      } else if (ef.kind === 'flash') {
+        ef.life -= dt * 2.2;
+        if (ef.life <= 0) { activeBgEffects.splice(i, 1); continue; }
+        bgCtx.globalAlpha = Math.max(0, ef.life); bgCtx.fillStyle = ef.color; bgCtx.fillRect(0, 0, w, h);
+      } else if (ef.kind === 'bolt') {
+        ef.life -= dt * 2.4;
+        if (ef.life <= 0) { activeBgEffects.splice(i, 1); continue; }
+        bgCtx.save(); bgCtx.globalAlpha = Math.max(0, ef.life); bgCtx.strokeStyle = ef.color;
+        bgCtx.shadowColor = ef.color; bgCtx.shadowBlur = 18; bgCtx.lineWidth = 4; bgCtx.beginPath();
+        ef.pts.forEach((pt, idx) => idx === 0 ? bgCtx.moveTo(pt.x, pt.y) : bgCtx.lineTo(pt.x, pt.y));
+        bgCtx.stroke(); bgCtx.restore();
+      } else if (ef.kind === 'aurora') {
+        ef.life -= dt * 0.75; ef.phase += dt * 3.5;
+        if (ef.life <= 0) { activeBgEffects.splice(i, 1); continue; }
+        bgCtx.save(); bgCtx.globalAlpha = Math.max(0, ef.life * 0.55);
+        const grad = bgCtx.createLinearGradient(0, 0, 0, h * 0.7);
+        grad.addColorStop(0, '#00f2fe'); grad.addColorStop(0.5, '#a855f7'); grad.addColorStop(1, 'rgba(0,0,0,0)');
+        bgCtx.fillStyle = grad; bgCtx.beginPath(); bgCtx.moveTo(0, 0);
+        for (let x = 0; x <= w; x += 30) bgCtx.lineTo(x, h * 0.28 + Math.sin(x * 0.012 + ef.phase) * 45);
+        bgCtx.lineTo(w, 0); bgCtx.closePath(); bgCtx.fill(); bgCtx.restore();
+      } else if (ef.kind === 'meteor') {
+        ef.x += ef.vx; ef.y += ef.vy; ef.life -= dt * 1.1;
+        if (ef.life <= 0) { activeBgEffects.splice(i, 1); continue; }
+        bgCtx.save(); bgCtx.globalAlpha = Math.max(0, ef.life); bgCtx.strokeStyle = ef.color; bgCtx.lineWidth = 3;
+        bgCtx.beginPath(); bgCtx.moveTo(ef.x, ef.y); bgCtx.lineTo(ef.x - ef.vx * 5, ef.y - ef.vy * 5); bgCtx.stroke(); bgCtx.restore();
+      } else if (ef.kind === 'ring' || ef.kind === 'shockwave') {
+        ef.radius += dt * (ef.kind === 'shockwave' ? 900 : 480); ef.life -= dt * 1.25;
+        if (ef.life <= 0) { activeBgEffects.splice(i, 1); continue; }
+        bgCtx.save(); bgCtx.globalAlpha = Math.max(0, ef.life); bgCtx.strokeStyle = ef.color;
+        bgCtx.lineWidth = ef.kind === 'shockwave' ? 7 : 4;
+        bgCtx.beginPath(); bgCtx.arc(ef.x, ef.y, ef.radius, 0, Math.PI * 2); bgCtx.stroke(); bgCtx.restore();
+      } else if (ef.kind === 'laser') {
+        ef.life -= dt * 1.5;
+        if (ef.life <= 0) { activeBgEffects.splice(i, 1); continue; }
+        bgCtx.save(); bgCtx.globalAlpha = Math.max(0, ef.life * 0.65); bgCtx.strokeStyle = ef.color; bgCtx.lineWidth = 3;
+        bgCtx.beginPath(); bgCtx.moveTo(ef.x1, ef.y1); bgCtx.lineTo(ef.x2, ef.y2); bgCtx.stroke(); bgCtx.restore();
+      } else if (ef.kind === 'petal') {
+        ef.x += ef.vx; ef.y += ef.vy; ef.rot += ef.vRot; ef.life -= dt * 0.85;
+        if (ef.life <= 0) { activeBgEffects.splice(i, 1); continue; }
+        bgCtx.save(); bgCtx.globalAlpha = Math.max(0, ef.life); bgCtx.translate(ef.x, ef.y); bgCtx.rotate(ef.rot);
+        bgCtx.fillStyle = ef.color; bgCtx.fillRect(-ef.size / 2, -ef.size / 4, ef.size, ef.size / 2); bgCtx.restore();
+      } else if (ef.kind === 'pillar') {
+        ef.life -= dt * 1.4;
+        if (ef.life <= 0) { activeBgEffects.splice(i, 1); continue; }
+        bgCtx.save(); bgCtx.globalAlpha = Math.max(0, ef.life * 0.45); bgCtx.fillStyle = ef.color;
+        bgCtx.fillRect(ef.x - ef.width / 2, 0, ef.width, h); bgCtx.restore();
+      } else if (ef.kind === 'vortex') {
+        ef.angle += dt * 7; ef.dist += dt * 120; ef.life -= dt * 1.1;
+        if (ef.life <= 0) { activeBgEffects.splice(i, 1); continue; }
+        const vx = ef.cx + Math.cos(ef.angle) * ef.dist, vy = ef.cy + Math.sin(ef.angle) * ef.dist;
+        bgCtx.save(); bgCtx.globalAlpha = Math.max(0, ef.life); bgCtx.fillStyle = ef.color;
+        bgCtx.beginPath(); bgCtx.arc(vx, vy, 5, 0, Math.PI * 2); bgCtx.fill(); bgCtx.restore();
+      }
+    }
+    bgCtx.globalAlpha = 1.0;
+
+    if (bgBanner) {
+      bgBanner.life -= dt * 0.85;
+      if (bgBanner.life <= 0) {
+        bgBanner = null;
+      } else {
+        bgCtx.save();
+        bgCtx.globalAlpha = Math.min(1, bgBanner.life * 1.4);
+        bgCtx.textAlign = 'center';
+        bgCtx.font = '900 1.2rem "Fredoka One", "M PLUS Rounded 1c", sans-serif';
+        bgCtx.fillStyle = '#ffe600';
+        bgCtx.strokeStyle = 'rgba(0,0,0,0.75)';
+        bgCtx.lineWidth = 4;
+        bgCtx.strokeText(bgBanner.text, w * 0.5, h * 0.16);
+        bgCtx.fillText(bgBanner.text, w * 0.5, h * 0.16);
+        bgCtx.restore();
+      }
+    }
+  }
+
+  /* ==================== UIイベント ==================== */
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    if (id === 'menu-screen') updateMenuBestBadge();
+  }
+
+  function goToMenu() {
+    ensureAudioContext();
+    showScreen('menu-screen');
+  }
+
+  function setupButtonGroup(groupId, callback) {
+    const btns = document.querySelectorAll(`#${groupId} .select-btn`);
+    btns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        btns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        callback(btn.dataset.val);
+        updateMenuBestBadge();
+      });
+    });
+  }
+
+  setupButtonGroup('lane-group', val => config.lanes = parseInt(val));
+  setupButtonGroup('diff-group', val => config.difficulty = val);
+  setupButtonGroup('skin-group', val => config.skin = val);
+  setupButtonGroup('mode-group', val => {
+    config.mode = val;
+    document.getElementById('mode-file-area').style.display = val === 'file' ? 'block' : 'none';
+    document.getElementById('mode-url-area').style.display = val === 'url' ? 'block' : 'none';
+  });
+
+  document.getElementById('speed-slider').addEventListener('input', (e) => {
+    config.speedMult = parseFloat(e.target.value);
+    document.getElementById('speed-val').textContent = `${config.speedMult.toFixed(1)}x`;
+  });
+
+  document.getElementById('offset-slider').addEventListener('input', (e) => {
+    config.offsetMs = parseInt(e.target.value);
+    const sign = config.offsetMs > 0 ? '+' : '';
+    document.getElementById('offset-val').textContent = `${sign}${config.offsetMs} ms`;
+  });
+
+  function toggleKeySE() {
+    config.keySE = !config.keySE;
+    const btn = document.getElementById('keyse-toggle');
+    btn.textContent = `キー音: ${config.keySE ? 'ON' : 'OFF'}`;
+    btn.classList.toggle('on', config.keySE);
+  }
+
+  document.getElementById('audio-file-input').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      config.fileUrl = URL.createObjectURL(file);
+      config.trackTitle = file.name;
+      document.getElementById('file-name-display').textContent = `🎵 ${file.name}`;
+      updateMenuBestBadge();
+    }
+  });
 
   /* ==================== メディア読み込み・再生管理 ==================== */
   const localAudio = document.getElementById('local-audio-player');
@@ -1169,6 +1299,7 @@
     if (config.mode === 'file') {
       if (!config.fileUrl) {
         alert('音声ファイルが未選択のため、デモモード（45秒）で開始します！');
+        config.trackTitle = 'DEMO_FILE';
         gameState.duration = 45000;
         document.getElementById('audio-sync-status').textContent = 'RHYTHM SYNC: DEMO MODE';
         beginLoop();
@@ -1190,6 +1321,7 @@
       const url = updateUrlInputSanitize();
       if (!url) {
         alert('有効なURLが見つからないため、デモモード（45秒）で開始します！');
+        config.trackTitle = 'DEMO_URL';
         gameState.duration = 45000;
         document.getElementById('audio-sync-status').textContent = 'RHYTHM SYNC: DEMO MODE';
         beginLoop();
@@ -1204,13 +1336,7 @@
         bgContainer.appendChild(div);
         ytPlayer = new YT.Player('yt-player', {
           videoId: ytId,
-          playerVars: {
-            autoplay: 1,
-            controls: 0,
-            modestbranding: 1,
-            playsinline: 1,
-            rel: 0
-          },
+          playerVars: { autoplay: 1, controls: 0, modestbranding: 1, playsinline: 1, rel: 0 },
           events: {
             onReady: (e) => {
               e.target.playVideo();
@@ -1262,6 +1388,7 @@
   window.addEventListener('resize', resizeCanvas);
 
   function startGame() {
+    ensureAudioContext();
     resizeCanvas();
     activeBgEffects = [];
     bgBanner = null;
@@ -1273,6 +1400,9 @@
       combo: 0,
       maxCombo: 0,
       lastMilestoneCombo: 0,
+      feverGauge: 0,
+      isFever: false,
+      feverTimer: 0,
       stats: { perfect: 0, great: 0, good: 0, miss: 0 },
       notes: [],
       particles: [],
@@ -1340,6 +1470,7 @@
 
     const doubleProb = diff.doubleChance + (onset > 0.14 ? 0.15 : 0);
     const count = (availableLanes.length >= 2 && Math.random() < doubleProb) ? 2 : 1;
+    const groupId = count === 2 ? (now + Math.random()) : null;
 
     for (let c = 0; c < count; c++) {
       const idx = Math.floor(Math.random() * availableLanes.length);
@@ -1347,7 +1478,7 @@
 
       const isLong = Math.random() < diff.longChance;
       const length = isLong
-        ? (diff.longMin + Math.random() * (diff.longMax - diff.longMin))
+        ? (diff.longMin + Math.random() * (diff.longMax - diff.longMin)) * config.speedMult
         : 0;
 
       gameState.notes.push({
@@ -1355,6 +1486,7 @@
         y: -24,
         isLong: isLong,
         length: length,
+        groupId: groupId,
         hit: false,
         holding: false,
         completed: false
@@ -1367,12 +1499,11 @@
       const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
       const speed = 3 + Math.random() * 7;
       gameState.particles.push({
-        x: x,
-        y: y,
+        x, y,
         vx: Math.cos(angle) * speed,
         vy: Math.sin(angle) * speed - 2,
         life: 1.0,
-        color: color,
+        color,
         size: 3 + Math.random() * 4
       });
     }
@@ -1380,12 +1511,27 @@
 
   function addJudgementEffect(text, color, laneX, hitY) {
     gameState.judgements.push({
-      text: text,
-      color: color,
-      x: laneX,
-      y: hitY - 38,
-      life: 1.0
+      text, color, x: laneX, y: hitY - 38, life: 1.0
     });
+  }
+
+  function updateFever(dt, addGauge) {
+    if (gameState.isFever) {
+      gameState.feverTimer -= dt;
+      gameState.feverGauge = Math.max(0, (gameState.feverTimer / 8.0) * 100);
+      if (gameState.feverTimer <= 0) {
+        gameState.isFever = false;
+        gameState.feverGauge = 0;
+      }
+    } else if (addGauge > 0) {
+      gameState.feverGauge = Math.min(100, gameState.feverGauge + addGauge);
+      if (gameState.feverGauge >= 100) {
+        gameState.isFever = true;
+        gameState.feverTimer = 8.0;
+      }
+    }
+    document.getElementById('fever-gauge-fill').style.width = `${gameState.feverGauge}%`;
+    document.getElementById('fever-badge').classList.toggle('active', gameState.isFever);
   }
 
   function updateHud() {
@@ -1400,24 +1546,32 @@
     }
   }
 
-  function registerHit(type, laneX, hitY) {
+  function registerHit(type, laneX, hitY, laneIndex) {
+    const mult = gameState.isFever ? 1.5 : 1.0;
+
     if (type === 'PERFECT') {
-      gameState.score += 1000 + gameState.combo * 10;
+      gameState.score += (1000 + gameState.combo * 10) * mult;
       gameState.combo++;
       gameState.stats.perfect++;
+      updateFever(0, 9);
+      playKeySE(laneIndex, 'PERFECT');
       spawnSparks(laneX, hitY, '#ffe600', 22);
       spawnSparks(laneX, hitY, '#ff2a85', 12);
-      addJudgementEffect('PERFECT!!', '#ffe600', laneX, hitY);
+      addJudgementEffect(gameState.isFever ? 'FEVER PERFECT!' : 'PERFECT!!', '#ffe600', laneX, hitY);
     } else if (type === 'GREAT') {
-      gameState.score += 700 + gameState.combo * 5;
+      gameState.score += (700 + gameState.combo * 5) * mult;
       gameState.combo++;
       gameState.stats.great++;
+      updateFever(0, 5);
+      playKeySE(laneIndex, 'GREAT');
       spawnSparks(laneX, hitY, '#38bdf8', 14);
       addJudgementEffect('GREAT!', '#38bdf8', laneX, hitY);
     } else if (type === 'GOOD') {
-      gameState.score += 300;
+      gameState.score += 300 * mult;
       gameState.combo++;
       gameState.stats.good++;
+      updateFever(0, 2.5);
+      playKeySE(laneIndex, 'GOOD');
       spawnSparks(laneX, hitY, '#4ade80', 8);
       addJudgementEffect('GOOD', '#4ade80', laneX, hitY);
     } else if (type === 'MISS') {
@@ -1495,9 +1649,12 @@
     let target = null;
     let minDist = Infinity;
 
+    // 判定オフセット（px換算: 約0.6px/ms）
+    const offsetPx = config.offsetMs * 0.6;
+
     for (const n of gameState.notes) {
       if (n.lane === lane && !n.hit && !n.completed) {
-        const dist = Math.abs(n.y - hitY);
+        const dist = Math.abs((n.y + offsetPx) - hitY);
         if (dist < minDist) {
           minDist = dist;
           target = n;
@@ -1505,7 +1662,10 @@
       }
     }
 
-    if (!target || minDist > 115) return;
+    if (!target || minDist > 115) {
+      playKeySE(lane, 'NONE');
+      return;
+    }
 
     target.hit = true;
     if (target.isLong) {
@@ -1515,11 +1675,11 @@
     }
 
     if (minDist <= 40) {
-      registerHit('PERFECT', laneX, hitY);
+      registerHit('PERFECT', laneX, hitY, lane);
     } else if (minDist <= 76) {
-      registerHit('GREAT', laneX, hitY);
+      registerHit('GREAT', laneX, hitY, lane);
     } else {
-      registerHit('GOOD', laneX, hitY);
+      registerHit('GOOD', laneX, hitY, lane);
     }
   }
 
@@ -1536,16 +1696,19 @@
       return;
     }
 
+    updateFever(dt, 0);
     spawnNotesFromAudio(now);
     updateAndDrawBgEffects(dt);
 
     const { w, h, fieldWidth, fieldLeft, laneWidth, hitY } = getFieldMetrics();
-    const speed = DIFF_SETTINGS[config.difficulty].speed;
-    const theme = LANE_THEMES[config.lanes];
+    const speed = DIFF_SETTINGS[config.difficulty].baseSpeed * config.speedMult;
+    const palette = SKIN_PALETTES[config.skin];
+    const theme = palette[config.lanes];
 
     ctx.clearRect(0, 0, w, h);
 
-    ctx.fillStyle = 'rgba(10, 8, 28, 0.78)';
+    // 1. 鍵盤フィールド背景
+    ctx.fillStyle = gameState.isFever ? 'rgba(35, 10, 50, 0.82)' : palette.bg;
     ctx.fillRect(fieldLeft, 0, fieldWidth, h);
 
     for (let i = 0; i < config.lanes; i++) {
@@ -1554,7 +1717,7 @@
       if (gameState.lanePressed[i] || gameState.laneFlash[i] > 0) {
         const alpha = gameState.lanePressed[i] ? 0.45 : gameState.laneFlash[i] * 0.35;
         const grad = ctx.createLinearGradient(0, hitY, 0, Math.max(0, hitY - 260));
-        grad.addColorStop(0, theme[i].glow.replace('0.7', String(alpha)));
+        grad.addColorStop(0, theme[i].glow.replace(/0\.[785]+\)/, `${alpha})`));
         grad.addColorStop(1, 'rgba(0,0,0,0)');
         ctx.fillStyle = grad;
         ctx.fillRect(lx, Math.max(0, hitY - 260), laneWidth, 260);
@@ -1577,23 +1740,58 @@
       ctx.fillRect(lx + 2, h - 12, laneWidth - 4, 12);
     }
 
-    ctx.fillStyle = '#ff2a85';
-    ctx.shadowColor = '#ff2a85';
+    // 2. 判定ライン
+    const lineCol = gameState.isFever ? '#ffe600' : palette.line;
+    ctx.fillStyle = lineCol;
+    ctx.shadowColor = lineCol;
     ctx.shadowBlur = 14;
     ctx.fillRect(fieldLeft, hitY - 3, fieldWidth, 6);
     ctx.shadowBlur = 0;
 
+    // 3. コンボ表示
     if (gameState.combo >= 2) {
       ctx.save();
       ctx.textAlign = 'center';
       ctx.font = '900 2.4rem "Fredoka One", sans-serif';
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
+      ctx.fillStyle = gameState.isFever ? 'rgba(255, 230, 0, 0.35)' : 'rgba(255, 255, 255, 0.25)';
       ctx.fillText(gameState.combo, w / 2, h * 0.38);
       ctx.font = 'bold 0.75rem "M PLUS Rounded 1c", sans-serif';
-      ctx.fillText('COMBO', w / 2, h * 0.38 + 18);
+      ctx.fillText(gameState.isFever ? 'FEVER COMBO' : 'COMBO', w / 2, h * 0.38 + 18);
       ctx.restore();
     }
 
+    // 4. 同時押しガイドライン描画
+    const groupedNotes = new Map();
+    for (const n of gameState.notes) {
+      if (!n.completed && n.groupId) {
+        if (!groupedNotes.has(n.groupId)) groupedNotes.set(n.groupId, []);
+        groupedNotes.get(n.groupId).push(n);
+      }
+    }
+    groupedNotes.forEach(pair => {
+      if (pair.length === 2) {
+        const x1 = fieldLeft + (pair[0].lane + 0.5) * laneWidth;
+        const x2 = fieldLeft + (pair[1].lane + 0.5) * laneWidth;
+        const yAvg = (pair[0].y + pair[1].y) * 0.5;
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255, 230, 0, 0.7)';
+        ctx.lineWidth = 3;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        ctx.moveTo(x1, pair[0].y);
+        ctx.lineTo(x2, pair[1].y);
+        ctx.stroke();
+
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#ffe600';
+        ctx.font = 'bold 0.65rem "M PLUS Rounded 1c", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('2x', (x1 + x2) * 0.5, yAvg - 6);
+        ctx.restore();
+      }
+    });
+
+    // 5. ノーツ更新＆描画
     for (let i = gameState.notes.length - 1; i >= 0; i--) {
       const n = gameState.notes[i];
       n.y += speed * dt;
@@ -1605,7 +1803,7 @@
       if (n.isLong) {
         if (n.holding) {
           if (gameState.lanePressed[n.lane]) {
-            gameState.score += 500 * dt;
+            gameState.score += (500 * dt) * (gameState.isFever ? 1.5 : 1.0);
             updateHud();
             if (Math.random() < 0.4) spawnSparks(centerX, hitY, noteColor, 2);
             if (n.y - n.length >= hitY) {
@@ -1614,7 +1812,7 @@
           } else {
             n.holding = false;
             n.completed = true;
-            registerHit('MISS', centerX, hitY);
+            registerHit('MISS', centerX, hitY, n.lane);
           }
         }
 
@@ -1647,7 +1845,7 @@
 
       if (!n.hit && !n.completed && n.y > hitY + 95) {
         n.completed = true;
-        registerHit('MISS', centerX, hitY);
+        registerHit('MISS', centerX, hitY, n.lane);
       }
 
       if (n.completed || (n.y - n.length > h + 50)) {
@@ -1655,46 +1853,25 @@
       }
     }
 
+    // 6. 火花パーティクル描画
     for (let i = gameState.particles.length - 1; i >= 0; i--) {
       const p = gameState.particles[i];
-      p.x += p.vx;
-      p.y += p.vy;
-      p.vy += 0.25;
-      p.life -= dt * 2.2;
-
-      if (p.life <= 0) {
-        gameState.particles.splice(i, 1);
-        continue;
-      }
-
-      ctx.globalAlpha = p.life;
-      ctx.fillStyle = p.color;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
-      ctx.fill();
+      p.x += p.vx; p.y += p.vy; p.vy += 0.25; p.life -= dt * 2.2;
+      if (p.life <= 0) { gameState.particles.splice(i, 1); continue; }
+      ctx.globalAlpha = p.life; ctx.fillStyle = p.color;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2); ctx.fill();
       ctx.globalAlpha = 1.0;
     }
 
+    // 7. 判定テキスト描画
     for (let i = gameState.judgements.length - 1; i >= 0; i--) {
       const j = gameState.judgements[i];
-      j.y -= 30 * dt;
-      j.life -= dt * 1.8;
-
-      if (j.life <= 0) {
-        gameState.judgements.splice(i, 1);
-        continue;
-      }
-
-      ctx.save();
-      ctx.globalAlpha = j.life;
-      ctx.textAlign = 'center';
+      j.y -= 30 * dt; j.life -= dt * 1.8;
+      if (j.life <= 0) { gameState.judgements.splice(i, 1); continue; }
+      ctx.save(); ctx.globalAlpha = j.life; ctx.textAlign = 'center';
       ctx.font = '900 1.05rem "Fredoka One", sans-serif';
-      ctx.fillStyle = j.color;
-      ctx.strokeStyle = '#000';
-      ctx.lineWidth = 3.5;
-      ctx.strokeText(j.text, j.x, j.y);
-      ctx.fillText(j.text, j.x, j.y);
-      ctx.restore();
+      ctx.fillStyle = j.color; ctx.strokeStyle = '#000'; ctx.lineWidth = 3.5;
+      ctx.strokeText(j.text, j.x, j.y); ctx.fillText(j.text, j.x, j.y); ctx.restore();
     }
 
     animFrameId = requestAnimationFrame(gameLoop);
@@ -1719,9 +1896,13 @@
     if (animFrameId) cancelAnimationFrame(animFrameId);
     stopAllMedia();
 
+    const finalScore = Math.floor(gameState.score);
     const rank = calculateRank();
+    const isNewBest = saveScoreRecord(finalScore, rank, gameState.maxCombo);
+
     document.getElementById('res-rank').textContent = rank;
-    document.getElementById('res-score').textContent = Math.floor(gameState.score).toLocaleString();
+    document.getElementById('res-score').textContent = finalScore.toLocaleString();
+    document.getElementById('res-best-tag').textContent = isNewBest ? '★ NEW HIGH SCORE! ★' : '';
     document.getElementById('stat-perfect').textContent = gameState.stats.perfect;
     document.getElementById('stat-great').textContent = gameState.stats.great;
     document.getElementById('stat-good').textContent = gameState.stats.good;
@@ -1742,6 +1923,8 @@
   function exitGame() {
     showScreen('title-screen');
   }
+
+  updateMenuBestBadge();
 </script>
 </body>
 </html>
