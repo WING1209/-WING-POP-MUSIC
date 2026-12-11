@@ -295,6 +295,156 @@
     cursor: pointer;
   }
 
+  /* ==================== 選曲リスト（履歴） ==================== */
+  .hist-open-btn {
+    background: linear-gradient(135deg, #6366f1, #a855f7);
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: bold;
+    padding: 5px 12px;
+    border-radius: 20px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .hist-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(5, 4, 18, 0.82);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+  }
+  .hist-overlay.open { display: flex; }
+  .hist-panel {
+    width: 100%;
+    max-width: 560px;
+    max-height: 100%;
+    display: flex;
+    flex-direction: column;
+    background: linear-gradient(180deg, #241a47 0%, #140d2b 100%);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 16px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+    overflow: hidden;
+  }
+  .hist-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.1rem;
+    color: #ff6b9d;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  .hist-head .hist-count {
+    flex: 1;
+    font-family: 'M PLUS Rounded 1c', sans-serif;
+    font-size: 0.72rem;
+    color: #a5b4fc;
+  }
+  .hist-close {
+    background: rgba(255, 255, 255, 0.14);
+    border: none;
+    color: #fff;
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    font-size: 0.95rem;
+    cursor: pointer;
+  }
+  .hist-list {
+    flex: 1;
+    min-height: 120px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .hist-empty {
+    text-align: center;
+    color: #94a3b8;
+    font-size: 0.82rem;
+    padding: 30px 10px;
+    line-height: 1.6;
+  }
+  .hist-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 12px;
+    padding: 8px 10px;
+    cursor: pointer;
+  }
+  .hist-item.current {
+    border-color: #ffe600;
+    box-shadow: 0 0 10px rgba(255, 230, 0, 0.35);
+  }
+  .hist-rank {
+    width: 50px;
+    min-width: 50px;
+    text-align: center;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.45rem;
+    line-height: 1.1;
+  }
+  .hist-rank small {
+    display: block;
+    font-family: 'M PLUS Rounded 1c', sans-serif;
+    font-size: 0.56rem;
+    color: #94a3b8;
+  }
+  .rk-SSS { color: #ffe600; text-shadow: 0 0 10px #ff2a85; }
+  .rk-S   { color: #ffd54a; text-shadow: 0 0 8px rgba(255, 180, 0, 0.8); }
+  .rk-A   { color: #ff6b9d; }
+  .rk-B   { color: #38bdf8; }
+  .rk-C   { color: #4ade80; }
+  .rk-D   { color: #94a3b8; }
+  .rk-none { color: #64748b; }
+  .hist-main { flex: 1; min-width: 0; }
+  .hist-title {
+    font-size: 0.88rem;
+    font-weight: 900;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .hist-sub {
+    font-size: 0.64rem;
+    color: #a5b4fc;
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .hist-del {
+    background: rgba(248, 113, 113, 0.18);
+    border: 1px solid rgba(248, 113, 113, 0.5);
+    color: #fca5a5;
+    width: 28px; height: 28px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    cursor: pointer;
+  }
+  .hist-foot {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    flex-wrap: wrap;
+  }
+  .hist-foot .hist-foot-label { font-size: 0.72rem; color: #a5b4fc; font-weight: bold; }
+  .hist-foot .btn-group { flex: 1; min-width: 160px; }
+  .hist-foot .select-btn { padding: 6px 2px; font-size: 0.74rem; }
+
   /* ==================== 3. ゲーム画面 ==================== */
   #game-screen {
     background: #050714;
@@ -582,6 +732,7 @@
   <div id="menu-screen" class="screen">
     <div class="menu-top-bar">
       <div class="menu-header">GAME SETTINGS</div>
+      <button class="hist-open-btn" onclick="openHistory()">🎵 選曲リスト</button>
       <div class="best-record-badge" id="menu-best-badge">BEST: 0 / RANK: -</div>
     </div>
 
@@ -663,9 +814,27 @@
             <input type="text" id="media-url-input" class="url-input" placeholder="Pokekara等の共有文やURLをそのまま貼り付け">
             <div class="url-extracted" id="url-extracted-preview"></div>
             <div class="url-note">※プレイヤーの再生を押すと自動判別してそのままゲームが開始します。</div>
-            <span class="menu-label" style="margin-top:8px;">⏱️ 曲の長さ（任意・初回は空欄でOK）</span>
-            <input type="text" id="media-length-input" class="url-input" inputmode="text" placeholder="例 3:45（再生ページに表示される時間）">
-            <div class="url-note">※Pokekaraなど埋め込みプレイヤーは再生終了を検知できません。初回は空欄で開始し、曲が終わったら画面右上の「🎵 曲が終わった」を押すと長さを自動記録し、次回から同じ曲は自動で終了します（入力して指定も可）。</div>
+          </div>
+        </div>
+
+        <div class="menu-box" id="length-box">
+          <span class="menu-label">
+            <span>⏱️ 曲の長さ</span>
+            <button class="mini-toggle on" id="autolen-toggle" onclick="toggleAutoLen()">自動判別: ON</button>
+          </span>
+          <div id="autolen-on-area">
+            <div class="url-note">※スマホ内の曲・YouTube等は再生時間に合わせて自動終了。Pokekaraなど再生/終了が分からない埋め込みは、曲が始まってから無音が10秒続くと自動終了します。</div>
+            <div style="margin-top:5px;">
+              <button class="mini-toggle on" id="mic-toggle" onclick="toggleMic()">マイクで無音検知: ON</button>
+            </div>
+            <div class="url-note">※マイクは埋め込み再生の曲（初回）だけで使用。イヤホン使用時は音を拾えないため「🎵 曲が終わった」ボタンで長さを記録できます。</div>
+          </div>
+          <div id="autolen-off-area" style="display:none;">
+            <div class="slider-row">
+              <input type="range" id="fixed-slider" min="30" max="600" step="10" value="180">
+              <span class="slider-val" id="fixed-val">3:00</span>
+            </div>
+            <div class="url-note">※自動判別OFF：指定した時間だけプレイして終了します。</div>
           </div>
         </div>
       </div>
@@ -730,6 +899,28 @@
     </div>
   </div>
 
+  <!-- 選曲リスト（履歴） -->
+  <div id="history-modal" class="hist-overlay">
+    <div class="hist-panel">
+      <div class="hist-head">
+        <span>🎵 選曲リスト</span>
+        <span class="hist-count" id="hist-count"></span>
+        <button class="hist-close" onclick="closeHistory()">✕</button>
+      </div>
+      <div class="hist-list" id="hist-list"></div>
+      <div class="hist-foot">
+        <span class="hist-foot-label">履歴の保持数</span>
+        <div class="btn-group" id="hist-limit-group">
+          <button class="select-btn" data-val="20">20</button>
+          <button class="select-btn" data-val="30">30</button>
+          <button class="select-btn" data-val="40">40</button>
+          <button class="select-btn" data-val="50">50</button>
+        </div>
+        <button class="mini-toggle" onclick="clearHistory()">全削除</button>
+      </div>
+    </div>
+  </div>
+
   <audio id="local-audio-player" playsinline crossorigin="anonymous"></audio>
 
 <script>
@@ -738,6 +929,9 @@
     lanes: 4,
     difficulty: 'easy',
     burstLevel: 'mid',
+    autoLength: true,      // 曲の長さを自動判別
+    micEnabled: true,      // 再生信号の無い埋め込みでマイク無音検知を使う
+    fixedMs: 180000,       // 自動判別OFF時のプレイ時間
     skin: 'piano',
     speedMult: 1.0,
     offsetMs: 0,
@@ -1030,25 +1224,6 @@
   const urlInputEl = document.getElementById('media-url-input');
   const urlPreviewEl = document.getElementById('url-extracted-preview');
 
-  /* 「3:45」「1:02:30」「3分45秒」「225（秒）」などを ms に変換。不正なら 0 */
-  function parseLengthInput(raw) {
-    if (!raw) return 0;
-    let t = String(raw).trim().replace(/[０-９：]/g, ch => ch === '：' ? ':' : String.fromCharCode(ch.charCodeAt(0) - 0xFEE0));
-    let sec = 0;
-    let m;
-    if ((m = t.match(/^(\d{1,2}):(\d{1,2}):(\d{1,2})$/))) {
-      sec = (+m[1]) * 3600 + (+m[2]) * 60 + (+m[3]);
-    } else if ((m = t.match(/^(\d{1,3}):(\d{1,2})$/))) {
-      sec = (+m[1]) * 60 + (+m[2]);
-    } else if ((m = t.match(/^(?:(\d+)\s*分)?\s*(?:(\d+)\s*秒?)?$/)) && (m[1] || m[2])) {
-      sec = (+(m[1] || 0)) * 60 + (+(m[2] || 0));
-    } else if ((m = t.match(/^(\d+)$/))) {
-      sec = +m[1];
-    }
-    if (!isFinite(sec) || sec < 10 || sec > 3600) return 0;
-    return sec * 1000;
-  }
-
   /* ==================== 曲の長さの記憶（URLごとに自動保存） ==================== */
   const SONG_LEN_KEY = 'wing_song_lengths_v1';
 
@@ -1079,12 +1254,13 @@
     } catch {}
   }
 
-  const lengthInputEl = document.getElementById('media-length-input');
-  lengthInputEl.addEventListener('input', () => { lengthInputEl.dataset.auto = ''; });
-
   function updateUrlInputSanitize() {
     const parsed = parseSharedTextAndUrl(urlInputEl.value);
     if (parsed.url) {
+      const hist = findHistoryByUrl(parsed.url);
+      if (hist && hist.title && parsed.title === parsed.url.replace(/^https?:\/\//i, '')) {
+        parsed.title = hist.title;   // 履歴に曲名があれば引き継ぐ
+      }
       urlInputEl.value = parsed.url;
       urlPreviewEl.textContent = parsed.title !== parsed.url.replace(/^https?:\/\//i, '')
         ? `✓ 曲名: ${parsed.title} / URL抽出済`
@@ -1094,18 +1270,8 @@
       urlPreviewEl.textContent = '';
       config.trackTitle = 'URL_DEMO';
     }
-    // 保存済みの曲の長さがあれば自動入力（手入力された値は上書きしない）
     const saved = parsed.url ? getSavedLength(parsed.url) : 0;
-    if (saved) {
-      if (!lengthInputEl.value || lengthInputEl.dataset.auto === '1') {
-        lengthInputEl.value = fmtTime(saved);
-        lengthInputEl.dataset.auto = '1';
-      }
-      urlPreviewEl.textContent += `  ⏱ 長さ ${fmtTime(saved)}（前回の記録）`;
-    } else if (lengthInputEl.dataset.auto === '1') {
-      lengthInputEl.value = '';
-      lengthInputEl.dataset.auto = '';
-    }
+    if (saved) urlPreviewEl.textContent += `  ⏱ 長さ記録あり ${fmtTime(saved)}`;
     updateMenuBestBadge();
     return parsed.url;
   }
@@ -1132,6 +1298,7 @@
 
   function playKeySE(laneIndex, hitType) {
     if (!config.keySE) return;
+    ownSoundUntil = performance.now() + 180;
     try {
       const ctxAudio = ensureAudioContext();
       const now = ctxAudio.currentTime;
@@ -1841,6 +2008,27 @@
     document.getElementById('offset-val').textContent = `${sign}${config.offsetMs} ms`;
   });
 
+  function toggleAutoLen() {
+    config.autoLength = !config.autoLength;
+    const btn = document.getElementById('autolen-toggle');
+    btn.textContent = `自動判別: ${config.autoLength ? 'ON' : 'OFF'}`;
+    btn.classList.toggle('on', config.autoLength);
+    document.getElementById('autolen-on-area').style.display = config.autoLength ? 'block' : 'none';
+    document.getElementById('autolen-off-area').style.display = config.autoLength ? 'none' : 'block';
+  }
+
+  function toggleMic() {
+    config.micEnabled = !config.micEnabled;
+    const btn = document.getElementById('mic-toggle');
+    btn.textContent = `マイクで無音検知: ${config.micEnabled ? 'ON' : 'OFF'}`;
+    btn.classList.toggle('on', config.micEnabled);
+  }
+
+  document.getElementById('fixed-slider').addEventListener('input', (e) => {
+    config.fixedMs = parseInt(e.target.value) * 1000;
+    document.getElementById('fixed-val').textContent = fmtTime(config.fixedMs);
+  });
+
   function toggleKeySE() {
     config.keySE = !config.keySE;
     const btn = document.getElementById('keyse-toggle');
@@ -1858,6 +2046,199 @@
       updateMenuBestBadge();
     }
   });
+
+  /* ==================== 履歴（選曲リスト） ==================== */
+  const HISTORY_KEY = 'wing_history_v1';
+  const HISTORY_LIMIT_KEY = 'wing_history_limit_v1';
+  const HISTORY_LIMITS = [20, 30, 40, 50];
+  const RANK_ORDER = ['SSS', 'S', 'A', 'B', 'C', 'D'];
+
+  let historyLimit = (() => {
+    try {
+      const v = parseInt(localStorage.getItem(HISTORY_LIMIT_KEY));
+      return HISTORY_LIMITS.includes(v) ? v : 20;
+    } catch { return 20; }
+  })();
+
+  function loadHistory() {
+    try {
+      const list = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+      return Array.isArray(list) ? list : [];
+    } catch { return []; }
+  }
+
+  function saveHistory(list) {
+    list.sort((a, b) => b.lastPlayed - a.lastPlayed);
+    if (list.length > historyLimit) list.length = historyLimit;
+    try { localStorage.setItem(HISTORY_KEY, JSON.stringify(list)); } catch {}
+  }
+
+  function historyKeyForUrl(url) { return 'u:' + songKey(url); }
+
+  function findHistoryByUrl(url) {
+    if (!url) return null;
+    const k = historyKeyForUrl(url);
+    return loadHistory().find(h => h.key === k) || null;
+  }
+
+  /* プレイ開始時に履歴へ登録（同じ曲は先頭へ移動し回数を加算） */
+  function recordHistoryEntry() {
+    let key, entry;
+    if (config.mode === 'url') {
+      if (!config.currentUrl) return;
+      key = historyKeyForUrl(config.currentUrl);
+      entry = { key, type: 'url', url: config.currentUrl, title: config.trackTitle };
+    } else {
+      if (!config.fileUrl || !config.trackTitle) return;
+      key = 'f:' + config.trackTitle;
+      entry = { key, type: 'file', title: config.trackTitle };
+    }
+    const list = loadHistory();
+    const idx = list.findIndex(h => h.key === key);
+    const prev = idx >= 0 ? list.splice(idx, 1)[0] : null;
+    list.push({ ...entry, plays: (prev ? prev.plays || 0 : 0) + 1, lastPlayed: Date.now() });
+    saveHistory(list);
+  }
+
+  /* 曲名ごとの最高ランク（全設定の中で最も良いもの）と現在設定のランクを取得 */
+  function getRankInfoForTitle(title, records) {
+    const t = String(title || '').slice(0, 30);
+    let best = null;
+    for (const [k, rec] of Object.entries(records)) {
+      const m = k.match(/^(\d)K_(easy|normal|hard)_(.*)$/);
+      if (!m || m[3] !== t || !rec) continue;
+      const ri = RANK_ORDER.indexOf(rec.rank);
+      if (ri < 0) continue;
+      if (!best || ri < best.ri || (ri === best.ri && rec.score > best.score)) {
+        best = { ri, rank: rec.rank, score: rec.score, lanes: m[1], diff: m[2] };
+      }
+    }
+    const cur = records[`${config.lanes}K_${config.difficulty}_${t}`];
+    return { best, cur: cur || null };
+  }
+
+  const DIFF_LABEL = { easy: '簡単', normal: 'ノーマル', hard: '難しい' };
+
+  function currentSongKey() {
+    if (config.mode === 'url') {
+      const p = parseSharedTextAndUrl(urlInputEl.value);
+      return p.url ? historyKeyForUrl(p.url) : '';
+    }
+    return config.fileUrl && config.trackTitle ? 'f:' + config.trackTitle : '';
+  }
+
+  function openHistory() {
+    renderHistory();
+    document.getElementById('history-modal').classList.add('open');
+  }
+  function closeHistory() {
+    document.getElementById('history-modal').classList.remove('open');
+  }
+  document.getElementById('history-modal').addEventListener('click', (e) => {
+    if (e.target.id === 'history-modal') closeHistory();
+  });
+
+  function renderHistory() {
+    const list = loadHistory().sort((a, b) => b.lastPlayed - a.lastPlayed);
+    const records = loadRecords();
+    const box = document.getElementById('hist-list');
+    box.textContent = '';
+    document.getElementById('hist-count').textContent = `${list.length} / ${historyLimit} 曲`;
+    document.querySelectorAll('#hist-limit-group .select-btn').forEach(b => {
+      b.classList.toggle('active', parseInt(b.dataset.val) === historyLimit);
+    });
+
+    if (list.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'hist-empty';
+      empty.textContent = 'まだ履歴がありません。曲をプレイするとここに追加されます。';
+      box.appendChild(empty);
+      return;
+    }
+
+    const curKey = currentSongKey();
+    list.forEach(h => {
+      const info = getRankInfoForTitle(h.title, records);
+      const row = document.createElement('div');
+      row.className = 'hist-item' + (h.key === curKey ? ' current' : '');
+
+      const rk = document.createElement('div');
+      rk.className = 'hist-rank ' + (info.best ? 'rk-' + info.best.rank : 'rk-none');
+      rk.textContent = info.best ? info.best.rank : '-';
+      const rkSmall = document.createElement('small');
+      rkSmall.textContent = info.best ? 'BEST' : 'NO REC';
+      rk.appendChild(rkSmall);
+
+      const main = document.createElement('div');
+      main.className = 'hist-main';
+      const title = document.createElement('div');
+      title.className = 'hist-title';
+      title.textContent = (h.type === 'file' ? '📁 ' : '🌐 ') + (h.title || '(無題)');
+      const sub = document.createElement('div');
+      sub.className = 'hist-sub';
+      const d = new Date(h.lastPlayed);
+      const parts = [];
+      if (info.best) parts.push(`${info.best.score.toLocaleString()}点 (${info.best.lanes}K・${DIFF_LABEL[info.best.diff]})`);
+      if (info.cur && (!info.best || info.cur.rank !== info.best.rank)) parts.push(`現設定: ${info.cur.rank}`);
+      parts.push(`${d.getMonth() + 1}/${d.getDate()}`);
+      parts.push(`${h.plays || 1}回`);
+      sub.textContent = parts.join(' ・ ');
+      main.appendChild(title);
+      main.appendChild(sub);
+
+      const del = document.createElement('button');
+      del.className = 'hist-del';
+      del.textContent = '🗑';
+      del.title = '履歴から削除';
+      del.addEventListener('click', (e) => {
+        e.stopPropagation();
+        saveHistory(loadHistory().filter(x => x.key !== h.key));
+        renderHistory();
+      });
+
+      row.addEventListener('click', () => selectHistoryEntry(h));
+      row.appendChild(rk);
+      row.appendChild(main);
+      row.appendChild(del);
+      box.appendChild(row);
+    });
+  }
+
+  function selectHistoryEntry(h) {
+    closeHistory();
+    if (h.type === 'url') {
+      document.querySelector('#mode-group .select-btn[data-val="url"]').click();
+      urlInputEl.value = h.url;
+      config.trackTitle = h.title;
+      updateUrlInputSanitize();
+    } else {
+      document.querySelector('#mode-group .select-btn[data-val="file"]').click();
+      // スマホ内のファイルは保存できないため、同じファイルを選び直してもらう
+      document.getElementById('file-name-display').textContent = `📁 「${h.title}」をもう一度選択してください`;
+      document.getElementById('audio-file-input').click();
+    }
+    updateMenuBestBadge();
+  }
+
+  setupButtonGroup('hist-limit-group', val => {
+    const next = parseInt(val);
+    const count = loadHistory().length;
+    if (next < count && !confirm(`保持数を${next}件にすると、古い履歴${count - next}件が削除されます。よろしいですか？`)) {
+      renderHistory();
+      return;
+    }
+    historyLimit = next;
+    try { localStorage.setItem(HISTORY_LIMIT_KEY, String(next)); } catch {}
+    saveHistory(loadHistory());
+    renderHistory();
+  });
+
+  function clearHistory() {
+    if (!loadHistory().length) return;
+    if (!confirm('履歴をすべて削除しますか？（ハイスコア記録は残ります）')) return;
+    try { localStorage.removeItem(HISTORY_KEY); } catch {}
+    renderHistory();
+  }
 
   /* ==================== メディア読み込み＆自動再生判別エンジン ==================== */
   const localAudio = document.getElementById('local-audio-player');
@@ -2134,6 +2515,9 @@
   function setupMediaAndStart() {
     stopAllMedia();
     gameState.duration = 90000;
+    gameState.fixedMode = !config.autoLength;   // 自動判別OFF：指定時間だけプレイ
+    gameState.micActive = false;
+    gameState.micState = 'off';
     gameState.endMode = 'none';      // 'media'=再生終了で終了 / 'yt'=YouTube終了で終了 / 'demo'=デモ時間 / 'none'=自動終了なし
     gameState.mediaEnded = false;
     gameState.mediaEndedAt = 0;
@@ -2376,19 +2760,19 @@
   function startGame() {
     config.manualLengthMs = 0;
     config.learnedMsg = '';
+    config.currentUrl = '';
+    config.needMic = false;
     document.getElementById('song-end-btn').style.display = 'none';
     if (config.mode === 'url') {
       const url = updateUrlInputSanitize();
-      config.manualLengthMs = parseLengthInput(document.getElementById('media-length-input').value);
-      if (!config.manualLengthMs && url) config.manualLengthMs = getSavedLength(url);
-      else if (config.manualLengthMs && url && urlNeedsManualLength(url)) saveSongLength(url, config.manualLengthMs);
       config.currentUrl = url || '';
-      config.learnedMsg = '';
-      if (url && urlNeedsManualLength(url) && !config.manualLengthMs) {
-        const ok = confirm('この曲は初めてなので長さが分かりません。\nそのまま開始OKです。曲が終わったら画面右上の「🎵 曲が終わった」を1回押してください。次回からこの曲は自動で終了します。\n\n開始しますか？');
-        if (!ok) return;
+      // 再生/終了が分からない埋め込み：記録済みの長さがあればそれを使用、なければマイク無音検知
+      if (config.autoLength && url && urlNeedsManualLength(url)) {
+        config.manualLengthMs = getSavedLength(url);
+        config.needMic = config.micEnabled && !config.manualLengthMs;
       }
     }
+    recordHistoryEntry();
     ensureAudioContext();
     resizeCanvas();
     activeBgEffects = [];
@@ -2440,6 +2824,7 @@
     canvas.style.transform = '';
     updateHud();
     setupMediaAndStart();
+    if (config.needMic) startMicMonitor();
     beginLoop();
   }
 
@@ -2459,7 +2844,7 @@
     stallMs: 25000,           // 再生位置が全く進まない状態（途中）
     stallNearEndMs: 8000,     // 再生位置が進まない状態（曲の90%以降）
     overrunMs: 20000,         // 曲の長さを超えて再生され続けた場合
-    silenceUnknownMs: 8000,   // 長さ不明：無音がこの時間続いたら終了
+    silenceUnknownMs: 10000,  // 長さ不明：無音がこの時間続いたら終了
     silenceNearEndMs: 10000,  // 長さ既知：残り20秒以内でこの時間無音なら終了
     silenceAbsoluteMs: 40000, // どんな場合でもこの時間無音なら終了
     unknownMaxPlayMs: 9 * 60 * 1000,  // 長さ不明の最大プレイ時間
@@ -2468,7 +2853,8 @@
 
   function newEndWatch() {
     return { lastCheck: 0, lastPos: -1, stallMs: 0, pausedMs: 0, silentMs: 0,
-             heardSound: false, durShown: false, knownDurMs: 0, reason: '' };
+             heardSound: false, durShown: false, knownDurMs: 0, reason: '',
+             micHeard: false, micUnusable: false, micRef: 0, lastLoudAt: 0, lastLoudPlayed: 0, quietSamples: 0 };
   }
 
   function fmtTime(ms) {
@@ -2479,6 +2865,9 @@
   /* 現在の曲の長さ(dur)と再生位置(pos)をms単位で返す。不明なら dur=0 */
   const MANUAL_END_LATENCY_MS = 1500; // 再生開始の検知遅れ分（この分だけ早めに「再生開始」とみなす）
   function getPlaybackTimes() {
+    if (gameState.fixedMode) {
+      return { dur: config.fixedMs, pos: gameState.playedMs };
+    }
     if (gameState.endMode === 'manual') {
       return { dur: config.manualLengthMs, pos: gameState.playedMs - MANUAL_END_LATENCY_MS };
     }
@@ -2500,6 +2889,85 @@
       } catch {}
     }
     return { dur: 0, pos: 0 };
+  }
+
+  /* ==================== マイク無音検知（再生信号のない埋め込み用） ==================== */
+  let micStream = null, micSource = null, micAnalyser = null, micData = null;
+  let ownSoundUntil = 0;   // ゲーム自身の効果音をマイクが拾う時間帯（無視する）
+
+  async function startMicMonitor() {
+    gameState.micState = 'pending';
+    const gs = gameState;
+    try {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('no mic api');
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+      });
+      if (!gs.isPlaying || gs !== gameState) { stream.getTracks().forEach(t => t.stop()); return; }
+      const a = ensureAudioContext();
+      micStream = stream;
+      micSource = a.createMediaStreamSource(stream);
+      micAnalyser = a.createAnalyser();
+      micAnalyser.fftSize = 1024;
+      micData = new Uint8Array(micAnalyser.fftSize);
+      micSource.connect(micAnalyser);   // スピーカーには接続しない
+      gs.micActive = true;
+      gs.micState = 'on';
+    } catch {
+      gs.micActive = false;
+      gs.micState = 'off';
+    }
+  }
+
+  function stopMicMonitor() {
+    try { if (micSource) micSource.disconnect(); } catch {}
+    try { if (micStream) micStream.getTracks().forEach(t => t.stop()); } catch {}
+    micStream = micSource = micAnalyser = micData = null;
+    if (gameState) { gameState.micActive = false; }
+  }
+
+  function getMicLevel() {
+    if (!micAnalyser || !micData) return null;
+    micAnalyser.getByteTimeDomainData(micData);
+    let sum = 0;
+    for (let i = 0; i < micData.length; i++) {
+      const v = (micData[i] - 128) / 128;
+      sum += v * v;
+    }
+    return Math.sqrt(sum / micData.length);
+  }
+
+  /* 無音が10秒続いたら理由文字列を返す（それ以外は ''） */
+  function runMicSilenceCheck(w, now) {
+    const lvl = getMicLevel();
+    if (lvl === null) return '';
+    if (now < ownSoundUntil) return '';          // 自分の効果音中は判定しない
+
+    if (lvl >= 0.03) {
+      w.micHeard = true;
+      w.micRef = w.micRef ? w.micRef * 0.98 + lvl * 0.02 : lvl;   // 曲の音量の目安
+    }
+    if (!w.micHeard) return '';
+
+    const quietLevel = Math.max(0.012, w.micRef * 0.22);
+    if (lvl >= quietLevel) {
+      w.lastLoudAt = now;
+      w.lastLoudPlayed = gameState.playedMs;
+      w.quietSamples = 0;
+    } else {
+      w.quietSamples++;
+    }
+
+    if (now - w.lastLoudAt >= WATCH_LIMITS.silenceUnknownMs && w.quietSamples >= 10 && gameState.playedMs > 12000) {
+      // 次回から自動で終了できるよう、曲の長さを記録
+      const len = w.lastLoudPlayed - MANUAL_END_LATENCY_MS + 500;
+      if (config.currentUrl && len >= 20000) {
+        saveSongLength(config.currentUrl, len);
+        config.learnedMsg = `⏱ 曲の長さ ${fmtTime(len)} を記録しました。次回から自動で終了します`;
+      }
+      return 'silence 10s (mic)';
+    }
+    return '';
   }
 
   /* 解析用に副作用なしで現在の音量を取得（音が取れない場合は null） */
@@ -2528,14 +2996,19 @@
     const { dur, pos, el } = getPlaybackTimes();
     if (dur > 0) w.knownDurMs = dur;
 
-    // 長さ不明の埋め込みプレイヤー：終了ボタンで手動終了する旨を表示
-    if (!w.durShown && gameState.endMode === 'none' && gameState.playedMs > 1500) {
+    // 長さ不明の埋め込みプレイヤーの案内（マイク許可の結果が出てから表示）
+    if (!w.durShown && gameState.endMode === 'none' && gameState.playedMs > 2500 && gameState.micState !== 'pending') {
       w.durShown = true;
       const st0 = document.getElementById('audio-sync-status');
-      if (st0) st0.textContent += '  (曲が終わったら右上ボタン)';
+      if (st0) st0.textContent += gameState.micActive ? '  (無音10秒で自動終了)' : '  (曲が終わったら右上ボタン)';
       if (config.mode === 'url' && config.currentUrl) {
         document.getElementById('song-end-btn').style.display = '';
       }
+    }
+    if (gameState.endMode === 'none' && gameState.micActive && !w.micHeard && !w.micUnusable && gameState.playedMs > 20000) {
+      w.micUnusable = true;   // 20秒経っても音を拾えない（イヤホン等）→ マイク無音検知は使わない
+      const st1 = document.getElementById('audio-sync-status');
+      if (st1) st1.textContent += '  (マイクが音を拾えません)';
     }
 
     // 再生開始と同時に把握した曲の長さをHUDに表示
@@ -2545,10 +3018,21 @@
       if (st && !st.textContent.includes('LEN')) st.textContent += `  LEN ${fmtTime(w.knownDurMs)}`;
     }
 
-    const fail = (reason) => { w.reason = reason; markMediaEnded(); };
+    const fail = (reason) => { w.reason = reason; markMediaEnded(true); };
 
     // 1) 一時停止のまま戻らない
     if (w.pausedMs >= WATCH_LIMITS.pausedMs) return fail('paused too long');
+
+    // 1.5) 自動判別OFF：指定時間だけプレイして終了
+    if (gameState.fixedMode) {
+      if (!w.durShown) {
+        w.durShown = true;
+        const stF = document.getElementById('audio-sync-status');
+        if (stF) stF.textContent += `  PLAY ${fmtTime(config.fixedMs)}`;
+      }
+      if (gameState.playedMs >= config.fixedMs) return fail('fixed time');
+      return;
+    }
 
     // 2) 曲の長さが分かっている場合
     if (w.knownDurMs > 0 && gameState.endMode !== 'demo') {
@@ -2568,6 +3052,12 @@
     } else if (gameState.endMode !== 'demo') {
       // 3) 長さ不明（外部プレイヤー等）：最大プレイ時間
       if (gameState.playedMs >= WATCH_LIMITS.unknownMaxPlayMs) return fail('max play time');
+    }
+
+    // 3.5) 再生信号のない埋め込み：マイクで無音10秒を検知
+    if (gameState.endMode === 'none' && gameState.micActive && !w.micUnusable) {
+      const micReason = runMicSilenceCheck(w, now);
+      if (micReason) return fail(micReason);
     }
 
     // 4) 無音検知（音を解析できている場合のみ）
@@ -2605,11 +3095,12 @@
       config.learnedMsg = `⏱ 曲の長さ ${fmtTime(len)} を記録しました。次回から自動で終了します`;
     }
     document.getElementById('song-end-btn').style.display = 'none';
-    markMediaEnded();
+    markMediaEnded(true);
   }
 
-  function markMediaEnded() {
+  function markMediaEnded(force) {
     if (!gameState.isPlaying || gameState.mediaEnded) return;
+    if (gameState.fixedMode && !force) return;   // 自動判別OFFでは指定時間まで終了しない
     gameState.mediaEnded = true;
     gameState.mediaEndedAt = performance.now();
     gameState.scoreBanner = { text: 'FINISH!', sub: 'MUSIC COMPLETE', tier: 2, life: 1.0 };
@@ -2626,6 +3117,9 @@
 
   /* 曲の残り時間(ms)。不明な場合は Infinity */
   function getMediaRemainingMs() {
+    if (gameState.fixedMode) {
+      return Math.max(0, config.fixedMs - gameState.playedMs);
+    }
     if (gameState.endMode === 'manual') {
       return Math.max(0, config.manualLengthMs - (gameState.playedMs - MANUAL_END_LATENCY_MS));
     }
@@ -2650,6 +3144,10 @@
 
   function checkMediaEnd(now) {
     if (gameState.mediaEnded) return;
+    if (gameState.fixedMode) {
+      if (gameState.playedMs >= config.fixedMs) markMediaEnded(true);
+      return;
+    }
     if (gameState.endMode === 'demo') {
       if (gameState.playedMs >= gameState.duration) markMediaEnded();
       return;
@@ -2675,6 +3173,11 @@
 
   function spawnNotesFromAudio(now) {
     if (gameState.mediaEnded) return;
+    {
+      const mw = gameState.watch;
+      if (gameState.endMode === 'none' && gameState.micActive && mw && mw.micHeard && !mw.micUnusable &&
+          now - mw.lastLoudAt > 2500 && mw.quietSamples >= 6) return;   // 曲が止まったらブロックも止める
+    }
     if (getMediaRemainingMs() < 350) return;
     if (!gameState.playbackConfirmed || gameState.mediaPaused) return;
     if (now - gameState.playbackConfirmedAt < 1100) return;
@@ -2984,6 +3487,7 @@
 
   function playMilestoneSE(tier) {
     if (!config.keySE) return;
+    ownSoundUntil = performance.now() + 900;
     try {
       const a = ensureAudioContext();
       const t0 = a.currentTime;
@@ -3720,6 +4224,7 @@
   function finishGame() {
     if (!gameState.isPlaying) return;
     gameState.isPlaying = false;
+    stopMicMonitor();
     canvas.style.transform = '';
     if (animFrameId) cancelAnimationFrame(animFrameId);
     stopAllMedia();
