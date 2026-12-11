@@ -1866,6 +1866,8 @@
 
     if (!gameState.playbackConfirmed) {
       gameState.playbackConfirmed = true;
+      gameState.watch = newEndWatch();
+      gameState.lastInputAt = performance.now();
       gameState.playbackConfirmedAt = performance.now();
       gameState.startTime = performance.now();
       gameState.lastSpawnTime = performance.now();
@@ -2058,6 +2060,8 @@
     gameState.mediaEnded = false;
     gameState.mediaEndedAt = 0;
     gameState.playedMs = 0;
+    gameState.watch = newEndWatch();
+    gameState.lastInputAt = performance.now();
     gameState.audioReactive = false;
     gameState.playbackConfirmed = false;
     gameState.playbackConfirmedAt = 0;
@@ -2339,6 +2343,137 @@
   function beginLoop() {
     if (animFrameId) cancelAnimationFrame(animFrameId);
     gameLoop(performance.now());
+  }
+
+  /* ==================== 終了ウォッチドッグ（永遠に終わらない状態の防止） ====================
+     ・再生開始と同時に曲の長さを取得し、HUDに表示
+     ・再生位置が曲の長さに達したら終了（endedイベントが来なくても終了）
+     ・再生位置が止まったまま / 一時停止が長く続く / 長さ超過 → 終了
+     ・無音が長く続く → 終了
+     ・長さ不明の外部プレイヤーは、無音・無操作・最大時間で終了 */
+  const WATCH_LIMITS = {
+    pausedMs: 90000,          // 一時停止状態がこれ以上続いたら終了
+    stallMs: 25000,           // 再生位置が全く進まない状態（途中）
+    stallNearEndMs: 8000,     // 再生位置が進まない状態（曲の90%以降）
+    overrunMs: 20000,         // 曲の長さを超えて再生され続けた場合
+    silenceUnknownMs: 8000,   // 長さ不明：無音がこの時間続いたら終了
+    silenceNearEndMs: 10000,  // 長さ既知：残り20秒以内でこの時間無音なら終了
+    silenceAbsoluteMs: 40000, // どんな場合でもこの時間無音なら終了
+    unknownMaxPlayMs: 12 * 60 * 1000, // 長さ不明の最大プレイ時間
+    idleNoAnalyserMs: 90000   // 音を解析できない外部プレイヤーで無操作が続いた場合
+  };
+
+  function newEndWatch() {
+    return { lastCheck: 0, lastPos: -1, stallMs: 0, pausedMs: 0, silentMs: 0,
+             heardSound: false, durShown: false, knownDurMs: 0, reason: '' };
+  }
+
+  function fmtTime(ms) {
+    const t = Math.max(0, Math.round(ms / 1000));
+    return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
+  }
+
+  /* 現在の曲の長さ(dur)と再生位置(pos)をms単位で返す。不明なら dur=0 */
+  function getPlaybackTimes() {
+    if (gameState.endMode === 'demo') {
+      return { dur: gameState.duration, pos: gameState.playedMs };
+    }
+    if (gameState.endMode === 'media') {
+      const el = getActiveMediaEl();
+      if (el && isFinite(el.duration) && el.duration > 1) {
+        return { dur: el.duration * 1000, pos: el.currentTime * 1000, el };
+      }
+      return { dur: 0, pos: el ? el.currentTime * 1000 : 0, el };
+    }
+    if (gameState.endMode === 'yt' && ytPlayer && typeof ytPlayer.getDuration === 'function') {
+      try {
+        const d = ytPlayer.getDuration();
+        const t = ytPlayer.getCurrentTime();
+        return { dur: d > 1 ? d * 1000 : 0, pos: t * 1000 };
+      } catch {}
+    }
+    return { dur: 0, pos: 0 };
+  }
+
+  /* 解析用に副作用なしで現在の音量を取得（音が取れない場合は null） */
+  function getRawEnergy() {
+    if (!gameState.audioReactive || typeof analyser === 'undefined' || !analyser || !freqData) return null;
+    analyser.getByteFrequencyData(freqData);
+    let sum = 0;
+    for (let i = 0; i < 180; i++) sum += freqData[i] / 255;
+    return sum / 180;
+  }
+
+  function runEndWatchdog(now, dt) {
+    if (!gameState.playbackConfirmed || gameState.mediaEnded) return;
+    const w = gameState.watch;
+    if (!w) return;
+    const dtMs = dt * 1000;
+
+    // 一時停止の継続時間
+    if (gameState.mediaPaused) w.pausedMs += dtMs; else w.pausedMs = 0;
+
+    // 以降は0.25秒ごとにチェック
+    if (now - w.lastCheck < 250) return;
+    const step = w.lastCheck ? Math.min(1000, now - w.lastCheck) : 250;
+    w.lastCheck = now;
+
+    const { dur, pos, el } = getPlaybackTimes();
+    if (dur > 0) w.knownDurMs = dur;
+
+    // 再生開始と同時に把握した曲の長さをHUDに表示
+    if (!w.durShown && w.knownDurMs > 0 && gameState.endMode !== 'demo') {
+      w.durShown = true;
+      const st = document.getElementById('audio-sync-status');
+      if (st && !st.textContent.includes('LEN')) st.textContent += `  LEN ${fmtTime(w.knownDurMs)}`;
+    }
+
+    const fail = (reason) => { w.reason = reason; markMediaEnded(); };
+
+    // 1) 一時停止のまま戻らない
+    if (w.pausedMs >= WATCH_LIMITS.pausedMs) return fail('paused too long');
+
+    // 2) 曲の長さが分かっている場合
+    if (w.knownDurMs > 0 && gameState.endMode !== 'demo') {
+      if (dur > 0 && pos >= dur - 80) return fail('reached end');
+      if (el && el.paused && dur > 0 && pos >= dur - 600) return fail('paused at end');
+
+      // 再生位置が進まない（バッファ待ちで固まった等）
+      if (!gameState.mediaPaused) {
+        if (Math.abs(pos - w.lastPos) < 1) w.stallMs += step; else w.stallMs = 0;
+        const nearEnd = dur > 0 && pos >= dur * 0.9;
+        if (w.stallMs >= (nearEnd ? WATCH_LIMITS.stallNearEndMs : WATCH_LIMITS.stallMs)) return fail('stalled');
+      }
+      w.lastPos = pos;
+
+      // 曲の長さを大幅に超えて動き続けている
+      if (gameState.playedMs >= w.knownDurMs + WATCH_LIMITS.overrunMs) return fail('overrun');
+    } else if (gameState.endMode !== 'demo') {
+      // 3) 長さ不明（外部プレイヤー等）：最大プレイ時間
+      if (gameState.playedMs >= WATCH_LIMITS.unknownMaxPlayMs) return fail('max play time');
+    }
+
+    // 4) 無音検知（音を解析できている場合のみ）
+    const energy = getRawEnergy();
+    if (energy !== null && !gameState.mediaPaused) {
+      const thresh = DIFF_SETTINGS[config.difficulty].silenceThresh;
+      if (energy >= thresh) {
+        w.heardSound = true;
+        w.silentMs = 0;
+      } else if (w.heardSound) {
+        // 一度でも音が取れていれば、解析が有効とみなして無音時間を数える
+        w.silentMs += step;
+        const remaining = w.knownDurMs > 0 ? w.knownDurMs - pos : Infinity;
+        if (w.silentMs >= WATCH_LIMITS.silenceAbsoluteMs) return fail('long silence');
+        if (remaining === Infinity && gameState.playedMs > 15000 && w.silentMs >= WATCH_LIMITS.silenceUnknownMs) {
+          return fail('silence (unknown length)');
+        }
+        if (remaining < 20000 && w.silentMs >= WATCH_LIMITS.silenceNearEndMs) return fail('silence near end');
+      }
+    } else if (energy === null && gameState.endMode !== 'demo' && w.knownDurMs === 0) {
+      // 5) 音を解析できない外部プレイヤー：長時間無操作なら終了
+      if (now - (gameState.lastInputAt || now) >= WATCH_LIMITS.idleNoAnalyserMs) return fail('idle');
+    }
   }
 
   /* ==================== 曲の終了判定（再生が最後まで終わったときだけ終了） ==================== */
@@ -3044,6 +3179,7 @@
   });
 
   function checkNoteTap(lane, x, hitY) {
+    gameState.lastInputAt = performance.now();
     let target = null;
     let minPDiff = Infinity;
     const offsetP = (config.offsetMs / 1000) * (DIFF_SETTINGS[config.difficulty].baseProgSpeed * config.speedMult);
@@ -3087,6 +3223,8 @@
     if (!gameState.isPlaying) return;
     const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
     lastFrameTime = now;
+
+    runEndWatchdog(now, dt);
 
     if (gameState.mediaEnded) {
       // 曲が最後まで再生された：残りのノーツが流れ切るのを待ってから結果へ
