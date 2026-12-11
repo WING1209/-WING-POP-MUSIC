@@ -672,11 +672,19 @@
             <button class="mini-toggle on" id="autolen-toggle" onclick="toggleAutoLen()">自動判別: ON</button>
           </span>
           <div id="autolen-on-area">
-            <div class="url-note">※スマホ内の曲・YouTube等は再生時間に合わせて自動終了。Pokekaraなど再生/終了が分からない埋め込みは、曲が始まってから無音が10秒続くと自動終了します。</div>
-            <div style="margin-top:5px;">
-              <button class="mini-toggle on" id="mic-toggle" onclick="toggleMic()">マイクで無音検知: ON</button>
+            <div class="url-note">※スマホ内の曲・YouTube等は再生時間に合わせて自動終了。Pokekaraなど再生/終了が分からない埋め込みは、下の「終了フラグ」条件（一定時間以上再生後に無音が続く）で自動終了します。</div>
+            <div class="url-note" style="margin-top:6px;">▼ 終了フラグ設定（再生終了を受け取れない埋め込み用）</div>
+            <div class="url-note">再生がこの時間を超えたら終了判定を開始</div>
+            <div class="slider-row">
+              <input type="range" id="endmin-slider" min="30" max="600" step="30" value="60">
+              <span class="slider-val" id="endmin-val">1:00</span>
             </div>
-            <div class="url-note">※マイクは埋め込み再生の曲（初回）だけで使用。イヤホン使用時は音を拾えないため「🎵 曲が終わった」ボタンで長さを記録できます。</div>
+            <div class="url-note">無音がこの秒数続いたら終了</div>
+            <div class="slider-row">
+              <input type="range" id="endsil-slider" min="2" max="30" step="1" value="5">
+              <span class="slider-val" id="endsil-val">5秒</span>
+            </div>
+            <div class="url-note">※音を解析できない埋め込み（Pokekara等）はマイクを使わないため、「無音」の代わりに「画面を一定秒数タップしていない状態」で判定します。必要なら「🎵 曲が終わった」ボタンで手動終了もできます。</div>
           </div>
           <div id="autolen-off-area" style="display:none;">
             <div class="slider-row">
@@ -757,7 +765,8 @@
     difficulty: 'easy',
     burstLevel: 'mid',
     autoLength: true,      // 曲の長さを自動判別
-    micEnabled: true,      // 再生信号の無い埋め込みでマイク無音検知を使う
+    endMinPlayMs: 60000,   // 終了フラグ：この時間以上再生されてから無音判定を開始
+    endSilenceMs: 5000,    // 終了フラグ：無音がこの時間続いたら終了
     fixedMs: 180000,       // 自動判別OFF時のプレイ時間
     skin: 'piano',
     speedMult: 1.0,
@@ -1121,7 +1130,6 @@
 
   function playKeySE(laneIndex, hitType) {
     if (!config.keySE) return;
-    ownSoundUntil = performance.now() + 180;
     try {
       const ctxAudio = ensureAudioContext();
       const now = ctxAudio.currentTime;
@@ -1840,12 +1848,14 @@
     document.getElementById('autolen-off-area').style.display = config.autoLength ? 'none' : 'block';
   }
 
-  function toggleMic() {
-    config.micEnabled = !config.micEnabled;
-    const btn = document.getElementById('mic-toggle');
-    btn.textContent = `マイクで無音検知: ${config.micEnabled ? 'ON' : 'OFF'}`;
-    btn.classList.toggle('on', config.micEnabled);
-  }
+  document.getElementById('endmin-slider').addEventListener('input', (e) => {
+    config.endMinPlayMs = parseInt(e.target.value) * 1000;
+    document.getElementById('endmin-val').textContent = fmtTime(config.endMinPlayMs);
+  });
+  document.getElementById('endsil-slider').addEventListener('input', (e) => {
+    config.endSilenceMs = parseInt(e.target.value) * 1000;
+    document.getElementById('endsil-val').textContent = `${parseInt(e.target.value)}秒`;
+  });
 
   document.getElementById('fixed-slider').addEventListener('input', (e) => {
     config.fixedMs = parseInt(e.target.value) * 1000;
@@ -2146,8 +2156,6 @@
     stopAllMedia();
     gameState.duration = 90000;
     gameState.fixedMode = !config.autoLength;   // 自動判別OFF：指定時間だけプレイ
-    gameState.micActive = false;
-    gameState.micState = 'off';
     gameState.endMode = 'none';      // 'media'=再生終了で終了 / 'yt'=YouTube終了で終了 / 'demo'=デモ時間 / 'none'=自動終了なし
     gameState.mediaEnded = false;
     gameState.mediaEndedAt = 0;
@@ -2391,15 +2399,13 @@
     config.manualLengthMs = 0;
     config.learnedMsg = '';
     config.currentUrl = '';
-    config.needMic = false;
     document.getElementById('song-end-btn').style.display = 'none';
     if (config.mode === 'url') {
       const url = updateUrlInputSanitize();
       config.currentUrl = url || '';
-      // 再生/終了が分からない埋め込み：記録済みの長さがあればそれを使用、なければマイク無音検知
+      // 再生/終了が分からない埋め込み：記録済みの長さがあればそれを使用、なければ終了フラグ(無音判定)
       if (config.autoLength && url && urlNeedsManualLength(url)) {
         config.manualLengthMs = getSavedLength(url);
-        config.needMic = config.micEnabled && !config.manualLengthMs;
       }
     }
     ensureAudioContext();
@@ -2453,7 +2459,6 @@
     canvas.style.transform = '';
     updateHud();
     setupMediaAndStart();
-    if (config.needMic) startMicMonitor();
     beginLoop();
   }
 
@@ -2483,7 +2488,7 @@
   function newEndWatch() {
     return { lastCheck: 0, lastPos: -1, stallMs: 0, pausedMs: 0, silentMs: 0,
              heardSound: false, durShown: false, knownDurMs: 0, reason: '',
-             micHeard: false, micUnusable: false, micRef: 0, lastLoudAt: 0, lastLoudPlayed: 0, quietSamples: 0 };
+             quietMs: 0 };
   }
 
   function fmtTime(ms) {
@@ -2520,85 +2525,6 @@
     return { dur: 0, pos: 0 };
   }
 
-  /* ==================== マイク無音検知（再生信号のない埋め込み用） ==================== */
-  let micStream = null, micSource = null, micAnalyser = null, micData = null;
-  let ownSoundUntil = 0;   // ゲーム自身の効果音をマイクが拾う時間帯（無視する）
-
-  async function startMicMonitor() {
-    gameState.micState = 'pending';
-    const gs = gameState;
-    try {
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('no mic api');
-      const stream = await navigator.mediaDevices.getUserMedia({
-        audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
-      });
-      if (!gs.isPlaying || gs !== gameState) { stream.getTracks().forEach(t => t.stop()); return; }
-      const a = ensureAudioContext();
-      micStream = stream;
-      micSource = a.createMediaStreamSource(stream);
-      micAnalyser = a.createAnalyser();
-      micAnalyser.fftSize = 1024;
-      micData = new Uint8Array(micAnalyser.fftSize);
-      micSource.connect(micAnalyser);   // スピーカーには接続しない
-      gs.micActive = true;
-      gs.micState = 'on';
-    } catch {
-      gs.micActive = false;
-      gs.micState = 'off';
-    }
-  }
-
-  function stopMicMonitor() {
-    try { if (micSource) micSource.disconnect(); } catch {}
-    try { if (micStream) micStream.getTracks().forEach(t => t.stop()); } catch {}
-    micStream = micSource = micAnalyser = micData = null;
-    if (gameState) { gameState.micActive = false; }
-  }
-
-  function getMicLevel() {
-    if (!micAnalyser || !micData) return null;
-    micAnalyser.getByteTimeDomainData(micData);
-    let sum = 0;
-    for (let i = 0; i < micData.length; i++) {
-      const v = (micData[i] - 128) / 128;
-      sum += v * v;
-    }
-    return Math.sqrt(sum / micData.length);
-  }
-
-  /* 無音が10秒続いたら理由文字列を返す（それ以外は ''） */
-  function runMicSilenceCheck(w, now) {
-    const lvl = getMicLevel();
-    if (lvl === null) return '';
-    if (now < ownSoundUntil) return '';          // 自分の効果音中は判定しない
-
-    if (lvl >= 0.03) {
-      w.micHeard = true;
-      w.micRef = w.micRef ? w.micRef * 0.98 + lvl * 0.02 : lvl;   // 曲の音量の目安
-    }
-    if (!w.micHeard) return '';
-
-    const quietLevel = Math.max(0.012, w.micRef * 0.22);
-    if (lvl >= quietLevel) {
-      w.lastLoudAt = now;
-      w.lastLoudPlayed = gameState.playedMs;
-      w.quietSamples = 0;
-    } else {
-      w.quietSamples++;
-    }
-
-    if (now - w.lastLoudAt >= WATCH_LIMITS.silenceUnknownMs && w.quietSamples >= 10 && gameState.playedMs > 12000) {
-      // 次回から自動で終了できるよう、曲の長さを記録
-      const len = w.lastLoudPlayed - MANUAL_END_LATENCY_MS + 500;
-      if (config.currentUrl && len >= 20000) {
-        saveSongLength(config.currentUrl, len);
-        config.learnedMsg = `⏱ 曲の長さ ${fmtTime(len)} を記録しました。次回から自動で終了します`;
-      }
-      return 'silence 10s (mic)';
-    }
-    return '';
-  }
-
   /* 解析用に副作用なしで現在の音量を取得（音が取れない場合は null） */
   function getRawEnergy() {
     if (!gameState.audioReactive || typeof analyser === 'undefined' || !analyser || !freqData) return null;
@@ -2625,19 +2551,14 @@
     const { dur, pos, el } = getPlaybackTimes();
     if (dur > 0) w.knownDurMs = dur;
 
-    // 長さ不明の埋め込みプレイヤーの案内（マイク許可の結果が出てから表示）
-    if (!w.durShown && gameState.endMode === 'none' && gameState.playedMs > 2500 && gameState.micState !== 'pending') {
+    // 長さ不明の埋め込みプレイヤーの案内
+    if (!w.durShown && gameState.endMode === 'none' && gameState.playedMs > 2500) {
       w.durShown = true;
       const st0 = document.getElementById('audio-sync-status');
-      if (st0) st0.textContent += gameState.micActive ? '  (無音10秒で自動終了)' : '  (曲が終わったら右上ボタン)';
+      if (st0) st0.textContent += `  (${fmtTime(config.endMinPlayMs)}以上再生後、無音${Math.round(config.endSilenceMs / 1000)}秒で自動終了)`;
       if (config.mode === 'url' && config.currentUrl) {
         document.getElementById('song-end-btn').style.display = '';
       }
-    }
-    if (gameState.endMode === 'none' && gameState.micActive && !w.micHeard && !w.micUnusable && gameState.playedMs > 20000) {
-      w.micUnusable = true;   // 20秒経っても音を拾えない（イヤホン等）→ マイク無音検知は使わない
-      const st1 = document.getElementById('audio-sync-status');
-      if (st1) st1.textContent += '  (マイクが音を拾えません)';
     }
 
     // 再生開始と同時に把握した曲の長さをHUDに表示
@@ -2683,10 +2604,20 @@
       if (gameState.playedMs >= WATCH_LIMITS.unknownMaxPlayMs) return fail('max play time');
     }
 
-    // 3.5) 再生信号のない埋め込み：マイクで無音10秒を検知
-    if (gameState.endMode === 'none' && gameState.micActive && !w.micUnusable) {
-      const micReason = runMicSilenceCheck(w, now);
-      if (micReason) return fail(micReason);
+    // 3.5) 終了フラグ：曲の長さ・終了信号が取れない場合（Pokekara等）
+    //      「endMinPlayMs 以上再生」かつ「無音(または無操作)が endSilenceMs 続いた」で終了
+    if (w.knownDurMs === 0 && gameState.endMode !== 'demo' && !gameState.mediaPaused) {
+      const eFlag = getRawEnergy();
+      if (eFlag !== null) {
+        // 音を解析できる場合：実際の音量で無音を数える
+        if (eFlag >= DIFF_SETTINGS[config.difficulty].silenceThresh) w.quietMs = 0; else w.quietMs += step;
+      } else {
+        // 音を解析できない埋め込み：最後のタップからの経過時間で代用（マイクは使わない）
+        w.quietMs = now - (gameState.lastInputAt || now);
+      }
+      if (gameState.playedMs >= config.endMinPlayMs && w.quietMs >= config.endSilenceMs) {
+        return fail('end flag: silence');
+      }
     }
 
     // 4) 無音検知（音を解析できている場合のみ）
@@ -2701,9 +2632,6 @@
         w.silentMs += step;
         const remaining = w.knownDurMs > 0 ? w.knownDurMs - pos : Infinity;
         if (w.silentMs >= WATCH_LIMITS.silenceAbsoluteMs) return fail('long silence');
-        if (remaining === Infinity && gameState.playedMs > 15000 && w.silentMs >= WATCH_LIMITS.silenceUnknownMs) {
-          return fail('silence (unknown length)');
-        }
         if (remaining < 20000 && w.silentMs >= WATCH_LIMITS.silenceNearEndMs) return fail('silence near end');
       }
     } else if (energy === null && gameState.endMode !== 'demo' && w.knownDurMs === 0) {
@@ -2802,11 +2730,6 @@
 
   function spawnNotesFromAudio(now) {
     if (gameState.mediaEnded) return;
-    {
-      const mw = gameState.watch;
-      if (gameState.endMode === 'none' && gameState.micActive && mw && mw.micHeard && !mw.micUnusable &&
-          now - mw.lastLoudAt > 2500 && mw.quietSamples >= 6) return;   // 曲が止まったらブロックも止める
-    }
     if (getMediaRemainingMs() < 350) return;
     if (!gameState.playbackConfirmed || gameState.mediaPaused) return;
     if (now - gameState.playbackConfirmedAt < 1100) return;
@@ -3116,7 +3039,6 @@
 
   function playMilestoneSE(tier) {
     if (!config.keySE) return;
-    ownSoundUntil = performance.now() + 900;
     try {
       const a = ensureAudioContext();
       const t0 = a.currentTime;
@@ -3853,7 +3775,6 @@
   function finishGame() {
     if (!gameState.isPlaying) return;
     gameState.isPlaying = false;
-    stopMicMonitor();
     canvas.style.transform = '';
     if (animFrameId) cancelAnimationFrame(animFrameId);
     stopAllMedia();
