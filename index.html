@@ -311,19 +311,20 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    transition: opacity 0.15s ease;
   }
-  /* 外部ページ(Pokekara等)の再生ボタンを押せるようにする待機モード */
-  #bg-media-container.interactive-setup {
+  /* 手動再生を待つ間、外部プレイヤーを前面に出して直接再生ボタンを押せるようにする */
+  #bg-media-container.awaiting-manual-play {
     pointer-events: auto;
-    opacity: 0.92;
+    opacity: 0.96;
     z-index: 6;
-    padding: 72px 12px 120px;
-    background: rgba(5, 7, 20, 0.82);
+    padding: 74px 12px 24px;
+    background: rgba(5, 7, 20, 0.86);
   }
-  #bg-media-container.interactive-setup iframe {
+  #bg-media-container.awaiting-manual-play iframe {
     border-radius: 14px;
-    border: 2px solid #ffe600;
-    box-shadow: 0 0 24px rgba(255, 230, 0, 0.35);
+    border: 2px solid #38bdf8;
+    box-shadow: 0 0 24px rgba(56, 189, 248, 0.35);
     background: #000;
   }
   #bg-video, #yt-player, #external-embed-frame {
@@ -432,74 +433,6 @@
     font-size: 0.76rem;
     font-weight: bold;
     cursor: pointer;
-  }
-  .force-play-btn {
-    background: linear-gradient(90deg, #10b981, #059669);
-    border: 2px solid #ffe600;
-    color: #fff;
-    padding: 7px 12px;
-    border-radius: 10px;
-    font-size: 0.76rem;
-    font-weight: 900;
-    cursor: pointer;
-    display: none;
-    box-shadow: 0 0 14px rgba(16, 185, 129, 0.6);
-  }
-  .force-play-btn.visible {
-    display: inline-block;
-  }
-
-  /* 外部URL再生ガイドバー */
-  .external-play-guide {
-    position: absolute;
-    bottom: 18px;
-    left: 14px;
-    right: 14px;
-    z-index: 9;
-    background: rgba(15, 10, 35, 0.94);
-    border: 2px solid #ffe600;
-    border-radius: 14px;
-    padding: 10px 14px;
-    display: none;
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
-    text-align: center;
-    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.8);
-  }
-  .external-play-guide.visible {
-    display: flex;
-  }
-  .external-guide-text {
-    font-size: 0.76rem;
-    color: #fff;
-    line-height: 1.35;
-  }
-  .external-guide-actions {
-    display: flex;
-    gap: 8px;
-    width: 100%;
-    max-width: 420px;
-  }
-  .external-guide-btn {
-    flex: 1;
-    padding: 8px 10px;
-    border-radius: 8px;
-    border: none;
-    font-weight: 900;
-    font-size: 0.78rem;
-    cursor: pointer;
-    color: #fff;
-  }
-  .btn-start-now {
-    background: linear-gradient(90deg, #ff2a85, #ff7b00);
-  }
-  .btn-open-tab {
-    background: #3b82f6;
-    text-decoration: none;
-    display: flex;
-    align-items: center;
-    justify-content: center;
   }
 
   /* ==================== 4. リザルト画面 ==================== */
@@ -673,7 +606,7 @@
 
       <div class="menu-col">
         <div class="menu-box" style="flex:1; display:flex; flex-direction:column; justify-content:center;">
-          <span class="menu-label">🎵 ゲームモード（再生確認＆無音抑制）</span>
+          <span class="menu-label">🎵 ゲームモード（再生自動判別＆無音抑制）</span>
           <div class="btn-group" id="mode-group">
             <button class="select-btn active" data-val="file">スマホ内音声</button>
             <button class="select-btn" data-val="url">URL読み込み</button>
@@ -684,13 +617,13 @@
               📁 タップしてMP3 / WAV等を選択
             </label>
             <input type="file" id="audio-file-input" accept="audio/*,video/*">
-            <div class="url-note">※再生確認後にゲーム開始し、無音区間ではノーツ生成を抑制します。</div>
+            <div class="url-note">※再生検知と同時にゲーム開始し、無音区間ではノーツ生成を抑制します。</div>
           </div>
 
           <div id="mode-url-area" class="source-area" style="display:none;">
             <input type="text" id="media-url-input" class="url-input" placeholder="Pokekara等の共有文やURLをそのまま貼り付け">
             <div class="url-extracted" id="url-extracted-preview"></div>
-            <div class="url-note">※共有文章から曲名とURLを自動抽出します。外部サイトは再生ボタン押下後にゲーム開始できます。</div>
+            <div class="url-note">※プレイヤーの再生を押すと自動判別してそのままゲームが開始します。</div>
           </div>
         </div>
       </div>
@@ -719,18 +652,6 @@
       </div>
       <div class="hud-actions">
         <button class="pause-btn" onclick="finishGame()">終了 / 結果へ</button>
-        <button class="force-play-btn" id="force-play-btn" onclick="triggerManualPlayStart()">▶ 再生開始してゲームへ</button>
-      </div>
-    </div>
-
-    <!-- Pokekara等の外部ページ用ガイド -->
-    <div class="external-play-guide" id="external-play-guide">
-      <div class="external-guide-text" id="external-guide-text">
-        画面内のプレイヤーで<strong>「再生」</strong>を押してから、下の「ゲーム開始」をタップしてください！
-      </div>
-      <div class="external-guide-actions">
-        <button class="external-guide-btn btn-start-now" onclick="triggerManualPlayStart()">🎮 再生したのでゲーム開始！</button>
-        <a class="external-guide-btn btn-open-tab" id="external-open-link" href="#" target="_blank" rel="noopener">↗ 別タブで開く</a>
       </div>
     </div>
   </div>
@@ -902,18 +823,16 @@
     const hitY = isLandscape ? h - Math.max(54, h * 0.14) : h - Math.max(115, h * 0.18);
     const bottomY = h;
     const hitSpanY = Math.max(1, hitY - topY);
-    const maxP = (bottomY - topY) / hitSpanY; // 画面最下部(bottomY)での進行度p (約1.16〜1.25)
+    const maxP = (bottomY - topY) / hitSpanY;
 
     const topWidth = isLandscape
       ? Math.min(w * 0.22, 200)
       : Math.min(w * 0.32, 150);
 
-    // 画面最下部(bottomY)でも必ず画面幅の96%以内に収まる最大幅を設定し、左右見切れを完全に防止
     const maxScreenBottomWidth = isLandscape
       ? Math.min(w * 0.78, 780)
       : w * 0.96;
 
-    // 判定ライン(p = 1.0)での幅を逆算
     const hitWidth = topWidth + (maxScreenBottomWidth - topWidth) / maxP;
 
     function getLaneBoundsAtP(p, laneIndex) {
@@ -929,7 +848,6 @@
     }
 
     function getNearestLaneAtX(clientX) {
-      // タッチ位置（判定ライン〜鍵盤中央付近）のレーン境界で判定
       const touchP = Math.min(maxP, 1.08);
       const bFirst = getLaneBoundsAtP(touchP, 0);
       const bLast = getLaneBoundsAtP(touchP, config.lanes - 1);
@@ -998,7 +916,6 @@
     const trimmed = rawText.trim();
     if (!trimmed) return { url: '', title: '' };
 
-    // Pokekara等の共有文『#曲名』や「曲名」から曲タイトルを抽出
     let extractedTitle = '';
     const bracketMatch = trimmed.match(/[『「]([^』」]+)[』」]/);
     if (bracketMatch && bracketMatch[1]) {
@@ -1103,7 +1020,7 @@
       document.getElementById('audio-sync-status').textContent = 'RHYTHM SYNC: AUDIO WAVE ACTIVE';
     } catch {
       gameState.audioReactive = false;
-      document.getElementById('audio-sync-status').textContent = 'RHYTHM SYNC: PLAY VERIFIED';
+      document.getElementById('audio-sync-status').textContent = 'RHYTHM SYNC: PLAY DETECTED';
     }
   }
 
@@ -1402,13 +1319,14 @@
     }
   });
 
-  /* ==================== メディア読み込み・再生確認＆自動再生コマンド送信管理 ==================== */
+  /* ==================== メディア読み込み＆自動再生判別エンジン ==================== */
   const localAudio = document.getElementById('local-audio-player');
   const bgContainer = document.getElementById('bg-media-container');
-  const extGuideEl = document.getElementById('external-play-guide');
   let ytPlayer = null;
   let ytReady = false;
   let playCommandTimers = [];
+  let playbackPollTimer = null;
+  let lastObservedMediaTime = -1;
 
   const tag = document.createElement('script');
   tag.src = "https://www.youtube.com/iframe_api";
@@ -1466,7 +1384,6 @@
       };
     }
 
-    // Pokekara等の外部Webページ（ブラウザ仕様でユーザータップ再生が必要なサイト）
     let hostName = 'EXTERNAL';
     try {
       const u = new URL(rawUrl);
@@ -1479,15 +1396,13 @@
     }
   }
 
-  // 再生が実際に始まったことを確認してからゲーム開始
-  function confirmPlaybackAndStartGame(labelText) {
+  // 再生開始を自動判別した瞬間に呼ばれ、ラグなくゲーム進行を開始する
+  function onPlaybackAutoDetected(labelText) {
     if (!gameState.isPlaying) return;
     gameState.mediaPaused = false;
 
-    // 外部プレイヤーのセットアップUIを解除し、背面に回してゲーム操作を有効化
-    bgContainer.classList.remove('interactive-setup');
-    extGuideEl.classList.remove('visible');
-    document.getElementById('force-play-btn').classList.remove('visible');
+    // 待機レイヤーを即座に解除してフィールド操作へ切り替え
+    bgContainer.classList.remove('awaiting-manual-play');
 
     if (!gameState.playbackConfirmed) {
       gameState.playbackConfirmed = true;
@@ -1501,14 +1416,14 @@
     }
   }
 
-  function sendUniversalPlayCommand(isManualClick = false) {
+  function sendUniversalPlayCommand() {
     if (!gameState.isPlaying) return;
     ensureAudioContext();
 
     if (localAudio && localAudio.src && localAudio.paused) {
       localAudio.play().then(() => {
         initAudioAnalyser(localAudio);
-        confirmPlaybackAndStartGame('RHYTHM SYNC: AUDIO PLAYING');
+        onPlaybackAutoDetected('RHYTHM SYNC: AUDIO PLAYING');
       }).catch(() => {});
     }
 
@@ -1517,13 +1432,13 @@
       bgVideo.muted = false;
       bgVideo.play().then(() => {
         initAudioAnalyser(bgVideo);
-        confirmPlaybackAndStartGame('RHYTHM SYNC: VIDEO PLAYING');
+        onPlaybackAutoDetected('RHYTHM SYNC: VIDEO PLAYING');
       }).catch(() => {
         bgVideo.muted = true;
         bgVideo.play().then(() => {
-          setTimeout(() => { bgVideo.muted = false; }, 150);
+          setTimeout(() => { bgVideo.muted = false; }, 120);
           initAudioAnalyser(bgVideo);
-          confirmPlaybackAndStartGame('RHYTHM SYNC: VIDEO PLAYING');
+          onPlaybackAutoDetected('RHYTHM SYNC: VIDEO PLAYING');
         }).catch(() => {});
       });
     }
@@ -1552,43 +1467,91 @@
         try { win.postMessage(msg, '*'); } catch {}
       });
 
+      // 同一オリジンで再生中のメディア要素があれば自動判別
       try {
         const doc = extFrame.contentDocument || win.document;
         if (doc) {
           doc.querySelectorAll('video, audio').forEach(el => {
-            el.muted = false;
-            el.play().then(() => {
-              confirmPlaybackAndStartGame('RHYTHM SYNC: EMBED MEDIA PLAYING');
-            }).catch(() => {});
+            if (!el.paused) {
+              onPlaybackAutoDetected('RHYTHM SYNC: EMBED MEDIA PLAYING');
+            }
           });
-          const playBtn = doc.querySelector(
-            'button[aria-label*="Play" i], button[aria-label*="再生"], .ytp-large-play-button, .play-button, [data-testid="play-button"]'
-          );
-          if (playBtn) playBtn.click();
         }
       } catch {}
     }
-
-    if (isManualClick) {
-      confirmPlaybackAndStartGame('RHYTHM SYNC: PLAY STARTED');
-    }
   }
 
-  function triggerManualPlayStart() {
-    sendUniversalPlayCommand(true);
+  // 再生状態・時間進行をポーリングして自動判別
+  function startPlaybackAutoDetector() {
+    if (playbackPollTimer) clearInterval(playbackPollTimer);
+    lastObservedMediaTime = -1;
+
+    playbackPollTimer = setInterval(() => {
+      if (!gameState.isPlaying) return;
+
+      // 1. ローカル音声
+      if (localAudio && localAudio.src && !localAudio.paused && localAudio.currentTime > 0) {
+        initAudioAnalyser(localAudio);
+        onPlaybackAutoDetected('RHYTHM SYNC: AUDIO PLAYING');
+        return;
+      }
+
+      // 2. 直接動画要素
+      const bgVideo = document.getElementById('bg-video');
+      if (bgVideo && !bgVideo.paused && bgVideo.currentTime > 0) {
+        initAudioAnalyser(bgVideo);
+        onPlaybackAutoDetected('RHYTHM SYNC: VIDEO PLAYING');
+        return;
+      }
+
+      // 3. YouTubeプレイヤー
+      if (ytPlayer && typeof ytPlayer.getPlayerState === 'function') {
+        try {
+          const state = ytPlayer.getPlayerState();
+          if (state === YT.PlayerState.PLAYING) {
+            onPlaybackAutoDetected('RHYTHM SYNC: YT PLAYING');
+            return;
+          }
+        } catch {}
+      }
+
+      // 4. 外部iframe内メディア要素の再生時間進行を監視
+      const extFrame = document.getElementById('external-embed-frame');
+      if (extFrame) {
+        try {
+          const doc = extFrame.contentDocument || extFrame.contentWindow?.document;
+          if (doc) {
+            const mediaEls = Array.from(doc.querySelectorAll('video, audio'));
+            for (const m of mediaEls) {
+              if (!m.paused && m.currentTime > lastObservedMediaTime) {
+                lastObservedMediaTime = m.currentTime;
+                onPlaybackAutoDetected('RHYTHM SYNC: PLAYER PLAYING');
+                return;
+              }
+            }
+          }
+        } catch {}
+      }
+    }, 150);
   }
 
   function clearMediaTimers() {
     playCommandTimers.forEach(id => clearTimeout(id));
     playCommandTimers = [];
+    if (playbackPollTimer) {
+      clearInterval(playbackPollTimer);
+      playbackPollTimer = null;
+    }
   }
 
-  function scheduleAutoPlayCommands(allowFallbackStartAfterMs = 2500) {
+  function scheduleAutoPlayCommands(allowFallbackStartAfterMs = 2400) {
     clearMediaTimers();
-    [120, 500, 1200, 2200, 3600].forEach(delay => {
+    startPlaybackAutoDetector();
+
+    [100, 450, 1100, 2000].forEach(delay => {
       const id = setTimeout(() => {
         if (gameState.isPlaying && !gameState.playbackConfirmed) {
-          sendUniversalPlayCommand(false);
+          sendUniversalPlayCommand();
         }
       }, delay);
       playCommandTimers.push(id);
@@ -1597,7 +1560,7 @@
     if (allowFallbackStartAfterMs > 0) {
       const fallbackId = setTimeout(() => {
         if (gameState.isPlaying && !gameState.playbackConfirmed) {
-          confirmPlaybackAndStartGame('RHYTHM SYNC: AUTO SYNC START');
+          onPlaybackAutoDetected('RHYTHM SYNC: AUTO SYNC START');
         }
       }, allowFallbackStartAfterMs);
       playCommandTimers.push(fallbackId);
@@ -1608,13 +1571,33 @@
     clearMediaTimers();
     localAudio.pause();
     bgContainer.innerHTML = '';
-    bgContainer.classList.remove('interactive-setup');
-    extGuideEl.classList.remove('visible');
-    document.getElementById('force-play-btn').classList.remove('visible');
+    bgContainer.classList.remove('awaiting-manual-play');
     if (ytPlayer && typeof ytPlayer.destroy === 'function') {
       ytPlayer.destroy();
       ytPlayer = null;
     }
+  }
+
+  // 外部iframe領域でのユーザー操作（手動再生ボタンタップ等）を検知して即座にゲーム開始
+  function attachIframeManualPlayDetector(iframe) {
+    const triggerFromUserGesture = () => {
+      if (!gameState.isPlaying || gameState.playbackConfirmed) return;
+      ensureAudioContext();
+      // 再生ボタン押下からプレイヤーが起動する数百msを待たず、即座にゲーム開始へ移行
+      onPlaybackAutoDetected('RHYTHM SYNC: PLAY DETECTED');
+    };
+
+    iframe.addEventListener('pointerdown', triggerFromUserGesture, { passive: true });
+    iframe.addEventListener('mousedown', triggerFromUserGesture, { passive: true });
+    iframe.addEventListener('touchstart', triggerFromUserGesture, { passive: true });
+
+    // ウィンドウフォーカスがiframe側へ移った瞬間も手動再生操作として自動判別
+    window.addEventListener('blur', function onWindowBlurToIframe() {
+      if (!gameState.isPlaying || gameState.playbackConfirmed) return;
+      if (document.activeElement === iframe) {
+        triggerFromUserGesture();
+      }
+    }, { once: true });
   }
 
   function setupMediaAndStart() {
@@ -1630,11 +1613,11 @@
         alert('音声ファイルが未選択のため、デモモード（45秒）で開始します！');
         config.trackTitle = 'DEMO_FILE';
         gameState.duration = 45000;
-        confirmPlaybackAndStartGame('RHYTHM SYNC: DEMO MODE');
+        onPlaybackAutoDetected('RHYTHM SYNC: DEMO MODE');
         return;
       }
 
-      document.getElementById('audio-sync-status').textContent = 'RHYTHM SYNC: WAITING AUDIO PLAY...';
+      document.getElementById('audio-sync-status').textContent = 'RHYTHM SYNC: AUTO DETECTING...';
       localAudio.src = config.fileUrl;
       localAudio.onloadedmetadata = () => {
         if (localAudio.duration && isFinite(localAudio.duration)) {
@@ -1643,7 +1626,7 @@
       };
       localAudio.onplaying = () => {
         initAudioAnalyser(localAudio);
-        confirmPlaybackAndStartGame('RHYTHM SYNC: AUDIO WAVE ACTIVE');
+        onPlaybackAutoDetected('RHYTHM SYNC: AUDIO WAVE ACTIVE');
       };
       localAudio.onpause = () => {
         if (!localAudio.ended) gameState.mediaPaused = true;
@@ -1652,9 +1635,9 @@
 
       localAudio.play().then(() => {
         initAudioAnalyser(localAudio);
-        confirmPlaybackAndStartGame('RHYTHM SYNC: AUDIO WAVE ACTIVE');
+        onPlaybackAutoDetected('RHYTHM SYNC: AUDIO WAVE ACTIVE');
       }).catch(() => {
-        document.getElementById('audio-sync-status').textContent = 'RHYTHM SYNC: TAP SCREEN TO PLAY';
+        startPlaybackAutoDetector();
       });
 
     } else if (config.mode === 'url') {
@@ -1663,12 +1646,9 @@
         alert('有効なURLが見つからないため、デモモード（45秒）で開始します！');
         config.trackTitle = 'DEMO_URL';
         gameState.duration = 45000;
-        confirmPlaybackAndStartGame('RHYTHM SYNC: DEMO MODE');
+        onPlaybackAutoDetected('RHYTHM SYNC: DEMO MODE');
         return;
       }
-
-      const forceBtn = document.getElementById('force-play-btn');
-      forceBtn.classList.add('visible');
 
       const ytId = extractYouTubeID(url);
       if (ytId && ytReady) {
@@ -1687,7 +1667,7 @@
             },
             onStateChange: (e) => {
               if (e.data === YT.PlayerState.PLAYING) {
-                confirmPlaybackAndStartGame('RHYTHM SYNC: YT PLAYING');
+                onPlaybackAutoDetected('RHYTHM SYNC: YT PLAYING');
               } else if (e.data === YT.PlayerState.PAUSED || e.data === YT.PlayerState.BUFFERING) {
                 gameState.mediaPaused = true;
               } else if (e.data === YT.PlayerState.ENDED) {
@@ -1696,14 +1676,14 @@
             }
           }
         });
-        scheduleAutoPlayCommands(3500);
+        scheduleAutoPlayCommands(3000);
         return;
       }
 
       const mediaInfo = resolveMediaEmbedInfo(url);
 
       if (mediaInfo.type === 'direct-audio') {
-        document.getElementById('audio-sync-status').textContent = 'RHYTHM SYNC: WAITING STREAM PLAY...';
+        document.getElementById('audio-sync-status').textContent = 'RHYTHM SYNC: AUTO DETECTING...';
         localAudio.src = mediaInfo.url;
         localAudio.onloadedmetadata = () => {
           if (localAudio.duration && isFinite(localAudio.duration)) {
@@ -1712,7 +1692,7 @@
         };
         localAudio.onplaying = () => {
           initAudioAnalyser(localAudio);
-          confirmPlaybackAndStartGame('RHYTHM SYNC: STREAM PLAYING');
+          onPlaybackAutoDetected('RHYTHM SYNC: STREAM PLAYING');
         };
         localAudio.onpause = () => {
           if (!localAudio.ended) gameState.mediaPaused = true;
@@ -1720,14 +1700,12 @@
         localAudio.onended = () => finishGame();
         localAudio.play().then(() => {
           initAudioAnalyser(localAudio);
-          confirmPlaybackAndStartGame('RHYTHM SYNC: STREAM PLAYING');
-        }).catch(() => {
-          document.getElementById('audio-sync-status').textContent = 'RHYTHM SYNC: TAP TO START PLAY';
-        });
-        scheduleAutoPlayCommands(2500);
+          onPlaybackAutoDetected('RHYTHM SYNC: STREAM PLAYING');
+        }).catch(() => {});
+        scheduleAutoPlayCommands(2200);
 
       } else if (mediaInfo.type === 'direct-video') {
-        document.getElementById('audio-sync-status').textContent = 'RHYTHM SYNC: WAITING VIDEO PLAY...';
+        document.getElementById('audio-sync-status').textContent = 'RHYTHM SYNC: AUTO DETECTING...';
         const video = document.createElement('video');
         video.id = 'bg-video';
         video.src = mediaInfo.url;
@@ -1743,7 +1721,7 @@
         };
         video.onplaying = () => {
           initAudioAnalyser(video);
-          confirmPlaybackAndStartGame('RHYTHM SYNC: VIDEO PLAYING');
+          onPlaybackAutoDetected('RHYTHM SYNC: VIDEO PLAYING');
         };
         video.onpause = () => {
           if (!video.ended) gameState.mediaPaused = true;
@@ -1752,40 +1730,37 @@
 
         video.play().then(() => {
           initAudioAnalyser(video);
-          confirmPlaybackAndStartGame('RHYTHM SYNC: VIDEO PLAYING');
-        }).catch(() => {
-          sendUniversalPlayCommand(false);
-        });
-        scheduleAutoPlayCommands(2500);
+          onPlaybackAutoDetected('RHYTHM SYNC: VIDEO PLAYING');
+        }).catch(() => {});
+        scheduleAutoPlayCommands(2200);
 
       } else if (mediaInfo.type === 'iframe-auto') {
-        document.getElementById('audio-sync-status').textContent = `RHYTHM SYNC: CONNECTING ${mediaInfo.provider.toUpperCase()}...`;
+        document.getElementById('audio-sync-status').textContent = `RHYTHM SYNC: ${mediaInfo.provider.toUpperCase()}...`;
         const iframe = document.createElement('iframe');
         iframe.id = 'external-embed-frame';
         iframe.src = mediaInfo.url;
         iframe.allow = 'autoplay; fullscreen; encrypted-media; picture-in-picture';
         iframe.setAttribute('playsinline', '1');
-        iframe.onload = () => sendUniversalPlayCommand(false);
+        iframe.onload = () => sendUniversalPlayCommand();
+        attachIframeManualPlayDetector(iframe);
         bgContainer.appendChild(iframe);
-        scheduleAutoPlayCommands(2400);
+        scheduleAutoPlayCommands(2200);
 
       } else {
-        // Pokekara等の外部Webページ：ユーザーがページ内の再生ボタンを押せる状態で表示し、勝手にノーツが流れないよう待機
-        document.getElementById('audio-sync-status').textContent = `WAIT PLAY: ${mediaInfo.provider}`;
-        bgContainer.classList.add('interactive-setup');
-        extGuideEl.classList.add('visible');
-        document.getElementById('external-open-link').href = mediaInfo.rawUrl;
+        // Pokekara等の外部ページ：プレイヤーの再生ボタンを押すと自動判別してゲーム開始
+        document.getElementById('audio-sync-status').textContent = `AUTO DETECT: TAP PLAYER PLAY`;
+        bgContainer.classList.add('awaiting-manual-play');
 
         const iframe = document.createElement('iframe');
         iframe.id = 'external-embed-frame';
         iframe.src = mediaInfo.url;
         iframe.allow = 'autoplay; fullscreen; encrypted-media; picture-in-picture';
         iframe.setAttribute('playsinline', '1');
-        iframe.onload = () => sendUniversalPlayCommand(false);
+        iframe.onload = () => sendUniversalPlayCommand();
+        attachIframeManualPlayDetector(iframe);
         bgContainer.appendChild(iframe);
 
-        // 自動コマンドは送信するが、勝手にゲームを開始するフォールバックタイマーは動かさない(0ms)
-        scheduleAutoPlayCommands(0);
+        startPlaybackAutoDetector();
       }
     }
   }
@@ -1846,10 +1821,9 @@
     gameLoop(performance.now());
   }
 
-  // ノーツ生成（再生確認後＆無音区間抑制＆交差/同一レーン着地完全防止）
   function spawnNotesFromAudio(now) {
     if (!gameState.playbackConfirmed || gameState.mediaPaused) return;
-    if (now - gameState.playbackConfirmedAt < 1400) return;
+    if (now - gameState.playbackConfirmedAt < 1100) return;
 
     const diff = DIFF_SETTINGS[config.difficulty];
     const elapsedSinceSpawn = now - gameState.lastSpawnTime;
@@ -2072,9 +2046,9 @@
 
     if (e.type === 'touchstart') {
       if (!gameState.playbackConfirmed && config.mode === 'url') {
-        confirmPlaybackAndStartGame('RHYTHM SYNC: PLAY STARTED ON TOUCH');
+        onPlaybackAutoDetected('RHYTHM SYNC: PLAY DETECTED');
       } else {
-        sendUniversalPlayCommand(false);
+        sendUniversalPlayCommand();
       }
     }
 
@@ -2138,9 +2112,9 @@
   canvas.addEventListener('mousedown', (e) => {
     if (!gameState.isPlaying) return;
     if (!gameState.playbackConfirmed && config.mode === 'url') {
-      confirmPlaybackAndStartGame('RHYTHM SYNC: PLAY STARTED ON CLICK');
+      onPlaybackAutoDetected('RHYTHM SYNC: PLAY DETECTED');
     } else {
-      sendUniversalPlayCommand(false);
+      sendUniversalPlayCommand();
     }
     const geom = getPerspectiveGeometry(canvas.width, canvas.height);
     const lane = geom.getNearestLaneAtX(e.clientX);
@@ -2286,16 +2260,6 @@
     ctx.moveTo(bTopEnd.x1, bTopEnd.y);
     ctx.lineTo(bBotEnd.x1, bBotEnd.y);
     ctx.stroke();
-
-    // 再生確認待ち表示（外部URLセットアップ中以外）
-    if (!gameState.playbackConfirmed && !bgContainer.classList.contains('interactive-setup')) {
-      ctx.save();
-      ctx.textAlign = 'center';
-      ctx.font = 'bold 0.95rem "M PLUS Rounded 1c", sans-serif';
-      ctx.fillStyle = '#ffe600';
-      ctx.fillText('再生確認中... 再生開始後にブロックが流れます', w * 0.5, (topY + hitY) * 0.52);
-      ctx.restore();
-    }
 
     // 2. コンボ表示
     if (gameState.combo >= 2) {
