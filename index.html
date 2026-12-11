@@ -299,24 +299,27 @@
   #game-screen {
     background: #050714;
   }
+  /* 背景動画・外部プレイヤーをより鮮明に表示（0.35 -> 0.68） */
   #bg-media-container {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     z-index: 1;
-    opacity: 0.35;
+    opacity: 0.68;
+    filter: saturate(1.18) contrast(1.06);
     pointer-events: none;
     overflow: hidden;
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: opacity 0.15s ease;
+    transition: opacity 0.2s ease, filter 0.2s ease;
   }
   /* 手動再生を待つ間、外部プレイヤーを前面に出して直接再生ボタンを押せるようにする */
   #bg-media-container.awaiting-manual-play {
     pointer-events: auto;
     opacity: 0.96;
+    filter: none;
     z-index: 6;
     padding: 74px 12px 24px;
     background: rgba(5, 7, 20, 0.86);
@@ -333,6 +336,7 @@
     object-fit: cover;
     border: none;
   }
+  /* 自動生成ファンシー背景＆左右余白キラキラ・音符レイヤー（フィールド背面） */
   #bg-effect-canvas {
     position: absolute;
     inset: 0;
@@ -341,12 +345,22 @@
     z-index: 2;
     pointer-events: none;
   }
+  /* メインのノーツフィールド */
   #game-canvas {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     z-index: 3;
+  }
+  /* 画面全体を自由に飛び回る音符・キラキラの最前面オーバーレイ（タッチ透過） */
+  #fg-fancy-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 4;
+    pointer-events: none;
   }
 
   .game-hud {
@@ -617,7 +631,7 @@
               📁 タップしてMP3 / WAV等を選択
             </label>
             <input type="file" id="audio-file-input" accept="audio/*,video/*">
-            <div class="url-note">※再生検知と同時にゲーム開始し、無音区間ではノーツ生成を抑制します。</div>
+            <div class="url-note">※再生検知と同時にゲーム開始し、ランダムなファンシー背景ステージが自動生成されます。</div>
           </div>
 
           <div id="mode-url-area" class="source-area" style="display:none;">
@@ -637,6 +651,7 @@
     <div id="bg-media-container"></div>
     <canvas id="bg-effect-canvas"></canvas>
     <canvas id="game-canvas"></canvas>
+    <canvas id="fg-fancy-canvas"></canvas>
 
     <div class="game-hud">
       <div class="score-box">
@@ -699,6 +714,7 @@
     keySE: true,
     mode: 'file',
     fileUrl: null,
+    fileIsVideo: false,
     trackTitle: 'DEMO'
   };
 
@@ -707,6 +723,7 @@
     playbackConfirmed: false,
     playbackConfirmedAt: 0,
     mediaPaused: false,
+    hasExternalVisual: false,
     score: 0,
     combo: 0,
     maxCombo: 0,
@@ -726,86 +743,88 @@
     duration: 90000,
     audioReactive: false,
     prevEnergy: 0,
+    currentEnergy: 0.2,
     lastBeatTime: 0
   };
 
+  /* フィールドは鮮明で見やすい濃さを維持し、背景映像とのコントラストを確保 */
   const SKIN_PALETTES = {
     piano: {
-      bg: 'rgba(12, 16, 32, 0.84)',
+      bg: 'rgba(10, 14, 28, 0.90)',
       sideBg: 'rgba(180, 215, 235, 0.22)',
       line: '#38bdf8',
       4: [
-        { key: '#f8fafc', note: '#38bdf8', longFill: 'rgba(56, 189, 248, 0.42)', slideFill: 'rgba(255, 230, 0, 0.45)', glow: 'rgba(56, 189, 248, 0.75)' },
-        { key: '#e2e8f0', note: '#a855f7', longFill: 'rgba(168, 85, 247, 0.42)', slideFill: 'rgba(255, 138, 0, 0.48)', glow: 'rgba(168, 85, 247, 0.75)' },
-        { key: '#e2e8f0', note: '#ff2a85', longFill: 'rgba(255, 42, 133, 0.42)', slideFill: 'rgba(255, 230, 0, 0.48)', glow: 'rgba(255, 42, 133, 0.75)' },
-        { key: '#f8fafc', note: '#22d3ee', longFill: 'rgba(34, 211, 238, 0.42)', slideFill: 'rgba(255, 180, 0, 0.48)', glow: 'rgba(34, 211, 238, 0.75)' }
+        { key: '#f8fafc', note: '#38bdf8', longFill: 'rgba(56, 189, 248, 0.44)', slideFill: 'rgba(255, 230, 0, 0.48)', glow: 'rgba(56, 189, 248, 0.8)' },
+        { key: '#e2e8f0', note: '#a855f7', longFill: 'rgba(168, 85, 247, 0.44)', slideFill: 'rgba(255, 138, 0, 0.50)', glow: 'rgba(168, 85, 247, 0.8)' },
+        { key: '#e2e8f0', note: '#ff2a85', longFill: 'rgba(255, 42, 133, 0.44)', slideFill: 'rgba(255, 230, 0, 0.50)', glow: 'rgba(255, 42, 133, 0.8)' },
+        { key: '#f8fafc', note: '#22d3ee', longFill: 'rgba(34, 211, 238, 0.44)', slideFill: 'rgba(255, 180, 0, 0.50)', glow: 'rgba(34, 211, 238, 0.8)' }
       ],
       5: [
-        { key: '#f8fafc', note: '#38bdf8', longFill: 'rgba(56, 189, 248, 0.42)', slideFill: 'rgba(255, 230, 0, 0.45)', glow: 'rgba(56, 189, 248, 0.75)' },
-        { key: '#e2e8f0', note: '#a855f7', longFill: 'rgba(168, 85, 247, 0.42)', slideFill: 'rgba(255, 138, 0, 0.48)', glow: 'rgba(168, 85, 247, 0.75)' },
-        { key: '#fef08a', note: '#facc15', longFill: 'rgba(250, 204, 21, 0.45)', slideFill: 'rgba(56, 189, 248, 0.45)', glow: 'rgba(250, 204, 21, 0.85)' },
-        { key: '#e2e8f0', note: '#ff2a85', longFill: 'rgba(255, 42, 133, 0.42)', slideFill: 'rgba(255, 230, 0, 0.48)', glow: 'rgba(255, 42, 133, 0.75)' },
-        { key: '#f8fafc', note: '#22d3ee', longFill: 'rgba(34, 211, 238, 0.42)', slideFill: 'rgba(255, 180, 0, 0.48)', glow: 'rgba(34, 211, 238, 0.75)' }
+        { key: '#f8fafc', note: '#38bdf8', longFill: 'rgba(56, 189, 248, 0.44)', slideFill: 'rgba(255, 230, 0, 0.48)', glow: 'rgba(56, 189, 248, 0.8)' },
+        { key: '#e2e8f0', note: '#a855f7', longFill: 'rgba(168, 85, 247, 0.44)', slideFill: 'rgba(255, 138, 0, 0.50)', glow: 'rgba(168, 85, 247, 0.8)' },
+        { key: '#fef08a', note: '#facc15', longFill: 'rgba(250, 204, 21, 0.48)', slideFill: 'rgba(56, 189, 248, 0.48)', glow: 'rgba(250, 204, 21, 0.88)' },
+        { key: '#e2e8f0', note: '#ff2a85', longFill: 'rgba(255, 42, 133, 0.44)', slideFill: 'rgba(255, 230, 0, 0.50)', glow: 'rgba(255, 42, 133, 0.8)' },
+        { key: '#f8fafc', note: '#22d3ee', longFill: 'rgba(34, 211, 238, 0.44)', slideFill: 'rgba(255, 180, 0, 0.50)', glow: 'rgba(34, 211, 238, 0.8)' }
       ],
       6: [
-        { key: '#f8fafc', note: '#38bdf8', longFill: 'rgba(56, 189, 248, 0.42)', slideFill: 'rgba(255, 230, 0, 0.45)', glow: 'rgba(56, 189, 248, 0.75)' },
-        { key: '#e2e8f0', note: '#a855f7', longFill: 'rgba(168, 85, 247, 0.42)', slideFill: 'rgba(255, 138, 0, 0.48)', glow: 'rgba(168, 85, 247, 0.75)' },
-        { key: '#f8fafc', note: '#34d399', longFill: 'rgba(52, 211, 153, 0.42)', slideFill: 'rgba(255, 230, 0, 0.45)', glow: 'rgba(52, 211, 153, 0.75)' },
-        { key: '#f8fafc', note: '#34d399', longFill: 'rgba(52, 211, 153, 0.42)', slideFill: 'rgba(255, 230, 0, 0.45)', glow: 'rgba(52, 211, 153, 0.75)' },
-        { key: '#e2e8f0', note: '#ff2a85', longFill: 'rgba(255, 42, 133, 0.42)', slideFill: 'rgba(255, 138, 0, 0.48)', glow: 'rgba(255, 42, 133, 0.75)' },
-        { key: '#f8fafc', note: '#22d3ee', longFill: 'rgba(34, 211, 238, 0.42)', slideFill: 'rgba(255, 230, 0, 0.45)', glow: 'rgba(34, 211, 238, 0.75)' }
+        { key: '#f8fafc', note: '#38bdf8', longFill: 'rgba(56, 189, 248, 0.44)', slideFill: 'rgba(255, 230, 0, 0.48)', glow: 'rgba(56, 189, 248, 0.8)' },
+        { key: '#e2e8f0', note: '#a855f7', longFill: 'rgba(168, 85, 247, 0.44)', slideFill: 'rgba(255, 138, 0, 0.50)', glow: 'rgba(168, 85, 247, 0.8)' },
+        { key: '#f8fafc', note: '#34d399', longFill: 'rgba(52, 211, 153, 0.44)', slideFill: 'rgba(255, 230, 0, 0.48)', glow: 'rgba(52, 211, 153, 0.8)' },
+        { key: '#f8fafc', note: '#34d399', longFill: 'rgba(52, 211, 153, 0.44)', slideFill: 'rgba(255, 230, 0, 0.48)', glow: 'rgba(52, 211, 153, 0.8)' },
+        { key: '#e2e8f0', note: '#ff2a85', longFill: 'rgba(255, 42, 133, 0.44)', slideFill: 'rgba(255, 138, 0, 0.50)', glow: 'rgba(255, 42, 133, 0.8)' },
+        { key: '#f8fafc', note: '#22d3ee', longFill: 'rgba(34, 211, 238, 0.44)', slideFill: 'rgba(255, 230, 0, 0.48)', glow: 'rgba(34, 211, 238, 0.8)' }
       ]
     },
     neon: {
-      bg: 'rgba(8, 10, 26, 0.86)',
+      bg: 'rgba(7, 9, 24, 0.91)',
       sideBg: 'rgba(20, 10, 45, 0.35)',
       line: '#ff5500',
       4: [
-        { key: '#1e293b', note: '#ff4500', longFill: 'rgba(255, 69, 0, 0.44)', slideFill: 'rgba(255, 215, 0, 0.48)', glow: 'rgba(255, 69, 0, 0.8)' },
-        { key: '#1e1b4b', note: '#ff7b00', longFill: 'rgba(255, 123, 0, 0.44)', slideFill: 'rgba(255, 235, 59, 0.50)', glow: 'rgba(255, 123, 0, 0.8)' },
-        { key: '#1e1b4b', note: '#ff9800', longFill: 'rgba(255, 152, 0, 0.44)', slideFill: 'rgba(255, 235, 59, 0.50)', glow: 'rgba(255, 152, 0, 0.8)' },
-        { key: '#1e293b', note: '#ffbe0b', longFill: 'rgba(255, 190, 11, 0.44)', slideFill: 'rgba(255, 100, 0, 0.50)', glow: 'rgba(255, 190, 11, 0.8)' }
+        { key: '#1e293b', note: '#ff4500', longFill: 'rgba(255, 69, 0, 0.46)', slideFill: 'rgba(255, 215, 0, 0.50)', glow: 'rgba(255, 69, 0, 0.82)' },
+        { key: '#1e1b4b', note: '#ff7b00', longFill: 'rgba(255, 123, 0, 0.46)', slideFill: 'rgba(255, 235, 59, 0.52)', glow: 'rgba(255, 123, 0, 0.82)' },
+        { key: '#1e1b4b', note: '#ff9800', longFill: 'rgba(255, 152, 0, 0.46)', slideFill: 'rgba(255, 235, 59, 0.52)', glow: 'rgba(255, 152, 0, 0.82)' },
+        { key: '#1e293b', note: '#ffbe0b', longFill: 'rgba(255, 190, 11, 0.46)', slideFill: 'rgba(255, 100, 0, 0.52)', glow: 'rgba(255, 190, 11, 0.82)' }
       ],
       5: [
-        { key: '#1e293b', note: '#ff4500', longFill: 'rgba(255, 69, 0, 0.44)', slideFill: 'rgba(255, 215, 0, 0.48)', glow: 'rgba(255, 69, 0, 0.8)' },
-        { key: '#1e1b4b', note: '#ff7b00', longFill: 'rgba(255, 123, 0, 0.44)', slideFill: 'rgba(255, 235, 59, 0.50)', glow: 'rgba(255, 123, 0, 0.8)' },
-        { key: '#27272a', note: '#ffe600', longFill: 'rgba(255, 230, 0, 0.46)', slideFill: 'rgba(255, 80, 0, 0.50)', glow: 'rgba(255, 230, 0, 0.85)' },
-        { key: '#1e1b4b', note: '#ff9800', longFill: 'rgba(255, 152, 0, 0.44)', slideFill: 'rgba(255, 235, 59, 0.50)', glow: 'rgba(255, 152, 0, 0.8)' },
-        { key: '#1e293b', note: '#ffbe0b', longFill: 'rgba(255, 190, 11, 0.44)', slideFill: 'rgba(255, 100, 0, 0.50)', glow: 'rgba(255, 190, 11, 0.8)' }
+        { key: '#1e293b', note: '#ff4500', longFill: 'rgba(255, 69, 0, 0.46)', slideFill: 'rgba(255, 215, 0, 0.50)', glow: 'rgba(255, 69, 0, 0.82)' },
+        { key: '#1e1b4b', note: '#ff7b00', longFill: 'rgba(255, 123, 0, 0.46)', slideFill: 'rgba(255, 235, 59, 0.52)', glow: 'rgba(255, 123, 0, 0.82)' },
+        { key: '#27272a', note: '#ffe600', longFill: 'rgba(255, 230, 0, 0.48)', slideFill: 'rgba(255, 80, 0, 0.52)', glow: 'rgba(255, 230, 0, 0.88)' },
+        { key: '#1e1b4b', note: '#ff9800', longFill: 'rgba(255, 152, 0, 0.46)', slideFill: 'rgba(255, 235, 59, 0.52)', glow: 'rgba(255, 152, 0, 0.82)' },
+        { key: '#1e293b', note: '#ffbe0b', longFill: 'rgba(255, 190, 11, 0.46)', slideFill: 'rgba(255, 100, 0, 0.52)', glow: 'rgba(255, 190, 11, 0.82)' }
       ],
       6: [
-        { key: '#1e293b', note: '#ff4500', longFill: 'rgba(255, 69, 0, 0.44)', slideFill: 'rgba(255, 215, 0, 0.48)', glow: 'rgba(255, 69, 0, 0.8)' },
-        { key: '#1e1b4b', note: '#ff7b00', longFill: 'rgba(255, 123, 0, 0.44)', slideFill: 'rgba(255, 235, 59, 0.50)', glow: 'rgba(255, 123, 0, 0.8)' },
-        { key: '#2e1065', note: '#ff9800', longFill: 'rgba(255, 152, 0, 0.44)', slideFill: 'rgba(255, 235, 59, 0.50)', glow: 'rgba(255, 152, 0, 0.8)' },
-        { key: '#2e1065', note: '#ff9800', longFill: 'rgba(255, 152, 0, 0.44)', slideFill: 'rgba(255, 235, 59, 0.50)', glow: 'rgba(255, 152, 0, 0.8)' },
-        { key: '#1e1b4b', note: '#ff7b00', longFill: 'rgba(255, 123, 0, 0.44)', slideFill: 'rgba(255, 235, 59, 0.50)', glow: 'rgba(255, 123, 0, 0.8)' },
-        { key: '#1e293b', note: '#ffbe0b', longFill: 'rgba(255, 190, 11, 0.44)', slideFill: 'rgba(255, 100, 0, 0.50)', glow: 'rgba(255, 190, 11, 0.8)' }
+        { key: '#1e293b', note: '#ff4500', longFill: 'rgba(255, 69, 0, 0.46)', slideFill: 'rgba(255, 215, 0, 0.50)', glow: 'rgba(255, 69, 0, 0.82)' },
+        { key: '#1e1b4b', note: '#ff7b00', longFill: 'rgba(255, 123, 0, 0.46)', slideFill: 'rgba(255, 235, 59, 0.52)', glow: 'rgba(255, 123, 0, 0.82)' },
+        { key: '#2e1065', note: '#ff9800', longFill: 'rgba(255, 152, 0, 0.46)', slideFill: 'rgba(255, 235, 59, 0.52)', glow: 'rgba(255, 152, 0, 0.82)' },
+        { key: '#2e1065', note: '#ff9800', longFill: 'rgba(255, 152, 0, 0.46)', slideFill: 'rgba(255, 235, 59, 0.52)', glow: 'rgba(255, 152, 0, 0.82)' },
+        { key: '#1e1b4b', note: '#ff7b00', longFill: 'rgba(255, 123, 0, 0.46)', slideFill: 'rgba(255, 235, 59, 0.52)', glow: 'rgba(255, 123, 0, 0.82)' },
+        { key: '#1e293b', note: '#ffbe0b', longFill: 'rgba(255, 190, 11, 0.46)', slideFill: 'rgba(255, 100, 0, 0.52)', glow: 'rgba(255, 190, 11, 0.82)' }
       ]
     },
     retro: {
-      bg: 'rgba(28, 12, 34, 0.84)',
+      bg: 'rgba(24, 10, 30, 0.90)',
       sideBg: 'rgba(255, 230, 0, 0.12)',
       line: '#ffe600',
       4: [
-        { key: '#fde68a', note: '#ef4444', longFill: 'rgba(239, 68, 68, 0.42)', slideFill: 'rgba(255, 230, 0, 0.48)', glow: 'rgba(239, 68, 68, 0.75)' },
-        { key: '#fbcfe8', note: '#10b981', longFill: 'rgba(16, 185, 129, 0.42)', slideFill: 'rgba(255, 230, 0, 0.48)', glow: 'rgba(16, 185, 129, 0.75)' },
-        { key: '#fbcfe8', note: '#3b82f6', longFill: 'rgba(59, 130, 246, 0.42)', slideFill: 'rgba(255, 230, 0, 0.48)', glow: 'rgba(59, 130, 246, 0.75)' },
-        { key: '#fde68a', note: '#f97316', longFill: 'rgba(249, 115, 22, 0.42)', slideFill: 'rgba(255, 230, 0, 0.48)', glow: 'rgba(249, 115, 22, 0.75)' }
+        { key: '#fde68a', note: '#ef4444', longFill: 'rgba(239, 68, 68, 0.44)', slideFill: 'rgba(255, 230, 0, 0.50)', glow: 'rgba(239, 68, 68, 0.8)' },
+        { key: '#fbcfe8', note: '#10b981', longFill: 'rgba(16, 185, 129, 0.44)', slideFill: 'rgba(255, 230, 0, 0.50)', glow: 'rgba(16, 185, 129, 0.8)' },
+        { key: '#fbcfe8', note: '#3b82f6', longFill: 'rgba(59, 130, 246, 0.44)', slideFill: 'rgba(255, 230, 0, 0.50)', glow: 'rgba(59, 130, 246, 0.8)' },
+        { key: '#fde68a', note: '#f97316', longFill: 'rgba(249, 115, 22, 0.44)', slideFill: 'rgba(255, 230, 0, 0.50)', glow: 'rgba(249, 115, 22, 0.8)' }
       ],
       5: [
-        { key: '#fde68a', note: '#ef4444', longFill: 'rgba(239, 68, 68, 0.42)', slideFill: 'rgba(255, 230, 0, 0.48)', glow: 'rgba(239, 68, 68, 0.75)' },
-        { key: '#fbcfe8', note: '#10b981', longFill: 'rgba(16, 185, 129, 0.42)', slideFill: 'rgba(255, 230, 0, 0.48)', glow: 'rgba(16, 185, 129, 0.75)' },
-        { key: '#bae6fd', note: '#f97316', longFill: 'rgba(249, 115, 22, 0.45)', slideFill: 'rgba(56, 189, 248, 0.48)', glow: 'rgba(249, 115, 22, 0.85)' },
-        { key: '#fbcfe8', note: '#3b82f6', longFill: 'rgba(59, 130, 246, 0.42)', slideFill: 'rgba(255, 230, 0, 0.48)', glow: 'rgba(59, 130, 246, 0.75)' },
-        { key: '#fde68a', note: '#a855f7', longFill: 'rgba(168, 85, 247, 0.42)', slideFill: 'rgba(255, 230, 0, 0.48)', glow: 'rgba(168, 85, 247, 0.75)' }
+        { key: '#fde68a', note: '#ef4444', longFill: 'rgba(239, 68, 68, 0.44)', slideFill: 'rgba(255, 230, 0, 0.50)', glow: 'rgba(239, 68, 68, 0.8)' },
+        { key: '#fbcfe8', note: '#10b981', longFill: 'rgba(16, 185, 129, 0.44)', slideFill: 'rgba(255, 230, 0, 0.50)', glow: 'rgba(16, 185, 129, 0.8)' },
+        { key: '#bae6fd', note: '#f97316', longFill: 'rgba(249, 115, 22, 0.48)', slideFill: 'rgba(56, 189, 248, 0.50)', glow: 'rgba(249, 115, 22, 0.88)' },
+        { key: '#fbcfe8', note: '#3b82f6', longFill: 'rgba(59, 130, 246, 0.44)', slideFill: 'rgba(255, 230, 0, 0.50)', glow: 'rgba(59, 130, 246, 0.8)' },
+        { key: '#fde68a', note: '#a855f7', longFill: 'rgba(168, 85, 247, 0.44)', slideFill: 'rgba(255, 230, 0, 0.50)', glow: 'rgba(168, 85, 247, 0.8)' }
       ],
       6: [
-        { key: '#fde68a', note: '#ef4444', longFill: 'rgba(239, 68, 68, 0.42)', slideFill: 'rgba(255, 230, 0, 0.48)', glow: 'rgba(239, 68, 68, 0.75)' },
-        { key: '#fbcfe8', note: '#10b981', longFill: 'rgba(16, 185, 129, 0.42)', slideFill: 'rgba(255, 230, 0, 0.48)', glow: 'rgba(16, 185, 129, 0.75)' },
-        { key: '#ddd6fe', note: '#f59e0b', longFill: 'rgba(245, 158, 11, 0.42)', slideFill: 'rgba(255, 230, 0, 0.48)', glow: 'rgba(245, 158, 11, 0.75)' },
-        { key: '#ddd6fe', note: '#f59e0b', longFill: 'rgba(245, 158, 11, 0.42)', slideFill: 'rgba(255, 230, 0, 0.48)', glow: 'rgba(245, 158, 11, 0.75)' },
-        { key: '#fbcfe8', note: '#3b82f6', longFill: 'rgba(59, 130, 246, 0.42)', slideFill: 'rgba(255, 230, 0, 0.48)', glow: 'rgba(59, 130, 246, 0.75)' },
-        { key: '#fde68a', note: '#a855f7', longFill: 'rgba(168, 85, 247, 0.42)', slideFill: 'rgba(255, 230, 0, 0.48)', glow: 'rgba(168, 85, 247, 0.75)' }
+        { key: '#fde68a', note: '#ef4444', longFill: 'rgba(239, 68, 68, 0.44)', slideFill: 'rgba(255, 230, 0, 0.50)', glow: 'rgba(239, 68, 68, 0.8)' },
+        { key: '#fbcfe8', note: '#10b981', longFill: 'rgba(16, 185, 129, 0.44)', slideFill: 'rgba(255, 230, 0, 0.50)', glow: 'rgba(16, 185, 129, 0.8)' },
+        { key: '#ddd6fe', note: '#f59e0b', longFill: 'rgba(245, 158, 11, 0.44)', slideFill: 'rgba(255, 230, 0, 0.50)', glow: 'rgba(245, 158, 11, 0.8)' },
+        { key: '#ddd6fe', note: '#f59e0b', longFill: 'rgba(245, 158, 11, 0.44)', slideFill: 'rgba(255, 230, 0, 0.50)', glow: 'rgba(245, 158, 11, 0.8)' },
+        { key: '#fbcfe8', note: '#3b82f6', longFill: 'rgba(59, 130, 246, 0.44)', slideFill: 'rgba(255, 230, 0, 0.50)', glow: 'rgba(59, 130, 246, 0.8)' },
+        { key: '#fde68a', note: '#a855f7', longFill: 'rgba(168, 85, 247, 0.44)', slideFill: 'rgba(255, 230, 0, 0.50)', glow: 'rgba(168, 85, 247, 0.8)' }
       ]
     }
   };
@@ -1026,6 +1045,7 @@
 
   function analyzeAudioFrame() {
     if (!gameState.audioReactive || !analyser || !freqData) {
+      gameState.currentEnergy = 0.22;
       return { energy: 0.25, onset: 0, isSilent: false };
     }
     analyser.getByteFrequencyData(freqData);
@@ -1044,6 +1064,7 @@
     const avgEnergy = sum / count;
     const bassEnergy = bassSum / bassCount;
     const combined = avgEnergy * 0.55 + bassEnergy * 0.45;
+    gameState.currentEnergy = combined;
 
     const diff = DIFF_SETTINGS[config.difficulty];
     const isSilent = combined < diff.silenceThresh;
@@ -1053,10 +1074,381 @@
     return { energy: combined, onset, isSilent };
   }
 
-  /* ==================== 50コンボ背景演出（10種ランダム） ==================== */
+  /* ==================== ファンシー演出＆自動ランダム背景システム ==================== */
   const bgEffectCanvas = document.getElementById('bg-effect-canvas');
   const bgCtx = bgEffectCanvas.getContext('2d');
+  const fgFancyCanvas = document.getElementById('fg-fancy-canvas');
+  const fgCtx = fgFancyCanvas.getContext('2d');
 
+  /* スマホ音声等、背景動画がない場合に毎回ランダムで選ばれる背景テーマ */
+  const AUTO_BG_THEMES = [
+    {
+      name: 'DREAMY AURORA',
+      grad: ['#1a0b38', '#4c1d95', '#be185d'],
+      orbs: ['rgba(244, 114, 182, 0.36)', 'rgba(56, 189, 248, 0.32)', 'rgba(192, 132, 252, 0.34)'],
+      wave: 'rgba(255, 182, 230, 0.22)'
+    },
+    {
+      name: 'CANDY POP WAVE',
+      grad: ['#2b0938', '#831843', '#1e3a8a'],
+      orbs: ['rgba(255, 107, 157, 0.42)', 'rgba(254, 240, 138, 0.30)', 'rgba(103, 232, 249, 0.34)'],
+      wave: 'rgba(254, 240, 138, 0.24)'
+    },
+    {
+      name: 'COSMIC NEBULA',
+      grad: ['#090d26', '#1e1b4b', '#312e81'],
+      orbs: ['rgba(129, 140, 248, 0.38)', 'rgba(232, 121, 249, 0.32)', 'rgba(34, 211, 238, 0.32)'],
+      wave: 'rgba(165, 180, 252, 0.22)'
+    },
+    {
+      name: 'SUNSET MELODY',
+      grad: ['#2a0826', '#7c2d12', '#9d174d'],
+      orbs: ['rgba(251, 146, 60, 0.38)', 'rgba(244, 63, 94, 0.34)', 'rgba(253, 224, 71, 0.28)'],
+      wave: 'rgba(253, 186, 116, 0.24)'
+    },
+    {
+      name: 'PRISM BUBBLES',
+      grad: ['#0b2239', '#164e63', '#4c1d95'],
+      orbs: ['rgba(45, 212, 191, 0.36)', 'rgba(168, 85, 247, 0.34)', 'rgba(244, 114, 182, 0.30)'],
+      wave: 'rgba(153, 246, 228, 0.24)'
+    },
+    {
+      name: 'STARLIGHT PASTEL',
+      grad: ['#1e1035', '#3b0764', '#0f172a'],
+      orbs: ['rgba(251, 207, 232, 0.36)', 'rgba(196, 181, 253, 0.36)', 'rgba(186, 230, 253, 0.34)'],
+      wave: 'rgba(251, 207, 232, 0.24)'
+    }
+  ];
+
+  /* 左右余白のキラキラ＆画面を飛び回る音符のランダムテーマ */
+  const FANCY_SIDE_THEMES = [
+    {
+      colors: ['#ff85c0', '#ffe600', '#67e8f9', '#e879f9', '#ffffff'],
+      symbols: ['♪', '♫', '♬', '♩']
+    },
+    {
+      colors: ['#fef08a', '#38bdf8', '#f472b6', '#a7f3d0', '#ffffff'],
+      symbols: ['♪', '♫', '♬']
+    },
+    {
+      colors: ['#c084fc', '#fb7185', '#fde047', '#22d3ee', '#ffffff'],
+      symbols: ['♪', '♫', '♩', '♬']
+    }
+  ];
+
+  let currentAutoBg = AUTO_BG_THEMES[0];
+  let currentFancyTheme = FANCY_SIDE_THEMES[0];
+  let autoBgOrbs = [];
+  let sideFancyItems = [];
+  let flyingNotes = [];
+  let fancyTime = 0;
+
+  function initFancyStageVisuals() {
+    currentAutoBg = AUTO_BG_THEMES[Math.floor(Math.random() * AUTO_BG_THEMES.length)];
+    currentFancyTheme = FANCY_SIDE_THEMES[Math.floor(Math.random() * FANCY_SIDE_THEMES.length)];
+    fancyTime = 0;
+
+    const w = bgEffectCanvas.width || window.innerWidth;
+    const h = bgEffectCanvas.height || window.innerHeight;
+
+    // 自動背景用の光のオーブ（スマホ音声時など動画なしの場合に稼働）
+    autoBgOrbs = [];
+    for (let i = 0; i < 9; i++) {
+      autoBgOrbs.push({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        baseR: 70 + Math.random() * 130,
+        vx: (Math.random() - 0.5) * 42,
+        vy: (Math.random() - 0.5) * 42,
+        phase: Math.random() * Math.PI * 2,
+        color: currentAutoBg.orbs[i % currentAutoBg.orbs.length]
+      });
+    }
+
+    // 左右の余白エリア用キラキラ・ハート・星・光の粒
+    sideFancyItems = [];
+    const kinds = ['sparkle', 'sparkle', 'heart', 'star', 'bokeh', 'miniNote'];
+    for (let i = 0; i < 42; i++) {
+      const side = i % 2 === 0 ? 'left' : 'right';
+      sideFancyItems.push(createSideFancyItem(side, w, h, kinds[i % kinds.length], true));
+    }
+
+    // 画面全体を自由に飛び回るファンシー音符（🎵・♪・♫・♬）
+    flyingNotes = [];
+    for (let i = 0; i < 14; i++) {
+      flyingNotes.push(createFlyingNote(w, h, true));
+    }
+  }
+
+  function createSideFancyItem(side, w, h, kind, initial = false) {
+    const geom = getPerspectiveGeometry(w, h);
+    const sampleP = Math.random();
+    const bFirst = geom.getLaneBoundsAtP(sampleP, 0);
+    const bLast = geom.getLaneBoundsAtP(sampleP, config.lanes - 1);
+
+    let x = 0;
+    if (side === 'left') {
+      const maxX = Math.max(24, bFirst.x1 - 8);
+      x = Math.random() * maxX;
+    } else {
+      const minX = Math.min(w - 24, bLast.x2 + 8);
+      x = minX + Math.random() * Math.max(24, w - minX);
+    }
+
+    const y = initial ? Math.random() * h : h + 20 + Math.random() * 60;
+    return {
+      side,
+      kind,
+      x,
+      y,
+      baseX: x,
+      vy: -(24 + Math.random() * 46),
+      swayAmp: 8 + Math.random() * 18,
+      swayFreq: 1.2 + Math.random() * 2.2,
+      phase: Math.random() * Math.PI * 2,
+      twinkleSpeed: 2.5 + Math.random() * 4.5,
+      size: kind === 'bokeh' ? (10 + Math.random() * 18) : (7 + Math.random() * 10),
+      rot: Math.random() * Math.PI * 2,
+      vRot: (Math.random() - 0.5) * 1.8,
+      color: currentFancyTheme.colors[Math.floor(Math.random() * currentFancyTheme.colors.length)],
+      symbol: currentFancyTheme.symbols[Math.floor(Math.random() * currentFancyTheme.symbols.length)]
+    };
+  }
+
+  function createFlyingNote(w, h, initial = false) {
+    const fromLeft = Math.random() < 0.5;
+    const startX = initial ? Math.random() * w : (fromLeft ? -30 : w + 30);
+    const startY = h * (0.12 + Math.random() * 0.72);
+    const speedX = (fromLeft ? 1 : -1) * (45 + Math.random() * 65);
+    return {
+      x: startX,
+      y: startY,
+      vx: speedX,
+      baseY: startY,
+      waveAmp: 22 + Math.random() * 38,
+      waveFreq: 1.5 + Math.random() * 2.0,
+      phase: Math.random() * Math.PI * 2,
+      size: 18 + Math.random() * 14,
+      rot: (Math.random() - 0.5) * 0.4,
+      color: currentFancyTheme.colors[Math.floor(Math.random() * currentFancyTheme.colors.length)],
+      symbol: currentFancyTheme.symbols[Math.floor(Math.random() * currentFancyTheme.symbols.length)],
+      trail: []
+    };
+  }
+
+  function drawFourPointSparkle(c, x, y, r, rot, color) {
+    c.save();
+    c.translate(x, y);
+    c.rotate(rot);
+    c.fillStyle = color;
+    c.shadowColor = color;
+    c.shadowBlur = 10;
+    c.beginPath();
+    c.moveTo(0, -r);
+    c.quadraticCurveTo(0, 0, r, 0);
+    c.quadraticCurveTo(0, 0, 0, r);
+    c.quadraticCurveTo(0, 0, -r, 0);
+    c.quadraticCurveTo(0, 0, 0, -r);
+    c.closePath();
+    c.fill();
+    c.restore();
+  }
+
+  function drawFancyHeart(c, x, y, size, rot, color) {
+    c.save();
+    c.translate(x, y);
+    c.rotate(rot);
+    c.fillStyle = color;
+    c.shadowColor = color;
+    c.shadowBlur = 8;
+    const s = size * 0.55;
+    c.beginPath();
+    c.moveTo(0, s * 0.6);
+    c.bezierCurveTo(-s * 1.4, -s * 0.4, -s * 0.7, -s * 1.4, 0, -s * 0.45);
+    c.bezierCurveTo(s * 0.7, -s * 1.4, s * 1.4, -s * 0.4, 0, s * 0.6);
+    c.fill();
+    c.restore();
+  }
+
+  function drawFancyStar(c, x, y, r, rot, color) {
+    c.save();
+    c.translate(x, y);
+    c.rotate(rot);
+    c.fillStyle = color;
+    c.shadowColor = color;
+    c.shadowBlur = 8;
+    c.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const rad = i % 2 === 0 ? r : r * 0.45;
+      const a = (Math.PI * i) / 5;
+      if (i === 0) c.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+      else c.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+    }
+    c.closePath();
+    c.fill();
+    c.restore();
+  }
+
+  function drawAutoRandomBackground(w, h, dt) {
+    const energy = gameState.currentEnergy || 0.2;
+    const pulse = 1 + energy * 0.28 + (gameState.isFever ? 0.14 : 0);
+
+    // ベースグラデーション
+    const bgGrad = bgCtx.createLinearGradient(0, 0, w, h);
+    bgGrad.addColorStop(0, currentAutoBg.grad[0]);
+    bgGrad.addColorStop(0.5, currentAutoBg.grad[1]);
+    bgGrad.addColorStop(1, currentAutoBg.grad[2]);
+    bgCtx.fillStyle = bgGrad;
+    bgCtx.fillRect(0, 0, w, h);
+
+    // 音に反応して弾むパステル＆ネオンオーブ
+    for (const orb of autoBgOrbs) {
+      orb.x += orb.vx * dt;
+      orb.y += orb.vy * dt;
+      orb.phase += dt * 2.2;
+      if (orb.x < -100) orb.x = w + 100;
+      if (orb.x > w + 100) orb.x = -100;
+      if (orb.y < -100) orb.y = h + 100;
+      if (orb.y > h + 100) orb.y = -100;
+
+      const r = orb.baseR * (0.9 + Math.sin(orb.phase) * 0.12) * pulse;
+      const radGrad = bgCtx.createRadialGradient(orb.x, orb.y, r * 0.08, orb.x, orb.y, r);
+      radGrad.addColorStop(0, orb.color);
+      radGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      bgCtx.fillStyle = radGrad;
+      bgCtx.beginPath();
+      bgCtx.arc(orb.x, orb.y, r, 0, Math.PI * 2);
+      bgCtx.fill();
+    }
+
+    // 音波のように揺れるファンシーウェーブ
+    bgCtx.save();
+    bgCtx.fillStyle = currentAutoBg.wave;
+    for (let layer = 0; layer < 2; layer++) {
+      bgCtx.beginPath();
+      bgCtx.moveTo(0, h);
+      const baseH = h * (0.62 + layer * 0.14);
+      const amp = (22 + energy * 65) * (layer === 0 ? 1 : 0.75);
+      for (let x = 0; x <= w; x += 24) {
+        const y = baseH + Math.sin(x * 0.008 + fancyTime * (2.4 + layer) + layer) * amp;
+        bgCtx.lineTo(x, y);
+      }
+      bgCtx.lineTo(w, h);
+      bgCtx.closePath();
+      bgCtx.fill();
+    }
+    bgCtx.restore();
+  }
+
+  function updateAndDrawSideFancyDecorations(w, h, dt) {
+    const geom = getPerspectiveGeometry(w, h);
+    const energyBoost = 1 + (gameState.currentEnergy || 0.2) * 0.35;
+
+    for (let i = 0; i < sideFancyItems.length; i++) {
+      const it = sideFancyItems[i];
+      it.y += it.vy * dt * energyBoost;
+      it.phase += it.swayFreq * dt;
+      it.rot += it.vRot * dt;
+
+      // 現在のY位置におけるレーン外側の余白内へ自然に収める
+      const pAtY = Math.max(0, Math.min(geom.maxP, (it.y - geom.topY) / Math.max(1, geom.hitY - geom.topY)));
+      const bFirst = geom.getLaneBoundsAtP(pAtY, 0);
+      const bLast = geom.getLaneBoundsAtP(pAtY, config.lanes - 1);
+
+      let drawX = it.baseX + Math.sin(it.phase) * it.swayAmp;
+      if (it.side === 'left') {
+        const limitX = Math.max(16, bFirst.x1 - 12);
+        if (drawX > limitX) drawX = limitX * (0.25 + (i % 5) * 0.15);
+      } else {
+        const limitX = Math.min(w - 16, bLast.x2 + 12);
+        if (drawX < limitX) drawX = limitX + (w - limitX) * (0.2 + (i % 5) * 0.15);
+      }
+
+      if (it.y < -30) {
+        sideFancyItems[i] = createSideFancyItem(it.side, w, h, it.kind, false);
+        continue;
+      }
+
+      const twinkle = 0.45 + 0.55 * Math.abs(Math.sin(fancyTime * it.twinkleSpeed + it.phase));
+      bgCtx.save();
+      bgCtx.globalAlpha = twinkle;
+
+      if (it.kind === 'sparkle') {
+        drawFourPointSparkle(bgCtx, drawX, it.y, it.size * (0.8 + twinkle * 0.4), it.rot, it.color);
+      } else if (it.kind === 'heart') {
+        drawFancyHeart(bgCtx, drawX, it.y, it.size, Math.sin(it.phase) * 0.25, it.color);
+      } else if (it.kind === 'star') {
+        drawFancyStar(bgCtx, drawX, it.y, it.size * 0.85, it.rot, it.color);
+      } else if (it.kind === 'bokeh') {
+        bgCtx.fillStyle = it.color;
+        bgCtx.beginPath();
+        bgCtx.arc(drawX, it.y, it.size, 0, Math.PI * 2);
+        bgCtx.fill();
+      } else {
+        bgCtx.font = `900 ${Math.round(it.size * 1.5)}px "M PLUS Rounded 1c", sans-serif`;
+        bgCtx.fillStyle = it.color;
+        bgCtx.shadowColor = it.color;
+        bgCtx.shadowBlur = 8;
+        bgCtx.textAlign = 'center';
+        bgCtx.fillText(it.symbol, drawX, it.y);
+      }
+      bgCtx.restore();
+    }
+  }
+
+  function updateAndDrawFlyingNotes(w, h, dt) {
+    fgCtx.clearRect(0, 0, w, h);
+    const energy = gameState.currentEnergy || 0.2;
+    const bounceScale = 1 + energy * 0.25 + (gameState.isFever ? 0.15 : 0);
+
+    for (let i = 0; i < flyingNotes.length; i++) {
+      const fn = flyingNotes[i];
+      fn.x += fn.vx * dt;
+      fn.phase += fn.waveFreq * dt;
+      fn.y = fn.baseY + Math.sin(fn.phase) * fn.waveAmp;
+
+      fn.trail.push({ x: fn.x, y: fn.y });
+      if (fn.trail.length > 7) fn.trail.shift();
+
+      if ((fn.vx > 0 && fn.x > w + 50) || (fn.vx < 0 && fn.x < -50)) {
+        flyingNotes[i] = createFlyingNote(w, h, false);
+        continue;
+      }
+
+      // 音符の後ろに小さなキラキラ軌跡を描画
+      for (let t = 0; t < fn.trail.length - 1; t++) {
+        const pt = fn.trail[t];
+        const ratio = (t + 1) / fn.trail.length;
+        fgCtx.save();
+        fgCtx.globalAlpha = ratio * 0.35;
+        fgCtx.fillStyle = fn.color;
+        fgCtx.beginPath();
+        fgCtx.arc(pt.x, pt.y, 2.5 * ratio, 0, Math.PI * 2);
+        fgCtx.fill();
+        fgCtx.restore();
+      }
+
+      // 画面を飛び回るファンシー音符本体
+      fgCtx.save();
+      fgCtx.translate(fn.x, fn.y);
+      fgCtx.rotate(fn.rot + Math.sin(fn.phase * 1.5) * 0.18);
+      fgCtx.scale(bounceScale, bounceScale);
+      fgCtx.globalAlpha = 0.82;
+      fgCtx.font = `900 ${Math.round(fn.size)}px "Fredoka One", "M PLUS Rounded 1c", sans-serif`;
+      fgCtx.textAlign = 'center';
+      fgCtx.textBaseline = 'middle';
+      fgCtx.strokeStyle = 'rgba(18, 13, 38, 0.72)';
+      fgCtx.lineWidth = 3.5;
+      fgCtx.shadowColor = fn.color;
+      fgCtx.shadowBlur = 12;
+      fgCtx.strokeText(fn.symbol, 0, 0);
+      fgCtx.fillStyle = fn.color;
+      fgCtx.fillText(fn.symbol, 0, 0);
+      fgCtx.restore();
+    }
+  }
+
+  /* ==================== 50コンボ背景演出（10種ランダム） ==================== */
   const BG_EFFECT_NAMES = [
     'FIREWORKS (花火)',
     'THUNDER (雷)',
@@ -1174,8 +1566,18 @@
   function updateAndDrawBgEffects(dt) {
     const w = bgEffectCanvas.width;
     const h = bgEffectCanvas.height;
+    fancyTime += dt;
     bgCtx.clearRect(0, 0, w, h);
 
+    // 1. 動画・外部映像がない場合（スマホ音声等）は自動ランダム背景を描画
+    if (!gameState.hasExternalVisual) {
+      drawAutoRandomBackground(w, h, dt);
+    }
+
+    // 2. 左右の余白エリアを中心にキラキラ・ハート・星・音符をランダム演出
+    updateAndDrawSideFancyDecorations(w, h, dt);
+
+    // 3. 50コンボ毎のダイナミック背景演出
     for (let i = activeBgEffects.length - 1; i >= 0; i--) {
       const ef = activeBgEffects[i];
       if (ef.kind === 'spark') {
@@ -1256,6 +1658,9 @@
         bgCtx.restore();
       }
     }
+
+    // 4. 画面全体を自由に飛び回るファンシー音符の描画
+    updateAndDrawFlyingNotes(w, h, dt);
   }
 
   /* ==================== UIイベント ==================== */
@@ -1313,6 +1718,7 @@
     const file = e.target.files[0];
     if (file) {
       config.fileUrl = URL.createObjectURL(file);
+      config.fileIsVideo = file.type.startsWith('video/');
       config.trackTitle = file.name;
       document.getElementById('file-name-display').textContent = `🎵 ${file.name}`;
       updateMenuBestBadge();
@@ -1396,12 +1802,10 @@
     }
   }
 
-  // 再生開始を自動判別した瞬間に呼ばれ、ラグなくゲーム進行を開始する
   function onPlaybackAutoDetected(labelText) {
     if (!gameState.isPlaying) return;
     gameState.mediaPaused = false;
 
-    // 待機レイヤーを即座に解除してフィールド操作へ切り替え
     bgContainer.classList.remove('awaiting-manual-play');
 
     if (!gameState.playbackConfirmed) {
@@ -1467,7 +1871,6 @@
         try { win.postMessage(msg, '*'); } catch {}
       });
 
-      // 同一オリジンで再生中のメディア要素があれば自動判別
       try {
         const doc = extFrame.contentDocument || win.document;
         if (doc) {
@@ -1481,7 +1884,6 @@
     }
   }
 
-  // 再生状態・時間進行をポーリングして自動判別
   function startPlaybackAutoDetector() {
     if (playbackPollTimer) clearInterval(playbackPollTimer);
     lastObservedMediaTime = -1;
@@ -1489,14 +1891,12 @@
     playbackPollTimer = setInterval(() => {
       if (!gameState.isPlaying) return;
 
-      // 1. ローカル音声
       if (localAudio && localAudio.src && !localAudio.paused && localAudio.currentTime > 0) {
         initAudioAnalyser(localAudio);
         onPlaybackAutoDetected('RHYTHM SYNC: AUDIO PLAYING');
         return;
       }
 
-      // 2. 直接動画要素
       const bgVideo = document.getElementById('bg-video');
       if (bgVideo && !bgVideo.paused && bgVideo.currentTime > 0) {
         initAudioAnalyser(bgVideo);
@@ -1504,7 +1904,6 @@
         return;
       }
 
-      // 3. YouTubeプレイヤー
       if (ytPlayer && typeof ytPlayer.getPlayerState === 'function') {
         try {
           const state = ytPlayer.getPlayerState();
@@ -1515,7 +1914,6 @@
         } catch {}
       }
 
-      // 4. 外部iframe内メディア要素の再生時間進行を監視
       const extFrame = document.getElementById('external-embed-frame');
       if (extFrame) {
         try {
@@ -1578,12 +1976,10 @@
     }
   }
 
-  // 外部iframe領域でのユーザー操作（手動再生ボタンタップ等）を検知して即座にゲーム開始
   function attachIframeManualPlayDetector(iframe) {
     const triggerFromUserGesture = () => {
       if (!gameState.isPlaying || gameState.playbackConfirmed) return;
       ensureAudioContext();
-      // 再生ボタン押下からプレイヤーが起動する数百msを待たず、即座にゲーム開始へ移行
       onPlaybackAutoDetected('RHYTHM SYNC: PLAY DETECTED');
     };
 
@@ -1591,7 +1987,6 @@
     iframe.addEventListener('mousedown', triggerFromUserGesture, { passive: true });
     iframe.addEventListener('touchstart', triggerFromUserGesture, { passive: true });
 
-    // ウィンドウフォーカスがiframe側へ移った瞬間も手動再生操作として自動判別
     window.addEventListener('blur', function onWindowBlurToIframe() {
       if (!gameState.isPlaying || gameState.playbackConfirmed) return;
       if (document.activeElement === iframe) {
@@ -1607,17 +2002,51 @@
     gameState.playbackConfirmed = false;
     gameState.playbackConfirmedAt = 0;
     gameState.mediaPaused = false;
+    gameState.hasExternalVisual = false;
 
     if (config.mode === 'file') {
       if (!config.fileUrl) {
         alert('音声ファイルが未選択のため、デモモード（45秒）で開始します！');
         config.trackTitle = 'DEMO_FILE';
         gameState.duration = 45000;
-        onPlaybackAutoDetected('RHYTHM SYNC: DEMO MODE');
+        gameState.hasExternalVisual = false;
+        onPlaybackAutoDetected(`STAGE: ${currentAutoBg.name}`);
         return;
       }
 
-      document.getElementById('audio-sync-status').textContent = 'RHYTHM SYNC: AUTO DETECTING...';
+      if (config.fileIsVideo) {
+        gameState.hasExternalVisual = true;
+        document.getElementById('audio-sync-status').textContent = 'RHYTHM SYNC: VIDEO DETECTING...';
+        const video = document.createElement('video');
+        video.id = 'bg-video';
+        video.src = config.fileUrl;
+        video.playsInline = true;
+        video.autoplay = true;
+        bgContainer.appendChild(video);
+
+        video.onloadedmetadata = () => {
+          if (video.duration && isFinite(video.duration)) {
+            gameState.duration = video.duration * 1000;
+          }
+        };
+        video.onplaying = () => {
+          initAudioAnalyser(video);
+          onPlaybackAutoDetected('RHYTHM SYNC: LOCAL VIDEO ACTIVE');
+        };
+        video.onpause = () => {
+          if (!video.ended) gameState.mediaPaused = true;
+        };
+        video.onended = () => finishGame();
+        video.play().then(() => {
+          initAudioAnalyser(video);
+          onPlaybackAutoDetected('RHYTHM SYNC: LOCAL VIDEO ACTIVE');
+        }).catch(() => startPlaybackAutoDetector());
+        return;
+      }
+
+      // スマホ内の音声ファイル（MP3/WAV等）は映像がないため自動ランダム背景を有効化
+      gameState.hasExternalVisual = false;
+      document.getElementById('audio-sync-status').textContent = `STAGE: ${currentAutoBg.name}`;
       localAudio.src = config.fileUrl;
       localAudio.onloadedmetadata = () => {
         if (localAudio.duration && isFinite(localAudio.duration)) {
@@ -1626,7 +2055,7 @@
       };
       localAudio.onplaying = () => {
         initAudioAnalyser(localAudio);
-        onPlaybackAutoDetected('RHYTHM SYNC: AUDIO WAVE ACTIVE');
+        onPlaybackAutoDetected(`STAGE: ${currentAutoBg.name}`);
       };
       localAudio.onpause = () => {
         if (!localAudio.ended) gameState.mediaPaused = true;
@@ -1635,7 +2064,7 @@
 
       localAudio.play().then(() => {
         initAudioAnalyser(localAudio);
-        onPlaybackAutoDetected('RHYTHM SYNC: AUDIO WAVE ACTIVE');
+        onPlaybackAutoDetected(`STAGE: ${currentAutoBg.name}`);
       }).catch(() => {
         startPlaybackAutoDetector();
       });
@@ -1646,12 +2075,14 @@
         alert('有効なURLが見つからないため、デモモード（45秒）で開始します！');
         config.trackTitle = 'DEMO_URL';
         gameState.duration = 45000;
-        onPlaybackAutoDetected('RHYTHM SYNC: DEMO MODE');
+        gameState.hasExternalVisual = false;
+        onPlaybackAutoDetected(`STAGE: ${currentAutoBg.name}`);
         return;
       }
 
       const ytId = extractYouTubeID(url);
       if (ytId && ytReady) {
+        gameState.hasExternalVisual = true;
         document.getElementById('audio-sync-status').textContent = 'RHYTHM SYNC: WAITING YT PLAY...';
         const div = document.createElement('div');
         div.id = 'yt-player';
@@ -1683,7 +2114,8 @@
       const mediaInfo = resolveMediaEmbedInfo(url);
 
       if (mediaInfo.type === 'direct-audio') {
-        document.getElementById('audio-sync-status').textContent = 'RHYTHM SYNC: AUTO DETECTING...';
+        gameState.hasExternalVisual = false;
+        document.getElementById('audio-sync-status').textContent = `STAGE: ${currentAutoBg.name}`;
         localAudio.src = mediaInfo.url;
         localAudio.onloadedmetadata = () => {
           if (localAudio.duration && isFinite(localAudio.duration)) {
@@ -1692,7 +2124,7 @@
         };
         localAudio.onplaying = () => {
           initAudioAnalyser(localAudio);
-          onPlaybackAutoDetected('RHYTHM SYNC: STREAM PLAYING');
+          onPlaybackAutoDetected(`STAGE: ${currentAutoBg.name}`);
         };
         localAudio.onpause = () => {
           if (!localAudio.ended) gameState.mediaPaused = true;
@@ -1700,11 +2132,12 @@
         localAudio.onended = () => finishGame();
         localAudio.play().then(() => {
           initAudioAnalyser(localAudio);
-          onPlaybackAutoDetected('RHYTHM SYNC: STREAM PLAYING');
+          onPlaybackAutoDetected(`STAGE: ${currentAutoBg.name}`);
         }).catch(() => {});
         scheduleAutoPlayCommands(2200);
 
       } else if (mediaInfo.type === 'direct-video') {
+        gameState.hasExternalVisual = true;
         document.getElementById('audio-sync-status').textContent = 'RHYTHM SYNC: AUTO DETECTING...';
         const video = document.createElement('video');
         video.id = 'bg-video';
@@ -1735,6 +2168,7 @@
         scheduleAutoPlayCommands(2200);
 
       } else if (mediaInfo.type === 'iframe-auto') {
+        gameState.hasExternalVisual = true;
         document.getElementById('audio-sync-status').textContent = `RHYTHM SYNC: ${mediaInfo.provider.toUpperCase()}...`;
         const iframe = document.createElement('iframe');
         iframe.id = 'external-embed-frame';
@@ -1747,7 +2181,7 @@
         scheduleAutoPlayCommands(2200);
 
       } else {
-        // Pokekara等の外部ページ：プレイヤーの再生ボタンを押すと自動判別してゲーム開始
+        gameState.hasExternalVisual = true;
         document.getElementById('audio-sync-status').textContent = `AUTO DETECT: TAP PLAYER PLAY`;
         bgContainer.classList.add('awaiting-manual-play');
 
@@ -1775,6 +2209,8 @@
     canvas.height = window.innerHeight;
     bgEffectCanvas.width = window.innerWidth;
     bgEffectCanvas.height = window.innerHeight;
+    fgFancyCanvas.width = window.innerWidth;
+    fgFancyCanvas.height = window.innerHeight;
   }
   window.addEventListener('resize', resizeCanvas);
 
@@ -1783,6 +2219,7 @@
     resizeCanvas();
     activeBgEffects = [];
     bgBanner = null;
+    initFancyStageVisuals();
     showScreen('game-screen');
 
     gameState = {
@@ -1790,6 +2227,7 @@
       playbackConfirmed: false,
       playbackConfirmedAt: 0,
       mediaPaused: false,
+      hasExternalVisual: false,
       score: 0,
       combo: 0,
       maxCombo: 0,
@@ -1809,6 +2247,7 @@
       duration: 90000,
       audioReactive: false,
       prevEnergy: 0,
+      currentEnergy: 0.2,
       lastBeatTime: performance.now()
     };
     updateHud();
@@ -2212,7 +2651,7 @@
     ctx.lineTo(botRight, bottomY);
     ctx.lineTo(botLeft, bottomY);
     ctx.closePath();
-    ctx.fillStyle = gameState.isFever ? 'rgba(38, 12, 58, 0.86)' : palette.bg;
+    ctx.fillStyle = gameState.isFever ? 'rgba(34, 10, 52, 0.91)' : palette.bg;
     ctx.fill();
     ctx.clip();
 
@@ -2234,7 +2673,7 @@
         gameState.laneFlash[i] = Math.max(0, gameState.laneFlash[i] - dt * 4.5);
       }
 
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.24)';
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.moveTo(bTop.x1, bTop.y);
@@ -2248,14 +2687,14 @@
       ctx.lineTo(bBot.x1, bBot.y);
       ctx.closePath();
       ctx.fillStyle = gameState.lanePressed[i] ? theme[i].note : theme[i].key;
-      ctx.globalAlpha = gameState.lanePressed[i] ? 0.55 : 0.22;
+      ctx.globalAlpha = gameState.lanePressed[i] ? 0.55 : 0.24;
       ctx.fill();
       ctx.globalAlpha = 1.0;
     }
 
     const bTopEnd = getLaneBoundsAtP(0, config.lanes);
     const bBotEnd = getLaneBoundsAtP(maxP, config.lanes);
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.24)';
     ctx.beginPath();
     ctx.moveTo(bTopEnd.x1, bTopEnd.y);
     ctx.lineTo(bBotEnd.x1, bBotEnd.y);
@@ -2266,7 +2705,7 @@
       ctx.save();
       ctx.textAlign = 'center';
       ctx.font = '900 2.5rem "Fredoka One", sans-serif';
-      ctx.fillStyle = gameState.isFever ? 'rgba(255, 230, 0, 0.34)' : 'rgba(255, 255, 255, 0.22)';
+      ctx.fillStyle = gameState.isFever ? 'rgba(255, 230, 0, 0.36)' : 'rgba(255, 255, 255, 0.24)';
       ctx.fillText(gameState.combo, w * 0.5, (topY + hitY) * 0.54);
       ctx.font = 'bold 0.78rem "M PLUS Rounded 1c", sans-serif';
       ctx.fillText(gameState.isFever ? 'FEVER COMBO' : 'COMBO', w * 0.5, (topY + hitY) * 0.54 + 20);
@@ -2286,7 +2725,7 @@
         const b1 = getLaneBoundsAtP(Math.max(0, pair[0].headP), pair[0].startLane);
         const b2 = getLaneBoundsAtP(Math.max(0, pair[1].headP), pair[1].startLane);
         ctx.save();
-        ctx.strokeStyle = 'rgba(255, 230, 0, 0.75)';
+        ctx.strokeStyle = 'rgba(255, 230, 0, 0.78)';
         ctx.lineWidth = 3;
         ctx.setLineDash([6, 4]);
         ctx.beginPath();
@@ -2440,6 +2879,20 @@
     ctx.stroke();
     ctx.restore();
 
+    ctx.restore();
+
+    // 5.5 フィールド外枠ネオンエッジ（背景映像が鮮明でもレーン境界をくっきり際立たせる）
+    ctx.save();
+    ctx.strokeStyle = gameState.isFever ? 'rgba(255, 230, 0, 0.78)' : 'rgba(56, 189, 248, 0.62)';
+    ctx.shadowColor = gameState.isFever ? '#ffe600' : palette.line;
+    ctx.shadowBlur = 12;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(topLeft, topY);
+    ctx.lineTo(botLeft, bottomY);
+    ctx.moveTo(topRight, topY);
+    ctx.lineTo(botRight, bottomY);
+    ctx.stroke();
     ctx.restore();
 
     // 6. 火花パーティクル描画
