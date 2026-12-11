@@ -295,156 +295,6 @@
     cursor: pointer;
   }
 
-  /* ==================== 選曲リスト（履歴） ==================== */
-  .hist-open-btn {
-    background: linear-gradient(135deg, #6366f1, #a855f7);
-    border: 1px solid rgba(255, 255, 255, 0.45);
-    color: #fff;
-    font-size: 0.78rem;
-    font-weight: bold;
-    padding: 5px 12px;
-    border-radius: 20px;
-    cursor: pointer;
-    white-space: nowrap;
-  }
-  .hist-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 100;
-    background: rgba(5, 4, 18, 0.82);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 12px;
-  }
-  .hist-overlay.open { display: flex; }
-  .hist-panel {
-    width: 100%;
-    max-width: 560px;
-    max-height: 100%;
-    display: flex;
-    flex-direction: column;
-    background: linear-gradient(180deg, #241a47 0%, #140d2b 100%);
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    border-radius: 16px;
-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
-    overflow: hidden;
-  }
-  .hist-head {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 10px 14px;
-    font-family: 'Fredoka One', cursive;
-    font-size: 1.1rem;
-    color: #ff6b9d;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-  }
-  .hist-head .hist-count {
-    flex: 1;
-    font-family: 'M PLUS Rounded 1c', sans-serif;
-    font-size: 0.72rem;
-    color: #a5b4fc;
-  }
-  .hist-close {
-    background: rgba(255, 255, 255, 0.14);
-    border: none;
-    color: #fff;
-    width: 30px; height: 30px;
-    border-radius: 50%;
-    font-size: 0.95rem;
-    cursor: pointer;
-  }
-  .hist-list {
-    flex: 1;
-    min-height: 120px;
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
-    touch-action: pan-y;
-    padding: 8px 10px;
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
-  }
-  .hist-empty {
-    text-align: center;
-    color: #94a3b8;
-    font-size: 0.82rem;
-    padding: 30px 10px;
-    line-height: 1.6;
-  }
-  .hist-item {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    background: rgba(255, 255, 255, 0.07);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    border-radius: 12px;
-    padding: 8px 10px;
-    cursor: pointer;
-  }
-  .hist-item.current {
-    border-color: #ffe600;
-    box-shadow: 0 0 10px rgba(255, 230, 0, 0.35);
-  }
-  .hist-rank {
-    width: 50px;
-    min-width: 50px;
-    text-align: center;
-    font-family: 'Fredoka One', cursive;
-    font-size: 1.45rem;
-    line-height: 1.1;
-  }
-  .hist-rank small {
-    display: block;
-    font-family: 'M PLUS Rounded 1c', sans-serif;
-    font-size: 0.56rem;
-    color: #94a3b8;
-  }
-  .rk-SSS { color: #ffe600; text-shadow: 0 0 10px #ff2a85; }
-  .rk-S   { color: #ffd54a; text-shadow: 0 0 8px rgba(255, 180, 0, 0.8); }
-  .rk-A   { color: #ff6b9d; }
-  .rk-B   { color: #38bdf8; }
-  .rk-C   { color: #4ade80; }
-  .rk-D   { color: #94a3b8; }
-  .rk-none { color: #64748b; }
-  .hist-main { flex: 1; min-width: 0; }
-  .hist-title {
-    font-size: 0.88rem;
-    font-weight: 900;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .hist-sub {
-    font-size: 0.64rem;
-    color: #a5b4fc;
-    margin-top: 2px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .hist-del {
-    background: rgba(248, 113, 113, 0.18);
-    border: 1px solid rgba(248, 113, 113, 0.5);
-    color: #fca5a5;
-    width: 28px; height: 28px;
-    border-radius: 8px;
-    font-size: 0.8rem;
-    cursor: pointer;
-  }
-  .hist-foot {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 9px 12px;
-    border-top: 1px solid rgba(255, 255, 255, 0.12);
-    flex-wrap: wrap;
-  }
-  .hist-foot .hist-foot-label { font-size: 0.72rem; color: #a5b4fc; font-weight: bold; }
-  .hist-foot .btn-group { flex: 1; min-width: 160px; }
-  .hist-foot .select-btn { padding: 6px 2px; font-size: 0.74rem; }
-
   /* ==================== 3. ゲーム画面 ==================== */
   #game-screen {
     background: #050714;
@@ -732,7 +582,6 @@
   <div id="menu-screen" class="screen">
     <div class="menu-top-bar">
       <div class="menu-header">GAME SETTINGS</div>
-      <button class="hist-open-btn" onclick="openHistory()">🎵 選曲リスト</button>
       <div class="best-record-badge" id="menu-best-badge">BEST: 0 / RANK: -</div>
     </div>
 
@@ -895,28 +744,6 @@
           <button class="popup-btn btn-mode" onclick="backToMenu()">🎛️ モード画面</button>
           <button class="popup-btn btn-exit" onclick="exitGame()">🚪 終了</button>
         </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- 選曲リスト（履歴） -->
-  <div id="history-modal" class="hist-overlay">
-    <div class="hist-panel">
-      <div class="hist-head">
-        <span>🎵 選曲リスト</span>
-        <span class="hist-count" id="hist-count"></span>
-        <button class="hist-close" onclick="closeHistory()">✕</button>
-      </div>
-      <div class="hist-list" id="hist-list"></div>
-      <div class="hist-foot">
-        <span class="hist-foot-label">履歴の保持数</span>
-        <div class="btn-group" id="hist-limit-group">
-          <button class="select-btn" data-val="20">20</button>
-          <button class="select-btn" data-val="30">30</button>
-          <button class="select-btn" data-val="40">40</button>
-          <button class="select-btn" data-val="50">50</button>
-        </div>
-        <button class="mini-toggle" onclick="clearHistory()">全削除</button>
       </div>
     </div>
   </div>
@@ -1257,10 +1084,6 @@
   function updateUrlInputSanitize() {
     const parsed = parseSharedTextAndUrl(urlInputEl.value);
     if (parsed.url) {
-      const hist = findHistoryByUrl(parsed.url);
-      if (hist && hist.title && parsed.title === parsed.url.replace(/^https?:\/\//i, '')) {
-        parsed.title = hist.title;   // 履歴に曲名があれば引き継ぐ
-      }
       urlInputEl.value = parsed.url;
       urlPreviewEl.textContent = parsed.title !== parsed.url.replace(/^https?:\/\//i, '')
         ? `✓ 曲名: ${parsed.title} / URL抽出済`
@@ -2047,199 +1870,6 @@
     }
   });
 
-  /* ==================== 履歴（選曲リスト） ==================== */
-  const HISTORY_KEY = 'wing_history_v1';
-  const HISTORY_LIMIT_KEY = 'wing_history_limit_v1';
-  const HISTORY_LIMITS = [20, 30, 40, 50];
-  const RANK_ORDER = ['SSS', 'S', 'A', 'B', 'C', 'D'];
-
-  let historyLimit = (() => {
-    try {
-      const v = parseInt(localStorage.getItem(HISTORY_LIMIT_KEY));
-      return HISTORY_LIMITS.includes(v) ? v : 20;
-    } catch { return 20; }
-  })();
-
-  function loadHistory() {
-    try {
-      const list = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
-      return Array.isArray(list) ? list : [];
-    } catch { return []; }
-  }
-
-  function saveHistory(list) {
-    list.sort((a, b) => b.lastPlayed - a.lastPlayed);
-    if (list.length > historyLimit) list.length = historyLimit;
-    try { localStorage.setItem(HISTORY_KEY, JSON.stringify(list)); } catch {}
-  }
-
-  function historyKeyForUrl(url) { return 'u:' + songKey(url); }
-
-  function findHistoryByUrl(url) {
-    if (!url) return null;
-    const k = historyKeyForUrl(url);
-    return loadHistory().find(h => h.key === k) || null;
-  }
-
-  /* プレイ開始時に履歴へ登録（同じ曲は先頭へ移動し回数を加算） */
-  function recordHistoryEntry() {
-    let key, entry;
-    if (config.mode === 'url') {
-      if (!config.currentUrl) return;
-      key = historyKeyForUrl(config.currentUrl);
-      entry = { key, type: 'url', url: config.currentUrl, title: config.trackTitle };
-    } else {
-      if (!config.fileUrl || !config.trackTitle) return;
-      key = 'f:' + config.trackTitle;
-      entry = { key, type: 'file', title: config.trackTitle };
-    }
-    const list = loadHistory();
-    const idx = list.findIndex(h => h.key === key);
-    const prev = idx >= 0 ? list.splice(idx, 1)[0] : null;
-    list.push({ ...entry, plays: (prev ? prev.plays || 0 : 0) + 1, lastPlayed: Date.now() });
-    saveHistory(list);
-  }
-
-  /* 曲名ごとの最高ランク（全設定の中で最も良いもの）と現在設定のランクを取得 */
-  function getRankInfoForTitle(title, records) {
-    const t = String(title || '').slice(0, 30);
-    let best = null;
-    for (const [k, rec] of Object.entries(records)) {
-      const m = k.match(/^(\d)K_(easy|normal|hard)_(.*)$/);
-      if (!m || m[3] !== t || !rec) continue;
-      const ri = RANK_ORDER.indexOf(rec.rank);
-      if (ri < 0) continue;
-      if (!best || ri < best.ri || (ri === best.ri && rec.score > best.score)) {
-        best = { ri, rank: rec.rank, score: rec.score, lanes: m[1], diff: m[2] };
-      }
-    }
-    const cur = records[`${config.lanes}K_${config.difficulty}_${t}`];
-    return { best, cur: cur || null };
-  }
-
-  const DIFF_LABEL = { easy: '簡単', normal: 'ノーマル', hard: '難しい' };
-
-  function currentSongKey() {
-    if (config.mode === 'url') {
-      const p = parseSharedTextAndUrl(urlInputEl.value);
-      return p.url ? historyKeyForUrl(p.url) : '';
-    }
-    return config.fileUrl && config.trackTitle ? 'f:' + config.trackTitle : '';
-  }
-
-  function openHistory() {
-    renderHistory();
-    document.getElementById('history-modal').classList.add('open');
-  }
-  function closeHistory() {
-    document.getElementById('history-modal').classList.remove('open');
-  }
-  document.getElementById('history-modal').addEventListener('click', (e) => {
-    if (e.target.id === 'history-modal') closeHistory();
-  });
-
-  function renderHistory() {
-    const list = loadHistory().sort((a, b) => b.lastPlayed - a.lastPlayed);
-    const records = loadRecords();
-    const box = document.getElementById('hist-list');
-    box.textContent = '';
-    document.getElementById('hist-count').textContent = `${list.length} / ${historyLimit} 曲`;
-    document.querySelectorAll('#hist-limit-group .select-btn').forEach(b => {
-      b.classList.toggle('active', parseInt(b.dataset.val) === historyLimit);
-    });
-
-    if (list.length === 0) {
-      const empty = document.createElement('div');
-      empty.className = 'hist-empty';
-      empty.textContent = 'まだ履歴がありません。曲をプレイするとここに追加されます。';
-      box.appendChild(empty);
-      return;
-    }
-
-    const curKey = currentSongKey();
-    list.forEach(h => {
-      const info = getRankInfoForTitle(h.title, records);
-      const row = document.createElement('div');
-      row.className = 'hist-item' + (h.key === curKey ? ' current' : '');
-
-      const rk = document.createElement('div');
-      rk.className = 'hist-rank ' + (info.best ? 'rk-' + info.best.rank : 'rk-none');
-      rk.textContent = info.best ? info.best.rank : '-';
-      const rkSmall = document.createElement('small');
-      rkSmall.textContent = info.best ? 'BEST' : 'NO REC';
-      rk.appendChild(rkSmall);
-
-      const main = document.createElement('div');
-      main.className = 'hist-main';
-      const title = document.createElement('div');
-      title.className = 'hist-title';
-      title.textContent = (h.type === 'file' ? '📁 ' : '🌐 ') + (h.title || '(無題)');
-      const sub = document.createElement('div');
-      sub.className = 'hist-sub';
-      const d = new Date(h.lastPlayed);
-      const parts = [];
-      if (info.best) parts.push(`${info.best.score.toLocaleString()}点 (${info.best.lanes}K・${DIFF_LABEL[info.best.diff]})`);
-      if (info.cur && (!info.best || info.cur.rank !== info.best.rank)) parts.push(`現設定: ${info.cur.rank}`);
-      parts.push(`${d.getMonth() + 1}/${d.getDate()}`);
-      parts.push(`${h.plays || 1}回`);
-      sub.textContent = parts.join(' ・ ');
-      main.appendChild(title);
-      main.appendChild(sub);
-
-      const del = document.createElement('button');
-      del.className = 'hist-del';
-      del.textContent = '🗑';
-      del.title = '履歴から削除';
-      del.addEventListener('click', (e) => {
-        e.stopPropagation();
-        saveHistory(loadHistory().filter(x => x.key !== h.key));
-        renderHistory();
-      });
-
-      row.addEventListener('click', () => selectHistoryEntry(h));
-      row.appendChild(rk);
-      row.appendChild(main);
-      row.appendChild(del);
-      box.appendChild(row);
-    });
-  }
-
-  function selectHistoryEntry(h) {
-    closeHistory();
-    if (h.type === 'url') {
-      document.querySelector('#mode-group .select-btn[data-val="url"]').click();
-      urlInputEl.value = h.url;
-      config.trackTitle = h.title;
-      updateUrlInputSanitize();
-    } else {
-      document.querySelector('#mode-group .select-btn[data-val="file"]').click();
-      // スマホ内のファイルは保存できないため、同じファイルを選び直してもらう
-      document.getElementById('file-name-display').textContent = `📁 「${h.title}」をもう一度選択してください`;
-      document.getElementById('audio-file-input').click();
-    }
-    updateMenuBestBadge();
-  }
-
-  setupButtonGroup('hist-limit-group', val => {
-    const next = parseInt(val);
-    const count = loadHistory().length;
-    if (next < count && !confirm(`保持数を${next}件にすると、古い履歴${count - next}件が削除されます。よろしいですか？`)) {
-      renderHistory();
-      return;
-    }
-    historyLimit = next;
-    try { localStorage.setItem(HISTORY_LIMIT_KEY, String(next)); } catch {}
-    saveHistory(loadHistory());
-    renderHistory();
-  });
-
-  function clearHistory() {
-    if (!loadHistory().length) return;
-    if (!confirm('履歴をすべて削除しますか？（ハイスコア記録は残ります）')) return;
-    try { localStorage.removeItem(HISTORY_KEY); } catch {}
-    renderHistory();
-  }
-
   /* ==================== メディア読み込み＆自動再生判別エンジン ==================== */
   const localAudio = document.getElementById('local-audio-player');
   const bgContainer = document.getElementById('bg-media-container');
@@ -2772,7 +2402,6 @@
         config.needMic = config.micEnabled && !config.manualLengthMs;
       }
     }
-    recordHistoryEntry();
     ensureAudioContext();
     resizeCanvas();
     activeBgEffects = [];
