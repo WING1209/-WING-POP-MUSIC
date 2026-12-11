@@ -588,6 +588,15 @@
             <button class="select-btn" data-val="hard">難しい</button>
           </div>
         </div>
+
+        <div class="menu-box">
+          <span class="menu-label">⚡ 連譜（連続ブロック）頻度</span>
+          <div class="btn-group" id="burst-group">
+            <button class="select-btn" data-val="weak">弱</button>
+            <button class="select-btn active" data-val="mid">中</button>
+            <button class="select-btn" data-val="strong">強</button>
+          </div>
+        </div>
       </div>
 
       <div class="menu-col">
@@ -708,6 +717,7 @@
   const config = {
     lanes: 4,
     difficulty: 'easy',
+    burstLevel: 'mid',
     skin: 'piano',
     speedMult: 1.0,
     offsetMs: 0,
@@ -836,6 +846,45 @@
   };
 
   /* ==================== 「ハ」の字（台形パースペクティブ）画面フィット座標計算 ==================== */
+  /* ==================== 連譜（連続ブロック）設定 ====================
+     chance   : 1回のノーツ生成タイミングで連譜になる確率
+     weights  : 連符の種類の出現比率（triplet=3連符 / eighth=8分刻み / sixteenth=16分刻み）
+     lenRange : 連譜の個数の範囲（3連符は常に3個、強では6個になることもある） */
+  const BURST_LEVELS = {
+    weak:   { chance: 0.10, weights: { triplet: 60, eighth: 32, sixteenth: 8  }, eighthLen: [4, 5], sixteenthLen: [4, 4] },
+    mid:    { chance: 0.20, weights: { triplet: 40, eighth: 38, sixteenth: 22 }, eighthLen: [4, 6], sixteenthLen: [4, 6] },
+    strong: { chance: 0.32, weights: { triplet: 28, eighth: 38, sixteenth: 34 }, eighthLen: [5, 8], sixteenthLen: [6, 8] }
+  };
+  /* 難易度ごとの補正（連譜確率の倍率 / 連打間隔の下限ms / 16分の許可） */
+  const BURST_DIFF_ADJUST = {
+    easy:   { chanceMult: 0.8, minSpacingMs: 170, maxLenCap: 5 },
+    normal: { chanceMult: 1.0, minSpacingMs: 135, maxLenCap: 7 },
+    hard:   { chanceMult: 1.2, minSpacingMs: 110, maxLenCap: 8 }
+  };
+
+  /* 曲のテンポ推定用（ノーツ生成間隔の中央値から1拍の長さを推定） */
+  let beatTracker = { lastOnsetAt: 0, intervals: [], beatMs: 520 };
+  function resetBeatTracker() {
+    beatTracker = { lastOnsetAt: 0, intervals: [], beatMs: 520 };
+  }
+  function trackOnsetForTempo(now) {
+    if (beatTracker.lastOnsetAt > 0) {
+      let iv = now - beatTracker.lastOnsetAt;
+      if (iv > 80 && iv < 2400) {
+        while (iv < 320) iv *= 2;     // 細かすぎる間隔は倍に畳み込む
+        while (iv > 820) iv /= 2;     // 長すぎる間隔は半分に畳み込む
+        beatTracker.intervals.push(iv);
+        if (beatTracker.intervals.length > 24) beatTracker.intervals.shift();
+        if (beatTracker.intervals.length >= 6) {
+          const sorted = beatTracker.intervals.slice().sort((a, b) => a - b);
+          const med = sorted[Math.floor(sorted.length / 2)];
+          beatTracker.beatMs = beatTracker.beatMs * 0.8 + med * 0.2;
+        }
+      }
+    }
+    beatTracker.lastOnsetAt = now;
+  }
+
   function getPerspectiveGeometry(w, h) {
     const isLandscape = w > h;
     const topY = isLandscape ? Math.max(46, h * 0.09) : Math.max(82, h * 0.13);
@@ -1689,6 +1738,7 @@
 
   setupButtonGroup('lane-group', val => config.lanes = parseInt(val));
   setupButtonGroup('diff-group', val => config.difficulty = val);
+  setupButtonGroup('burst-group', val => config.burstLevel = val);
   setupButtonGroup('skin-group', val => config.skin = val);
   setupButtonGroup('mode-group', val => {
     config.mode = val;
@@ -2220,6 +2270,7 @@
     activeBgEffects = [];
     bgBanner = null;
     initFancyStageVisuals();
+    resetBeatTracker();
     showScreen('game-screen');
 
     gameState = {
@@ -2281,11 +2332,13 @@
       if (!shouldSpawn) return;
 
       gameState.lastSpawnTime = now;
+      trackOnsetForTempo(now);
       createNonConflictingNotes(diff, onset);
     } else {
       const bpmInterval = config.difficulty === 'easy' ? 760 : config.difficulty === 'normal' ? 540 : 380;
       if (now - gameState.lastBeatTime < bpmInterval) return;
       gameState.lastBeatTime = now;
+      beatTracker.beatMs = bpmInterval < 400 ? bpmInterval * 2 : bpmInterval;
 
       if (Math.random() < 0.25) return;
 
@@ -2312,6 +2365,9 @@
     }
     if (availableLanes.length === 0) return;
 
+    // 連譜（3連符・8分連打・16分連打）を一定確率で生成
+    if (tryCreateBurst(availableLanes)) return;
+
     const doubleProb = diff.doubleChance + (onset > 0.14 ? 0.15 : 0);
     const count = (availableLanes.length >= 2 && Math.random() < doubleProb) ? 2 : 1;
     const groupId = count === 2 ? (performance.now() + Math.random()) : null;
@@ -2337,6 +2393,92 @@
       pushNoteFromSpec(leftSpec, groupId);
       pushNoteFromSpec(rightSpec, groupId);
     }
+  }
+
+  /* 重み付き抽選 */
+  function pickWeighted(weights) {
+    const entries = Object.entries(weights);
+    const total = entries.reduce((a, [, w]) => a + w, 0);
+    let r = Math.random() * total;
+    for (const [k, w] of entries) {
+      r -= w;
+      if (r <= 0) return k;
+    }
+    return entries[0][0];
+  }
+
+  /* 連譜を生成できたら true を返す（通常ノーツ生成をスキップさせる） */
+  function tryCreateBurst(availableLanes) {
+    const lv = BURST_LEVELS[config.burstLevel] || BURST_LEVELS.mid;
+    const adj = BURST_DIFF_ADJUST[config.difficulty] || BURST_DIFF_ADJUST.normal;
+    if (Math.random() >= lv.chance * adj.chanceMult) return false;
+
+    // 画面上に未処理のノーツが溜まっている間は連譜を出さない（詰まり防止）
+    const pending = gameState.notes.filter(n => !n.completed && n.headP < 0.9).length;
+    if (pending >= 3) return false;
+
+    const beat = Math.min(820, Math.max(320, beatTracker.beatMs));
+    let kind = pickWeighted(lv.weights);
+    let spacing, count;
+
+    if (kind === 'triplet') {
+      spacing = beat / 3;                                  // 1拍を3等分
+      count = (config.burstLevel === 'strong' && Math.random() < 0.35) ? 6 : 3;
+    } else if (kind === 'eighth') {
+      spacing = beat / 2;                                  // 8分音符
+      count = lv.eighthLen[0] + Math.floor(Math.random() * (lv.eighthLen[1] - lv.eighthLen[0] + 1));
+    } else {
+      spacing = beat / 4;                                  // 16分音符
+      count = lv.sixteenthLen[0] + Math.floor(Math.random() * (lv.sixteenthLen[1] - lv.sixteenthLen[0] + 1));
+    }
+
+    // 速すぎて押せない間隔は、1段階ゆるい刻みに落とす
+    if (spacing < adj.minSpacingMs) {
+      if (kind === 'sixteenth') { spacing = beat / 2; kind = 'eighth'; }
+      else if (kind === 'triplet') { spacing = beat / 2; }
+    }
+    spacing = Math.max(adj.minSpacingMs, spacing);
+    count = Math.min(count, adj.maxLenCap);
+
+    // 配置パターン：同レーン連打 / 階段 / 2レーン交互（トリル）
+    const lanesSorted = availableLanes.slice().sort((a, b) => a - b);
+    const pattern = pickWeighted({ same: 50, stair: 25, trill: 25 });
+    const laneSeq = [];
+    const startLane = lanesSorted[Math.floor(Math.random() * lanesSorted.length)];
+
+    if (pattern === 'stair') {
+      // 隣り合う空きレーンが使える方向へ階段状に進む（端で折り返す）
+      let dir = Math.random() < 0.5 ? 1 : -1;
+      let cur = startLane;
+      for (let i = 0; i < count; i++) {
+        laneSeq.push(cur);
+        let next = cur + dir;
+        if (!lanesSorted.includes(next)) {
+          dir = -dir;
+          next = cur + dir;
+          if (!lanesSorted.includes(next)) next = cur;
+        }
+        cur = next;
+      }
+    } else if (pattern === 'trill') {
+      const neighbors = [startLane - 1, startLane + 1].filter(l => lanesSorted.includes(l));
+      const other = neighbors.length ? neighbors[Math.floor(Math.random() * neighbors.length)] : startLane;
+      for (let i = 0; i < count; i++) laneSeq.push(i % 2 === 0 ? startLane : other);
+    } else {
+      for (let i = 0; i < count; i++) laneSeq.push(startLane);
+    }
+
+    // 各ノーツをレーン上流（headPがマイナス側）に等間隔で並べて同時投入
+    const progSpeed = DIFF_SETTINGS[config.difficulty].baseProgSpeed * config.speedMult;
+    const stepP = (spacing / 1000) * progSpeed;
+    for (let i = 0; i < count; i++) {
+      pushNoteFromSpec({ type: 'tap', startLane: laneSeq[i], endLane: laneSeq[i], durP: 0 }, null);
+      gameState.notes[gameState.notes.length - 1].headP = -i * stepP;
+    }
+
+    // 連譜が流れ終わるまで次のノーツ生成を止める（＋少し余白）
+    gameState.lastSpawnTime = performance.now() + (count - 1) * spacing + 120;
+    return true;
   }
 
   function buildNonConflictingNoteSpec(startLane, allowedMin, allowedMax, busyLanes, diff) {
