@@ -273,7 +273,7 @@
   .url-extracted {
     font-size: 0.68rem;
     color: #4ade80;
-    margin-top: 2px;
+    margin-top: 3px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -312,10 +312,19 @@
     align-items: center;
     justify-content: center;
   }
-  #bg-media-container.interactive-media {
+  /* 外部ページ(Pokekara等)の再生ボタンを押せるようにする待機モード */
+  #bg-media-container.interactive-setup {
     pointer-events: auto;
-    opacity: 0.65;
-    z-index: 4;
+    opacity: 0.92;
+    z-index: 6;
+    padding: 72px 12px 120px;
+    background: rgba(5, 7, 20, 0.82);
+  }
+  #bg-media-container.interactive-setup iframe {
+    border-radius: 14px;
+    border: 2px solid #ffe600;
+    box-shadow: 0 0 24px rgba(255, 230, 0, 0.35);
+    background: #000;
   }
   #bg-video, #yt-player, #external-embed-frame {
     width: 100%;
@@ -347,12 +356,12 @@
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
-    z-index: 5;
+    z-index: 8;
     pointer-events: none;
     gap: 8px;
   }
   .score-box {
-    background: rgba(15, 10, 35, 0.75);
+    background: rgba(15, 10, 35, 0.85);
     padding: 6px 12px;
     border-radius: 12px;
     border: 1px solid rgba(255,255,255,0.18);
@@ -425,18 +434,72 @@
     cursor: pointer;
   }
   .force-play-btn {
-    background: rgba(16, 185, 129, 0.85);
-    border: 1px solid #6ee7b7;
+    background: linear-gradient(90deg, #10b981, #059669);
+    border: 2px solid #ffe600;
     color: #fff;
-    padding: 5px 10px;
-    border-radius: 8px;
-    font-size: 0.7rem;
-    font-weight: bold;
+    padding: 7px 12px;
+    border-radius: 10px;
+    font-size: 0.76rem;
+    font-weight: 900;
     cursor: pointer;
     display: none;
+    box-shadow: 0 0 14px rgba(16, 185, 129, 0.6);
   }
   .force-play-btn.visible {
     display: inline-block;
+  }
+
+  /* 外部URL再生ガイドバー */
+  .external-play-guide {
+    position: absolute;
+    bottom: 18px;
+    left: 14px;
+    right: 14px;
+    z-index: 9;
+    background: rgba(15, 10, 35, 0.94);
+    border: 2px solid #ffe600;
+    border-radius: 14px;
+    padding: 10px 14px;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    text-align: center;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.8);
+  }
+  .external-play-guide.visible {
+    display: flex;
+  }
+  .external-guide-text {
+    font-size: 0.76rem;
+    color: #fff;
+    line-height: 1.35;
+  }
+  .external-guide-actions {
+    display: flex;
+    gap: 8px;
+    width: 100%;
+    max-width: 420px;
+  }
+  .external-guide-btn {
+    flex: 1;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: none;
+    font-weight: 900;
+    font-size: 0.78rem;
+    cursor: pointer;
+    color: #fff;
+  }
+  .btn-start-now {
+    background: linear-gradient(90deg, #ff2a85, #ff7b00);
+  }
+  .btn-open-tab {
+    background: #3b82f6;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 
   /* ==================== 4. リザルト画面 ==================== */
@@ -625,9 +688,9 @@
           </div>
 
           <div id="mode-url-area" class="source-area" style="display:none;">
-            <input type="text" id="media-url-input" class="url-input" placeholder="文章やURLを貼り付け（自動再生コマンド送信対応）">
+            <input type="text" id="media-url-input" class="url-input" placeholder="Pokekara等の共有文やURLをそのまま貼り付け">
             <div class="url-extracted" id="url-extracted-preview"></div>
-            <div class="url-note">※接続と同時に再生コマンドを送信し、再生確認後にゲームを開始します。</div>
+            <div class="url-note">※共有文章から曲名とURLを自動抽出します。外部サイトは再生ボタン押下後にゲーム開始できます。</div>
           </div>
         </div>
       </div>
@@ -656,7 +719,18 @@
       </div>
       <div class="hud-actions">
         <button class="pause-btn" onclick="finishGame()">終了 / 結果へ</button>
-        <button class="force-play-btn" id="force-play-btn" onclick="triggerManualPlayStart()">▶ 再生コマンド送信</button>
+        <button class="force-play-btn" id="force-play-btn" onclick="triggerManualPlayStart()">▶ 再生開始してゲームへ</button>
+      </div>
+    </div>
+
+    <!-- Pokekara等の外部ページ用ガイド -->
+    <div class="external-play-guide" id="external-play-guide">
+      <div class="external-guide-text" id="external-guide-text">
+        画面内のプレイヤーで<strong>「再生」</strong>を押してから、下の「ゲーム開始」をタップしてください！
+      </div>
+      <div class="external-guide-actions">
+        <button class="external-guide-btn btn-start-now" onclick="triggerManualPlayStart()">🎮 再生したのでゲーム開始！</button>
+        <a class="external-guide-btn btn-open-tab" id="external-open-link" href="#" target="_blank" rel="noopener">↗ 別タブで開く</a>
       </div>
     </div>
   </div>
@@ -709,8 +783,8 @@
 
   let gameState = {
     isPlaying: false,
-    playbackConfirmed: false, // 実再生が確認できたか
-    playbackConfirmedAt: 0, // 再生確認が取れた時刻
+    playbackConfirmed: false,
+    playbackConfirmedAt: 0,
     mediaPaused: false,
     score: 0,
     combo: 0,
@@ -821,41 +895,55 @@
     hard:   { baseProgSpeed: 1.35, minGap: 230, onsetDelta: 0.048, silenceThresh: 0.015, doubleChance: 0.48, longChance: 0.34, slideChance: 0.36, durMin: 0.38, durMax: 0.68 }
   };
 
-  /* ==================== 「ハ」の字（台形パースペクティブ）座標計算 ==================== */
+  /* ==================== 「ハ」の字（台形パースペクティブ）画面フィット座標計算 ==================== */
   function getPerspectiveGeometry(w, h) {
     const isLandscape = w > h;
     const topY = isLandscape ? Math.max(46, h * 0.09) : Math.max(82, h * 0.13);
     const hitY = isLandscape ? h - Math.max(54, h * 0.14) : h - Math.max(115, h * 0.18);
     const bottomY = h;
+    const hitSpanY = Math.max(1, hitY - topY);
+    const maxP = (bottomY - topY) / hitSpanY; // 画面最下部(bottomY)での進行度p (約1.16〜1.25)
 
     const topWidth = isLandscape
-      ? Math.min(w * 0.24, 210)
-      : Math.min(w * 0.36, 170);
+      ? Math.min(w * 0.22, 200)
+      : Math.min(w * 0.32, 150);
 
-    const bottomWidth = isLandscape
-      ? Math.min(w * 0.74, 760)
-      : Math.min(w * 0.94, 480);
+    // 画面最下部(bottomY)でも必ず画面幅の96%以内に収まる最大幅を設定し、左右見切れを完全に防止
+    const maxScreenBottomWidth = isLandscape
+      ? Math.min(w * 0.78, 780)
+      : w * 0.96;
+
+    // 判定ライン(p = 1.0)での幅を逆算
+    const hitWidth = topWidth + (maxScreenBottomWidth - topWidth) / maxP;
 
     function getLaneBoundsAtP(p, laneIndex) {
       const topLeft = (w - topWidth) * 0.5;
-      const botLeft = (w - bottomWidth) * 0.5;
-      const curLeft = topLeft + (botLeft - topLeft) * p;
-      const curWidth = topWidth + (bottomWidth - topWidth) * p;
+      const hitLeft = (w - hitWidth) * 0.5;
+      const curLeft = topLeft + (hitLeft - topLeft) * p;
+      const curWidth = topWidth + (hitWidth - topWidth) * p;
       const laneW = curWidth / config.lanes;
       const x1 = curLeft + laneIndex * laneW;
       const x2 = x1 + laneW;
-      const y = topY + (hitY - topY) * p;
+      const y = topY + hitSpanY * p;
       return { x1, x2, cx: (x1 + x2) * 0.5, w: laneW, y };
     }
 
     function getNearestLaneAtX(clientX) {
-      const botLeft = (w - bottomWidth) * 0.5;
-      const laneW = bottomWidth / config.lanes;
-      const rawLane = Math.floor((clientX - botLeft) / laneW);
+      // タッチ位置（判定ライン〜鍵盤中央付近）のレーン境界で判定
+      const touchP = Math.min(maxP, 1.08);
+      const bFirst = getLaneBoundsAtP(touchP, 0);
+      const bLast = getLaneBoundsAtP(touchP, config.lanes - 1);
+      const totalW = Math.max(1, bLast.x2 - bFirst.x1);
+      const laneW = totalW / config.lanes;
+      const rawLane = Math.floor((clientX - bFirst.x1) / laneW);
       return Math.max(0, Math.min(config.lanes - 1, rawLane));
     }
 
-    return { w, h, isLandscape, topY, hitY, bottomY, topWidth, bottomWidth, getLaneBoundsAtP, getNearestLaneAtX };
+    return {
+      w, h, isLandscape, topY, hitY, bottomY, maxP,
+      topWidth, hitWidth, maxScreenBottomWidth,
+      getLaneBoundsAtP, getNearestLaneAtX
+    };
   }
 
   /* ==================== ハイスコア保存（localStorage） ==================== */
@@ -904,40 +992,53 @@
     return isNewBest;
   }
 
-  /* ==================== URL抽出・https:// 補正 ==================== */
-  function sanitizeMediaUrl(rawText) {
-    if (!rawText) return '';
+  /* ==================== URL抽出・共有テキスト曲名解析・https:// 補正 ==================== */
+  function parseSharedTextAndUrl(rawText) {
+    if (!rawText) return { url: '', title: '' };
     const trimmed = rawText.trim();
-    if (!trimmed) return '';
+    if (!trimmed) return { url: '', title: '' };
 
+    // Pokekara等の共有文『#曲名』や「曲名」から曲タイトルを抽出
+    let extractedTitle = '';
+    const bracketMatch = trimmed.match(/[『「]([^』」]+)[』」]/);
+    if (bracketMatch && bracketMatch[1]) {
+      extractedTitle = bracketMatch[1].replace(/^#/, '').trim();
+    }
+
+    let cleanUrl = '';
     const httpMatch = trimmed.match(/https?:\/\/[^\s"'<>]+/i);
     if (httpMatch) {
-      return httpMatch[0].replace(/^http:\/\//i, 'https://');
+      cleanUrl = httpMatch[0].replace(/^http:\/\//i, 'https://');
+    } else {
+      const domainMatch = trimmed.match(/(?:www\.)?[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}(?:\/[^\s"'<>]*)?/);
+      if (domainMatch) {
+        cleanUrl = 'https://' + domainMatch[0].replace(/^https?:\/\//i, '');
+      }
     }
 
-    const domainMatch = trimmed.match(/(?:www\.)?[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}(?:\/[^\s"'<>]*)?/);
-    if (domainMatch) {
-      return 'https://' + domainMatch[0].replace(/^https?:\/\//i, '');
-    }
-
-    return '';
+    return {
+      url: cleanUrl,
+      title: extractedTitle || (cleanUrl ? cleanUrl.replace(/^https?:\/\//i, '') : '')
+    };
   }
 
   const urlInputEl = document.getElementById('media-url-input');
   const urlPreviewEl = document.getElementById('url-extracted-preview');
 
   function updateUrlInputSanitize() {
-    const cleanUrl = sanitizeMediaUrl(urlInputEl.value);
-    if (cleanUrl) {
-      urlInputEl.value = cleanUrl;
-      urlPreviewEl.textContent = `✓ 適用URL: ${cleanUrl}`;
-      config.trackTitle = cleanUrl.replace(/^https?:\/\//i, '');
+    const parsed = parseSharedTextAndUrl(urlInputEl.value);
+    if (parsed.url) {
+      urlInputEl.value = parsed.url;
+      urlPreviewEl.textContent = parsed.title !== parsed.url.replace(/^https?:\/\//i, '')
+        ? `✓ 曲名: ${parsed.title} / URL抽出済`
+        : `✓ 適用URL: ${parsed.url}`;
+      config.trackTitle = parsed.title;
     } else {
       urlPreviewEl.textContent = '';
       config.trackTitle = 'URL_DEMO';
     }
     updateMenuBestBadge();
-    return cleanUrl;
+    return parsed.url;
   }
 
   urlInputEl.addEventListener('blur', updateUrlInputSanitize);
@@ -1304,10 +1405,10 @@
   /* ==================== メディア読み込み・再生確認＆自動再生コマンド送信管理 ==================== */
   const localAudio = document.getElementById('local-audio-player');
   const bgContainer = document.getElementById('bg-media-container');
+  const extGuideEl = document.getElementById('external-play-guide');
   let ytPlayer = null;
   let ytReady = false;
   let playCommandTimers = [];
-  let playbackPollTimer = null;
 
   const tag = document.createElement('script');
   tag.src = "https://www.youtube.com/iframe_api";
@@ -1324,16 +1425,16 @@
 
   function resolveMediaEmbedInfo(rawUrl) {
     if (/\.(mp3|wav|ogg|m4a|aac|flac)(\?.*)?$/i.test(rawUrl)) {
-      return { type: 'direct-audio', url: rawUrl };
+      return { type: 'direct-audio', url: rawUrl, provider: 'audio' };
     }
     if (/\.(mp4|webm|mov|m3u8)(\?.*)?$/i.test(rawUrl)) {
-      return { type: 'direct-video', url: rawUrl };
+      return { type: 'direct-video', url: rawUrl, provider: 'video' };
     }
 
     const vimeoMatch = rawUrl.match(/vimeo\.com\/(?:video\/)?(\d+)/i);
     if (vimeoMatch) {
       return {
-        type: 'iframe',
+        type: 'iframe-auto',
         url: `https://player.vimeo.com/video/${vimeoMatch[1]}?autoplay=1&autopause=0&playsinline=1`,
         provider: 'vimeo'
       };
@@ -1341,7 +1442,7 @@
 
     if (/soundcloud\.com\//i.test(rawUrl)) {
       return {
-        type: 'iframe',
+        type: 'iframe-auto',
         url: `https://w.soundcloud.com/player/?url=${encodeURIComponent(rawUrl)}&auto_play=true&visual=true`,
         provider: 'soundcloud'
       };
@@ -1350,7 +1451,7 @@
     const dmMatch = rawUrl.match(/(?:dailymotion\.com\/video\/|dai\.ly\/)([a-zA-Z0-9]+)/i);
     if (dmMatch) {
       return {
-        type: 'iframe',
+        type: 'iframe-auto',
         url: `https://www.dailymotion.com/embed/video/${dmMatch[1]}?autoplay=1&mute=0`,
         provider: 'dailymotion'
       };
@@ -1359,27 +1460,34 @@
     const nicoMatch = rawUrl.match(/nicovideo\.jp\/watch\/([a-z]{2}\d+)/i);
     if (nicoMatch) {
       return {
-        type: 'iframe',
+        type: 'iframe-auto',
         url: `https://embed.nicovideo.jp/watch/${nicoMatch[1]}?autoplay=1`,
         provider: 'niconico'
       };
     }
 
+    // Pokekara等の外部Webページ（ブラウザ仕様でユーザータップ再生が必要なサイト）
+    let hostName = 'EXTERNAL';
     try {
       const u = new URL(rawUrl);
+      hostName = u.hostname.replace(/^www\./, '').toUpperCase();
       if (!u.searchParams.has('autoplay')) u.searchParams.set('autoplay', '1');
-      if (!u.searchParams.has('auto_play')) u.searchParams.set('auto_play', 'true');
       if (!u.searchParams.has('playsinline')) u.searchParams.set('playsinline', '1');
-      return { type: 'iframe', url: u.toString(), provider: 'generic' };
+      return { type: 'iframe-manual', url: u.toString(), rawUrl, provider: hostName };
     } catch {
-      return { type: 'iframe', url: rawUrl, provider: 'generic' };
+      return { type: 'iframe-manual', url: rawUrl, rawUrl, provider: hostName };
     }
   }
 
-  // 再生が実際に始まったことを確認してからゲーム開始（ノーツ生成・ゲームタイマー開始）
+  // 再生が実際に始まったことを確認してからゲーム開始
   function confirmPlaybackAndStartGame(labelText) {
     if (!gameState.isPlaying) return;
     gameState.mediaPaused = false;
+
+    // 外部プレイヤーのセットアップUIを解除し、背面に回してゲーム操作を有効化
+    bgContainer.classList.remove('interactive-setup');
+    extGuideEl.classList.remove('visible');
+    document.getElementById('force-play-btn').classList.remove('visible');
 
     if (!gameState.playbackConfirmed) {
       gameState.playbackConfirmed = true;
@@ -1462,7 +1570,7 @@
     }
 
     if (isManualClick) {
-      confirmPlaybackAndStartGame('RHYTHM SYNC: PLAY TRIGGERED');
+      confirmPlaybackAndStartGame('RHYTHM SYNC: PLAY STARTED');
     }
   }
 
@@ -1473,10 +1581,6 @@
   function clearMediaTimers() {
     playCommandTimers.forEach(id => clearTimeout(id));
     playCommandTimers = [];
-    if (playbackPollTimer) {
-      clearInterval(playbackPollTimer);
-      playbackPollTimer = null;
-    }
   }
 
   function scheduleAutoPlayCommands(allowFallbackStartAfterMs = 2500) {
@@ -1490,11 +1594,10 @@
       playCommandTimers.push(id);
     });
 
-    // 外部iframe等でクロスオリジンにより再生完了イベントを返さないサイト向けのフォールバック確認
     if (allowFallbackStartAfterMs > 0) {
       const fallbackId = setTimeout(() => {
         if (gameState.isPlaying && !gameState.playbackConfirmed) {
-          confirmPlaybackAndStartGame('RHYTHM SYNC: COMMAND SENT / START');
+          confirmPlaybackAndStartGame('RHYTHM SYNC: AUTO SYNC START');
         }
       }, allowFallbackStartAfterMs);
       playCommandTimers.push(fallbackId);
@@ -1505,7 +1608,8 @@
     clearMediaTimers();
     localAudio.pause();
     bgContainer.innerHTML = '';
-    bgContainer.classList.remove('interactive-media');
+    bgContainer.classList.remove('interactive-setup');
+    extGuideEl.classList.remove('visible');
     document.getElementById('force-play-btn').classList.remove('visible');
     if (ytPlayer && typeof ytPlayer.destroy === 'function') {
       ytPlayer.destroy();
@@ -1654,18 +1758,34 @@
         });
         scheduleAutoPlayCommands(2500);
 
-      } else {
+      } else if (mediaInfo.type === 'iframe-auto') {
         document.getElementById('audio-sync-status').textContent = `RHYTHM SYNC: CONNECTING ${mediaInfo.provider.toUpperCase()}...`;
         const iframe = document.createElement('iframe');
         iframe.id = 'external-embed-frame';
         iframe.src = mediaInfo.url;
         iframe.allow = 'autoplay; fullscreen; encrypted-media; picture-in-picture';
         iframe.setAttribute('playsinline', '1');
-        iframe.onload = () => {
-          sendUniversalPlayCommand(false);
-        };
+        iframe.onload = () => sendUniversalPlayCommand(false);
         bgContainer.appendChild(iframe);
-        scheduleAutoPlayCommands(2200);
+        scheduleAutoPlayCommands(2400);
+
+      } else {
+        // Pokekara等の外部Webページ：ユーザーがページ内の再生ボタンを押せる状態で表示し、勝手にノーツが流れないよう待機
+        document.getElementById('audio-sync-status').textContent = `WAIT PLAY: ${mediaInfo.provider}`;
+        bgContainer.classList.add('interactive-setup');
+        extGuideEl.classList.add('visible');
+        document.getElementById('external-open-link').href = mediaInfo.rawUrl;
+
+        const iframe = document.createElement('iframe');
+        iframe.id = 'external-embed-frame';
+        iframe.src = mediaInfo.url;
+        iframe.allow = 'autoplay; fullscreen; encrypted-media; picture-in-picture';
+        iframe.setAttribute('playsinline', '1');
+        iframe.onload = () => sendUniversalPlayCommand(false);
+        bgContainer.appendChild(iframe);
+
+        // 自動コマンドは送信するが、勝手にゲームを開始するフォールバックタイマーは動かさない(0ms)
+        scheduleAutoPlayCommands(0);
       }
     }
   }
@@ -1728,10 +1848,7 @@
 
   // ノーツ生成（再生確認後＆無音区間抑制＆交差/同一レーン着地完全防止）
   function spawnNotesFromAudio(now) {
-    // 再生が確認されるまで、または一時停止中はブロックを一切生成しない
     if (!gameState.playbackConfirmed || gameState.mediaPaused) return;
-
-    // 再生確認直後の出だし無音区間（約1.4秒）はノーツ生成を抑える
     if (now - gameState.playbackConfirmedAt < 1400) return;
 
     const diff = DIFF_SETTINGS[config.difficulty];
@@ -1740,10 +1857,8 @@
 
     if (gameState.audioReactive) {
       const { energy, onset, isSilent } = analyzeAudioFrame();
-      // 無音状態時はブロックを生成しない
-      if (isSilent) {
-        return;
-      }
+      if (isSilent) return;
+
       let shouldSpawn = false;
       if (onset >= diff.onsetDelta) {
         shouldSpawn = true;
@@ -1755,12 +1870,10 @@
       gameState.lastSpawnTime = now;
       createNonConflictingNotes(diff, onset);
     } else {
-      // 波形解析が取得できない外部メディア等の場合は出だし・無音休符を交えて控えめに生成
       const bpmInterval = config.difficulty === 'easy' ? 760 : config.difficulty === 'normal' ? 540 : 380;
       if (now - gameState.lastBeatTime < bpmInterval) return;
       gameState.lastBeatTime = now;
 
-      // 約25%の確率で無音休符区間としてスキップ
       if (Math.random() < 0.25) return;
 
       gameState.lastSpawnTime = now;
@@ -2093,7 +2206,6 @@
     const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
     lastFrameTime = now;
 
-    // 再生確認後のみ経過時間を進行させる
     if (gameState.playbackConfirmed && !gameState.mediaPaused) {
       if (now - gameState.startTime >= gameState.duration) {
         finishGame();
@@ -2106,18 +2218,18 @@
     updateAndDrawBgEffects(dt);
 
     const geom = getPerspectiveGeometry(canvas.width, canvas.height);
-    const { w, h, topY, hitY, bottomY, topWidth, bottomWidth, getLaneBoundsAtP } = geom;
+    const { w, h, topY, hitY, bottomY, maxP, topWidth, maxScreenBottomWidth, getLaneBoundsAtP } = geom;
     const progSpeed = DIFF_SETTINGS[config.difficulty].baseProgSpeed * config.speedMult;
     const palette = SKIN_PALETTES[config.skin];
     const theme = palette[config.lanes];
 
     ctx.clearRect(0, 0, w, h);
 
-    // 1. 「ハ」の字（台形）フィールド背景描画
+    // 1. 「ハ」の字（台形）フィールド背景描画（画面幅内に完全フィット）
     const topLeft = (w - topWidth) * 0.5;
     const topRight = topLeft + topWidth;
-    const botLeft = (w - bottomWidth) * 0.5;
-    const botRight = botLeft + bottomWidth;
+    const botLeft = (w - maxScreenBottomWidth) * 0.5;
+    const botRight = botLeft + maxScreenBottomWidth;
 
     ctx.save();
     ctx.beginPath();
@@ -2133,7 +2245,7 @@
     for (let i = 0; i < config.lanes; i++) {
       const bTop = getLaneBoundsAtP(0, i);
       const bHit = getLaneBoundsAtP(1.0, i);
-      const bBot = getLaneBoundsAtP(1.25, i);
+      const bBot = getLaneBoundsAtP(maxP, i);
 
       if (gameState.lanePressed[i] || gameState.laneFlash[i] > 0) {
         const alpha = gameState.lanePressed[i] ? 0.42 : gameState.laneFlash[i] * 0.32;
@@ -2168,15 +2280,15 @@
     }
 
     const bTopEnd = getLaneBoundsAtP(0, config.lanes);
-    const bBotEnd = getLaneBoundsAtP(1.25, config.lanes);
+    const bBotEnd = getLaneBoundsAtP(maxP, config.lanes);
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
     ctx.beginPath();
     ctx.moveTo(bTopEnd.x1, bTopEnd.y);
     ctx.lineTo(bBotEnd.x1, bBotEnd.y);
     ctx.stroke();
 
-    // 再生確認待ち表示
-    if (!gameState.playbackConfirmed) {
+    // 再生確認待ち表示（外部URLセットアップ中以外）
+    if (!gameState.playbackConfirmed && !bgContainer.classList.contains('interactive-setup')) {
       ctx.save();
       ctx.textAlign = 'center';
       ctx.font = 'bold 0.95rem "M PLUS Rounded 1c", sans-serif';
@@ -2314,7 +2426,7 @@
         }
       }
 
-      if (!n.completed && !n.holding && n.headP >= 0 && n.headP <= 1.25) {
+      if (!n.completed && !n.holding && n.headP >= 0 && n.headP <= maxP) {
         const b = getLaneBoundsAtP(n.headP, n.startLane);
         const scale = 0.45 + 0.55 * n.headP;
         const noteH = Math.max(8, 18 * scale);
