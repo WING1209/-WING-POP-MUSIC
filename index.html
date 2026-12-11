@@ -444,6 +444,16 @@
     gap: 6px;
     pointer-events: auto;
   }
+  .song-end-btn {
+    background: linear-gradient(135deg, #ff2a85, #ff7b00);
+    border-color: #ffe600;
+    box-shadow: 0 0 12px rgba(255, 42, 133, 0.6);
+    animation: songEndPulse 1.4s infinite ease-in-out;
+  }
+  @keyframes songEndPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.07); }
+  }
   .pause-btn {
     background: rgba(255, 255, 255, 0.18);
     border: 1px solid rgba(255, 255, 255, 0.35);
@@ -653,6 +663,9 @@
             <input type="text" id="media-url-input" class="url-input" placeholder="Pokekara等の共有文やURLをそのまま貼り付け">
             <div class="url-extracted" id="url-extracted-preview"></div>
             <div class="url-note">※プレイヤーの再生を押すと自動判別してそのままゲームが開始します。</div>
+            <span class="menu-label" style="margin-top:8px;">⏱️ 曲の長さ（任意・初回は空欄でOK）</span>
+            <input type="text" id="media-length-input" class="url-input" inputmode="text" placeholder="例 3:45（再生ページに表示される時間）">
+            <div class="url-note">※Pokekaraなど埋め込みプレイヤーは再生終了を検知できません。初回は空欄で開始し、曲が終わったら画面右上の「🎵 曲が終わった」を押すと長さを自動記録し、次回から同じ曲は自動で終了します（入力して指定も可）。</div>
           </div>
         </div>
       </div>
@@ -681,6 +694,7 @@
         <div class="audio-status" id="audio-sync-status">RHYTHM SYNC: STANDBY</div>
       </div>
       <div class="hud-actions">
+        <button class="pause-btn song-end-btn" id="song-end-btn" style="display:none;" onclick="songEndedByUser()">🎵 曲が終わった</button>
         <button class="pause-btn" onclick="finishGame()">終了 / 結果へ</button>
       </div>
     </div>
@@ -1016,6 +1030,58 @@
   const urlInputEl = document.getElementById('media-url-input');
   const urlPreviewEl = document.getElementById('url-extracted-preview');
 
+  /* 「3:45」「1:02:30」「3分45秒」「225（秒）」などを ms に変換。不正なら 0 */
+  function parseLengthInput(raw) {
+    if (!raw) return 0;
+    let t = String(raw).trim().replace(/[０-９：]/g, ch => ch === '：' ? ':' : String.fromCharCode(ch.charCodeAt(0) - 0xFEE0));
+    let sec = 0;
+    let m;
+    if ((m = t.match(/^(\d{1,2}):(\d{1,2}):(\d{1,2})$/))) {
+      sec = (+m[1]) * 3600 + (+m[2]) * 60 + (+m[3]);
+    } else if ((m = t.match(/^(\d{1,3}):(\d{1,2})$/))) {
+      sec = (+m[1]) * 60 + (+m[2]);
+    } else if ((m = t.match(/^(?:(\d+)\s*分)?\s*(?:(\d+)\s*秒?)?$/)) && (m[1] || m[2])) {
+      sec = (+(m[1] || 0)) * 60 + (+(m[2] || 0));
+    } else if ((m = t.match(/^(\d+)$/))) {
+      sec = +m[1];
+    }
+    if (!isFinite(sec) || sec < 10 || sec > 3600) return 0;
+    return sec * 1000;
+  }
+
+  /* ==================== 曲の長さの記憶（URLごとに自動保存） ==================== */
+  const SONG_LEN_KEY = 'wing_song_lengths_v1';
+
+  function songKey(url) {
+    try {
+      const u = new URL(url);
+      return (u.hostname.replace(/^www\./, '') + u.pathname).replace(/\/+$/, '');
+    } catch {
+      return String(url || '').split('?')[0];
+    }
+  }
+  function loadSongLengths() {
+    try { return JSON.parse(localStorage.getItem(SONG_LEN_KEY) || '{}') || {}; } catch { return {}; }
+  }
+  function getSavedLength(url) {
+    if (!url) return 0;
+    const v = loadSongLengths()[songKey(url)];
+    return (typeof v === 'number' && v >= 10000 && v <= 3600000) ? v : 0;
+  }
+  function saveSongLength(url, ms) {
+    if (!url || !(ms >= 10000 && ms <= 3600000)) return;
+    try {
+      const all = loadSongLengths();
+      all[songKey(url)] = Math.round(ms);
+      const keys = Object.keys(all);
+      if (keys.length > 300) delete all[keys[0]];   // 古いものから削除
+      localStorage.setItem(SONG_LEN_KEY, JSON.stringify(all));
+    } catch {}
+  }
+
+  const lengthInputEl = document.getElementById('media-length-input');
+  lengthInputEl.addEventListener('input', () => { lengthInputEl.dataset.auto = ''; });
+
   function updateUrlInputSanitize() {
     const parsed = parseSharedTextAndUrl(urlInputEl.value);
     if (parsed.url) {
@@ -1027,6 +1093,18 @@
     } else {
       urlPreviewEl.textContent = '';
       config.trackTitle = 'URL_DEMO';
+    }
+    // 保存済みの曲の長さがあれば自動入力（手入力された値は上書きしない）
+    const saved = parsed.url ? getSavedLength(parsed.url) : 0;
+    if (saved) {
+      if (!lengthInputEl.value || lengthInputEl.dataset.auto === '1') {
+        lengthInputEl.value = fmtTime(saved);
+        lengthInputEl.dataset.auto = '1';
+      }
+      urlPreviewEl.textContent += `  ⏱ 長さ ${fmtTime(saved)}（前回の記録）`;
+    } else if (lengthInputEl.dataset.auto === '1') {
+      lengthInputEl.value = '';
+      lengthInputEl.dataset.auto = '';
     }
     updateMenuBestBadge();
     return parsed.url;
@@ -2239,6 +2317,7 @@
         scheduleAutoPlayCommands(2200);
 
       } else if (mediaInfo.type === 'iframe-auto') {
+        gameState.endMode = config.manualLengthMs ? 'manual' : 'none';
         gameState.hasExternalVisual = true;
         document.getElementById('audio-sync-status').textContent = `RHYTHM SYNC: ${mediaInfo.provider.toUpperCase()}...`;
         const iframe = document.createElement('iframe');
@@ -2252,6 +2331,7 @@
         scheduleAutoPlayCommands(2200);
 
       } else {
+        gameState.endMode = config.manualLengthMs ? 'manual' : 'none';
         gameState.hasExternalVisual = true;
         document.getElementById('audio-sync-status').textContent = `AUTO DETECT: TAP PLAYER PLAY`;
         bgContainer.classList.add('awaiting-manual-play');
@@ -2285,7 +2365,30 @@
   }
   window.addEventListener('resize', resizeCanvas);
 
+  /* 再生終了を検知できない埋め込み（Pokekara等）かどうか */
+  function urlNeedsManualLength(url) {
+    if (!url) return false;
+    if (extractYouTubeID(url) && ytReady) return false;
+    const info = resolveMediaEmbedInfo(url);
+    return info.type === 'iframe-auto' || info.type === 'iframe-manual';
+  }
+
   function startGame() {
+    config.manualLengthMs = 0;
+    config.learnedMsg = '';
+    document.getElementById('song-end-btn').style.display = 'none';
+    if (config.mode === 'url') {
+      const url = updateUrlInputSanitize();
+      config.manualLengthMs = parseLengthInput(document.getElementById('media-length-input').value);
+      if (!config.manualLengthMs && url) config.manualLengthMs = getSavedLength(url);
+      else if (config.manualLengthMs && url && urlNeedsManualLength(url)) saveSongLength(url, config.manualLengthMs);
+      config.currentUrl = url || '';
+      config.learnedMsg = '';
+      if (url && urlNeedsManualLength(url) && !config.manualLengthMs) {
+        const ok = confirm('この曲は初めてなので長さが分かりません。\nそのまま開始OKです。曲が終わったら画面右上の「🎵 曲が終わった」を1回押してください。次回からこの曲は自動で終了します。\n\n開始しますか？');
+        if (!ok) return;
+      }
+    }
     ensureAudioContext();
     resizeCanvas();
     activeBgEffects = [];
@@ -2359,7 +2462,7 @@
     silenceUnknownMs: 8000,   // 長さ不明：無音がこの時間続いたら終了
     silenceNearEndMs: 10000,  // 長さ既知：残り20秒以内でこの時間無音なら終了
     silenceAbsoluteMs: 40000, // どんな場合でもこの時間無音なら終了
-    unknownMaxPlayMs: 12 * 60 * 1000, // 長さ不明の最大プレイ時間
+    unknownMaxPlayMs: 9 * 60 * 1000,  // 長さ不明の最大プレイ時間
     idleNoAnalyserMs: 90000   // 音を解析できない外部プレイヤーで無操作が続いた場合
   };
 
@@ -2374,7 +2477,11 @@
   }
 
   /* 現在の曲の長さ(dur)と再生位置(pos)をms単位で返す。不明なら dur=0 */
+  const MANUAL_END_LATENCY_MS = 1500; // 再生開始の検知遅れ分（この分だけ早めに「再生開始」とみなす）
   function getPlaybackTimes() {
+    if (gameState.endMode === 'manual') {
+      return { dur: config.manualLengthMs, pos: gameState.playedMs - MANUAL_END_LATENCY_MS };
+    }
     if (gameState.endMode === 'demo') {
       return { dur: gameState.duration, pos: gameState.playedMs };
     }
@@ -2421,6 +2528,16 @@
     const { dur, pos, el } = getPlaybackTimes();
     if (dur > 0) w.knownDurMs = dur;
 
+    // 長さ不明の埋め込みプレイヤー：終了ボタンで手動終了する旨を表示
+    if (!w.durShown && gameState.endMode === 'none' && gameState.playedMs > 1500) {
+      w.durShown = true;
+      const st0 = document.getElementById('audio-sync-status');
+      if (st0) st0.textContent += '  (曲が終わったら右上ボタン)';
+      if (config.mode === 'url' && config.currentUrl) {
+        document.getElementById('song-end-btn').style.display = '';
+      }
+    }
+
     // 再生開始と同時に把握した曲の長さをHUDに表示
     if (!w.durShown && w.knownDurMs > 0 && gameState.endMode !== 'demo') {
       w.durShown = true;
@@ -2439,7 +2556,7 @@
       if (el && el.paused && dur > 0 && pos >= dur - 600) return fail('paused at end');
 
       // 再生位置が進まない（バッファ待ちで固まった等）
-      if (!gameState.mediaPaused) {
+      if (!gameState.mediaPaused && gameState.endMode !== 'manual') {
         if (Math.abs(pos - w.lastPos) < 1) w.stallMs += step; else w.stallMs = 0;
         const nearEnd = dur > 0 && pos >= dur * 0.9;
         if (w.stallMs >= (nearEnd ? WATCH_LIMITS.stallNearEndMs : WATCH_LIMITS.stallMs)) return fail('stalled');
@@ -2479,6 +2596,18 @@
   /* ==================== 曲の終了判定（再生が最後まで終わったときだけ終了） ==================== */
   let lastEndCheckAt = 0;
 
+  /* 「曲が終わった」ボタン：その曲の長さを記録して終了（次回から自動終了） */
+  function songEndedByUser() {
+    if (!gameState.isPlaying) return;
+    const len = gameState.playedMs - MANUAL_END_LATENCY_MS;
+    if (config.currentUrl && len >= 20000) {
+      saveSongLength(config.currentUrl, len);
+      config.learnedMsg = `⏱ 曲の長さ ${fmtTime(len)} を記録しました。次回から自動で終了します`;
+    }
+    document.getElementById('song-end-btn').style.display = 'none';
+    markMediaEnded();
+  }
+
   function markMediaEnded() {
     if (!gameState.isPlaying || gameState.mediaEnded) return;
     gameState.mediaEnded = true;
@@ -2497,6 +2626,9 @@
 
   /* 曲の残り時間(ms)。不明な場合は Infinity */
   function getMediaRemainingMs() {
+    if (gameState.endMode === 'manual') {
+      return Math.max(0, config.manualLengthMs - (gameState.playedMs - MANUAL_END_LATENCY_MS));
+    }
     if (gameState.endMode === 'demo') {
       return Math.max(0, gameState.duration - gameState.playedMs);
     }
@@ -2520,6 +2652,10 @@
     if (gameState.mediaEnded) return;
     if (gameState.endMode === 'demo') {
       if (gameState.playedMs >= gameState.duration) markMediaEnded();
+      return;
+    }
+    if (gameState.endMode === 'manual') {
+      if (gameState.playedMs - MANUAL_END_LATENCY_MS >= config.manualLengthMs) markMediaEnded();
       return;
     }
     if (now - lastEndCheckAt < 250) return;
@@ -3594,7 +3730,10 @@
 
     document.getElementById('res-rank').textContent = rank;
     document.getElementById('res-score').textContent = finalScore.toLocaleString();
-    document.getElementById('res-best-tag').textContent = isNewBest ? '★ NEW HIGH SCORE! ★' : '';
+    document.getElementById('res-best-tag').textContent =
+      (isNewBest ? '★ NEW HIGH SCORE! ★' : '') + (config.learnedMsg ? (isNewBest ? '\n' : '') + config.learnedMsg : '');
+    document.getElementById('res-best-tag').style.whiteSpace = 'pre-line';
+    document.getElementById('song-end-btn').style.display = 'none';
     document.getElementById('stat-perfect').textContent = gameState.stats.perfect;
     document.getElementById('stat-great').textContent = gameState.stats.great;
     document.getElementById('stat-good').textContent = gameState.stats.good;
