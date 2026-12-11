@@ -407,6 +407,12 @@
     from { transform: scale(1); }
     to { transform: scale(1.08); }
   }
+  @keyframes scorePop {
+    0% { transform: scale(1); }
+    25% { transform: scale(1.55); color: #fff; text-shadow: 0 0 18px #ffe600, 0 0 34px #ff2a85; }
+    100% { transform: scale(1); }
+  }
+  .score-val.score-pop { animation: scorePop 0.7s ease-out; transform-origin: left center; }
   .score-val {
     font-family: 'Fredoka One', cursive;
     font-size: 1.25rem;
@@ -2048,6 +2054,10 @@
   function setupMediaAndStart() {
     stopAllMedia();
     gameState.duration = 90000;
+    gameState.endMode = 'none';      // 'media'=再生終了で終了 / 'yt'=YouTube終了で終了 / 'demo'=デモ時間 / 'none'=自動終了なし
+    gameState.mediaEnded = false;
+    gameState.mediaEndedAt = 0;
+    gameState.playedMs = 0;
     gameState.audioReactive = false;
     gameState.playbackConfirmed = false;
     gameState.playbackConfirmedAt = 0;
@@ -2059,6 +2069,7 @@
         alert('音声ファイルが未選択のため、デモモード（45秒）で開始します！');
         config.trackTitle = 'DEMO_FILE';
         gameState.duration = 45000;
+        gameState.endMode = 'demo';
         gameState.hasExternalVisual = false;
         onPlaybackAutoDetected(`STAGE: ${currentAutoBg.name}`);
         return;
@@ -2066,6 +2077,7 @@
 
       if (config.fileIsVideo) {
         gameState.hasExternalVisual = true;
+        gameState.endMode = 'media';
         document.getElementById('audio-sync-status').textContent = 'RHYTHM SYNC: VIDEO DETECTING...';
         const video = document.createElement('video');
         video.id = 'bg-video';
@@ -2086,7 +2098,7 @@
         video.onpause = () => {
           if (!video.ended) gameState.mediaPaused = true;
         };
-        video.onended = () => finishGame();
+        video.onended = () => markMediaEnded();
         video.play().then(() => {
           initAudioAnalyser(video);
           onPlaybackAutoDetected('RHYTHM SYNC: LOCAL VIDEO ACTIVE');
@@ -2097,6 +2109,7 @@
       // スマホ内の音声ファイル（MP3/WAV等）は映像がないため自動ランダム背景を有効化
       gameState.hasExternalVisual = false;
       document.getElementById('audio-sync-status').textContent = `STAGE: ${currentAutoBg.name}`;
+      gameState.endMode = 'media';
       localAudio.src = config.fileUrl;
       localAudio.onloadedmetadata = () => {
         if (localAudio.duration && isFinite(localAudio.duration)) {
@@ -2110,7 +2123,7 @@
       localAudio.onpause = () => {
         if (!localAudio.ended) gameState.mediaPaused = true;
       };
-      localAudio.onended = () => finishGame();
+      localAudio.onended = () => markMediaEnded();
 
       localAudio.play().then(() => {
         initAudioAnalyser(localAudio);
@@ -2125,6 +2138,7 @@
         alert('有効なURLが見つからないため、デモモード（45秒）で開始します！');
         config.trackTitle = 'DEMO_URL';
         gameState.duration = 45000;
+        gameState.endMode = 'demo';
         gameState.hasExternalVisual = false;
         onPlaybackAutoDetected(`STAGE: ${currentAutoBg.name}`);
         return;
@@ -2133,6 +2147,7 @@
       const ytId = extractYouTubeID(url);
       if (ytId && ytReady) {
         gameState.hasExternalVisual = true;
+        gameState.endMode = 'yt';
         document.getElementById('audio-sync-status').textContent = 'RHYTHM SYNC: WAITING YT PLAY...';
         const div = document.createElement('div');
         div.id = 'yt-player';
@@ -2152,7 +2167,7 @@
               } else if (e.data === YT.PlayerState.PAUSED || e.data === YT.PlayerState.BUFFERING) {
                 gameState.mediaPaused = true;
               } else if (e.data === YT.PlayerState.ENDED) {
-                finishGame();
+                markMediaEnded();
               }
             }
           }
@@ -2166,6 +2181,7 @@
       if (mediaInfo.type === 'direct-audio') {
         gameState.hasExternalVisual = false;
         document.getElementById('audio-sync-status').textContent = `STAGE: ${currentAutoBg.name}`;
+        gameState.endMode = 'media';
         localAudio.src = mediaInfo.url;
         localAudio.onloadedmetadata = () => {
           if (localAudio.duration && isFinite(localAudio.duration)) {
@@ -2179,7 +2195,7 @@
         localAudio.onpause = () => {
           if (!localAudio.ended) gameState.mediaPaused = true;
         };
-        localAudio.onended = () => finishGame();
+        localAudio.onended = () => markMediaEnded();
         localAudio.play().then(() => {
           initAudioAnalyser(localAudio);
           onPlaybackAutoDetected(`STAGE: ${currentAutoBg.name}`);
@@ -2188,6 +2204,7 @@
 
       } else if (mediaInfo.type === 'direct-video') {
         gameState.hasExternalVisual = true;
+        gameState.endMode = 'media';
         document.getElementById('audio-sync-status').textContent = 'RHYTHM SYNC: AUTO DETECTING...';
         const video = document.createElement('video');
         video.id = 'bg-video';
@@ -2209,7 +2226,7 @@
         video.onpause = () => {
           if (!video.ended) gameState.mediaPaused = true;
         };
-        video.onended = () => finishGame();
+        video.onended = () => markMediaEnded();
 
         video.play().then(() => {
           initAudioAnalyser(video);
@@ -2296,11 +2313,24 @@
       lastSpawnTime: performance.now(),
       startTime: performance.now(),
       duration: 90000,
+      endMode: 'none',
+      mediaEnded: false,
+      mediaEndedAt: 0,
+      playedMs: 0,
+      rings: [],
+      beams: [],
+      fxQueue: [],
+      scoreBanner: null,
+      screenFlash: 0,
+      shake: 0,
+      hitGlow: 0,
+      nextMilestoneIdx: 0,
       audioReactive: false,
       prevEnergy: 0,
       currentEnergy: 0.2,
       lastBeatTime: performance.now()
     };
+    canvas.style.transform = '';
     updateHud();
     setupMediaAndStart();
     beginLoop();
@@ -2311,7 +2341,70 @@
     gameLoop(performance.now());
   }
 
+  /* ==================== 曲の終了判定（再生が最後まで終わったときだけ終了） ==================== */
+  let lastEndCheckAt = 0;
+
+  function markMediaEnded() {
+    if (!gameState.isPlaying || gameState.mediaEnded) return;
+    gameState.mediaEnded = true;
+    gameState.mediaEndedAt = performance.now();
+    gameState.scoreBanner = { text: 'FINISH!', sub: 'MUSIC COMPLETE', tier: 2, life: 1.0 };
+    gameState.screenFlash = 0.6;
+    playMilestoneSE(1);
+  }
+
+  function getActiveMediaEl() {
+    const v = document.getElementById('bg-video');
+    if (v) return v;
+    if (localAudio && localAudio.getAttribute('src')) return localAudio;
+    return null;
+  }
+
+  /* 曲の残り時間(ms)。不明な場合は Infinity */
+  function getMediaRemainingMs() {
+    if (gameState.endMode === 'demo') {
+      return Math.max(0, gameState.duration - gameState.playedMs);
+    }
+    if (gameState.endMode === 'media') {
+      const el = getActiveMediaEl();
+      if (el && isFinite(el.duration) && el.duration > 0) {
+        return Math.max(0, (el.duration - el.currentTime) * 1000);
+      }
+    }
+    if (gameState.endMode === 'yt' && ytPlayer && typeof ytPlayer.getDuration === 'function') {
+      try {
+        const d = ytPlayer.getDuration();
+        const t = ytPlayer.getCurrentTime();
+        if (d > 0) return Math.max(0, (d - t) * 1000);
+      } catch {}
+    }
+    return Infinity;
+  }
+
+  function checkMediaEnd(now) {
+    if (gameState.mediaEnded) return;
+    if (gameState.endMode === 'demo') {
+      if (gameState.playedMs >= gameState.duration) markMediaEnded();
+      return;
+    }
+    if (now - lastEndCheckAt < 250) return;
+    lastEndCheckAt = now;
+
+    if (gameState.endMode === 'media') {
+      const el = getActiveMediaEl();
+      if (el && (el.ended || (isFinite(el.duration) && el.duration > 1 && el.currentTime >= el.duration - 0.05))) {
+        markMediaEnded();
+      }
+    } else if (gameState.endMode === 'yt' && ytPlayer && typeof ytPlayer.getPlayerState === 'function') {
+      try {
+        if (ytPlayer.getPlayerState() === 0) markMediaEnded();
+      } catch {}
+    }
+  }
+
   function spawnNotesFromAudio(now) {
+    if (gameState.mediaEnded) return;
+    if (getMediaRemainingMs() < 350) return;
     if (!gameState.playbackConfirmed || gameState.mediaPaused) return;
     if (now - gameState.playbackConfirmedAt < 1100) return;
 
@@ -2548,6 +2641,237 @@
     });
   }
 
+  /* ==================== タップ演出・スコア到達演出 ==================== */
+  const SCORE_MILESTONES = [10000, 30000, 50000, 100000, 150000, 200000, 300000, 400000, 500000, 700000, 1000000];
+
+  function milestoneValue(i) {
+    const L = SCORE_MILESTONES;
+    return i < L.length ? L[i] : L[L.length - 1] + (i - L.length + 1) * 500000;
+  }
+
+  /* タップ（ヒット）時の演出：リング・光の柱・キラキラ。コンボが増えるほど派手に */
+  function spawnTapFx(type, x, y, laneIndex) {
+    const theme = SKIN_PALETTES[config.skin][config.lanes][laneIndex] || { note: '#ffffff' };
+    const col = type === 'PERFECT' ? '#ffe600' : type === 'GREAT' ? '#38bdf8' : '#4ade80';
+    const c = gameState.combo;
+    const power = 1 + (c >= 50 ? 1 : 0) + (c >= 100 ? 1 : 0) + (c >= 200 ? 1 : 0);
+
+    gameState.hitGlow = 1;
+    gameState.rings.push({ x, y, r: 6, max: (type === 'PERFECT' ? 72 : 54) + power * 12, life: 1, color: col, width: 4 });
+    if (type === 'PERFECT') {
+      gameState.rings.push({ x, y, r: 2, max: 46 + power * 8, life: 1, color: theme.note, width: 3 });
+    }
+    gameState.beams.push({ lane: laneIndex, life: 1, color: theme.note });
+
+    const stars = (type === 'PERFECT' ? 5 : 3) + power * 2;
+    const starColors = [col, '#ffffff', theme.note];
+    for (let i = 0; i < stars; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 2 + Math.random() * 5.5;
+      gameState.particles.push({
+        x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 2.2,
+        life: 1.0, decay: 1.7, g: 0.12, shape: 'star', rot: Math.random() * 3,
+        size: 4 + Math.random() * 4 + power, color: starColors[i % starColors.length]
+      });
+    }
+    // 高コンボ時は上方向へ光の粒が噴き上がる
+    if (power >= 3 && type === 'PERFECT') {
+      for (let i = 0; i < 6; i++) {
+        gameState.particles.push({
+          x: x + (Math.random() - 0.5) * 30, y, vx: (Math.random() - 0.5) * 1.5, vy: -(5 + Math.random() * 5),
+          life: 1.0, decay: 1.4, g: 0.1, shape: 'dot', size: 3 + Math.random() * 2, color: '#ffffff'
+        });
+      }
+    }
+  }
+
+  function spawnFirework(x, y, color, count = 42) {
+    for (let i = 0; i < count; i++) {
+      const ang = (Math.PI * 2 * i) / count + Math.random() * 0.15;
+      const spd = 2.5 + Math.random() * 6.5;
+      gameState.particles.push({
+        x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
+        life: 1.0, decay: 0.8 + Math.random() * 0.4, g: 0.1, drag: 0.985,
+        shape: i % 4 === 0 ? 'star' : 'dot', rot: Math.random() * 3,
+        size: 3 + Math.random() * 4, color: i % 5 === 0 ? '#ffffff' : color
+      });
+    }
+  }
+
+  function spawnConfetti(w, count) {
+    const pal = ['#ff2a85', '#ffe600', '#38bdf8', '#a855f7', '#4ade80', '#ffffff', '#ff9800'];
+    for (let i = 0; i < count; i++) {
+      gameState.particles.push({
+        x: Math.random() * w, y: -10 - Math.random() * 120,
+        vx: (Math.random() - 0.5) * 3, vy: 2 + Math.random() * 4,
+        life: 1.0, decay: 0.33, g: 0.05, drag: 0.995, shape: 'confetti',
+        rot: Math.random() * 6, vRot: (Math.random() - 0.5) * 0.3,
+        size: 6 + Math.random() * 6, color: pal[i % pal.length]
+      });
+    }
+  }
+
+  function playMilestoneSE(tier) {
+    if (!config.keySE) return;
+    try {
+      const a = ensureAudioContext();
+      const t0 = a.currentTime;
+      const seq = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+      const n = 3 + tier;
+      for (let i = 0; i < n; i++) {
+        const f = seq[i % seq.length] * (i >= seq.length ? 2 : 1);
+        const osc = a.createOscillator();
+        const g = a.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(f, t0 + i * 0.07);
+        g.gain.setValueAtTime(0.0001, t0 + i * 0.07);
+        g.gain.exponentialRampToValueAtTime(0.1, t0 + i * 0.07 + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.001, t0 + i * 0.07 + 0.38);
+        osc.connect(g); g.connect(a.destination);
+        osc.start(t0 + i * 0.07);
+        osc.stop(t0 + i * 0.07 + 0.4);
+      }
+    } catch {}
+  }
+
+  /* スコアが節目に到達したときの派手な演出（段階が上がるほど豪華） */
+  function triggerScoreMilestone(value, idx) {
+    const tier = idx < 3 ? 1 : idx < 7 ? 2 : 3;
+    const w = canvas.width, h = canvas.height;
+    const words = ['', 'NICE!', 'GREAT!!', 'AMAZING!!!'];
+
+    gameState.scoreBanner = { text: `${value.toLocaleString()} PTS`, sub: words[tier], tier, life: 1.0 };
+    gameState.screenFlash = [0, 0.3, 0.5, 0.85][tier];
+    gameState.shake = tier >= 2 ? (tier === 3 ? 1.0 : 0.55) : 0;
+    playMilestoneSE(tier);
+
+    const hud = document.getElementById('hud-score');
+    hud.classList.remove('score-pop');
+    void hud.offsetWidth;
+    hud.classList.add('score-pop');
+
+    const colors = ['#ff2a85', '#ffe600', '#38bdf8', '#a855f7', '#4ade80', '#ff9800'];
+    const bursts = [0, 2, 4, 7][tier];
+    for (let i = 0; i < bursts; i++) {
+      gameState.fxQueue.push({
+        delay: i * 0.16,
+        fn: () => spawnFirework(w * (0.15 + Math.random() * 0.7), h * (0.12 + Math.random() * 0.4),
+                                colors[Math.floor(Math.random() * colors.length)], 36 + tier * 10)
+      });
+    }
+    if (tier >= 2) {
+      gameState.fxQueue.push({ delay: 0, fn: () => spawnConfetti(w, tier === 3 ? 130 : 70) });
+      for (let r = 0; r < 3; r++) {
+        gameState.rings.push({ x: w * 0.5, y: h * 0.42, r: 10 + r * 18, max: Math.max(w, h) * (0.55 + r * 0.12),
+                               life: 1, color: r % 2 ? '#ff2a85' : '#ffe600', width: 6, fast: true });
+      }
+    }
+  }
+
+  function checkScoreMilestone() {
+    let guard = 0;
+    while (guard++ < 5 && gameState.score >= milestoneValue(gameState.nextMilestoneIdx)) {
+      triggerScoreMilestone(milestoneValue(gameState.nextMilestoneIdx), gameState.nextMilestoneIdx);
+      gameState.nextMilestoneIdx++;
+    }
+  }
+
+  /* リング・演出キュー・フラッシュ・バナー・画面揺れの描画（最前面） */
+  function drawScoreFx(c, w, h, dt) {
+    // 演出キュー
+    for (let i = gameState.fxQueue.length - 1; i >= 0; i--) {
+      const q = gameState.fxQueue[i];
+      q.delay -= dt;
+      if (q.delay <= 0) { gameState.fxQueue.splice(i, 1); q.fn(); }
+    }
+
+    // 広がるリング（遠近感を出すため縦に潰した楕円）
+    for (let i = gameState.rings.length - 1; i >= 0; i--) {
+      const r = gameState.rings[i];
+      r.r += (r.max - r.r) * Math.min(1, dt * (r.fast ? 4 : 9)) + dt * 20;
+      r.life -= dt * (r.fast ? 1.3 : 3.0);
+      if (r.life <= 0) { gameState.rings.splice(i, 1); continue; }
+      c.save();
+      c.globalAlpha = Math.max(0, r.life);
+      c.strokeStyle = r.color; c.shadowColor = r.color; c.shadowBlur = 12;
+      c.lineWidth = r.width * Math.max(0.4, r.life);
+      c.beginPath();
+      c.ellipse(r.x, r.y, r.r, r.fast ? r.r : r.r * 0.42, 0, 0, Math.PI * 2);
+      c.stroke();
+      c.restore();
+    }
+
+    // 画面フラッシュ
+    if (gameState.screenFlash > 0) {
+      c.save();
+      c.globalAlpha = Math.min(1, gameState.screenFlash) * 0.55;
+      c.fillStyle = '#fff4b0';
+      c.fillRect(0, 0, w, h);
+      c.restore();
+      gameState.screenFlash = Math.max(0, gameState.screenFlash - dt * 1.8);
+    }
+
+    // バナー（スコア到達／FINISH）
+    const b = gameState.scoreBanner;
+    if (b) {
+      b.life -= dt * 0.5;
+      if (b.life <= 0) {
+        gameState.scoreBanner = null;
+      } else {
+        const age = 1 - b.life;
+        const pop = age < 0.1 ? 0.3 + (age / 0.1) * 0.95 : age < 0.18 ? 1.25 - ((age - 0.1) / 0.08) * 0.25 : 1;
+        const alpha = b.life < 0.22 ? b.life / 0.22 : 1;
+        let fs = Math.min(w * 0.1, 56) * (1 + b.tier * 0.12);
+        c.save();
+        c.globalAlpha = alpha;
+        c.translate(w * 0.5, h * 0.3);
+        c.scale(pop, pop);
+        c.textAlign = 'center';
+        c.lineJoin = 'round';
+        c.font = `900 ${fs}px "Fredoka One", "M PLUS Rounded 1c", sans-serif`;
+        const mw = c.measureText(b.text).width;
+        if (mw > w * 0.88) {
+          fs *= (w * 0.88) / mw;
+          c.font = `900 ${fs}px "Fredoka One", "M PLUS Rounded 1c", sans-serif`;
+        }
+        const g = c.createLinearGradient(0, -fs, 0, fs * 0.3);
+        if (b.tier >= 3) {
+          const hue = (fancyTime * 220) % 360;
+          g.addColorStop(0, `hsl(${hue}, 100%, 65%)`);
+          g.addColorStop(0.5, `hsl(${(hue + 80) % 360}, 100%, 62%)`);
+          g.addColorStop(1, `hsl(${(hue + 160) % 360}, 100%, 65%)`);
+        } else {
+          g.addColorStop(0, '#fff7a8'); g.addColorStop(0.5, '#ffe600'); g.addColorStop(1, b.tier === 2 ? '#ff2a85' : '#ff9800');
+        }
+        c.shadowColor = b.tier >= 2 ? '#ff2a85' : '#ffb300';
+        c.shadowBlur = 22;
+        c.strokeStyle = 'rgba(40, 0, 60, 0.9)';
+        c.lineWidth = fs * 0.16;
+        c.strokeText(b.text, 0, 0);
+        c.fillStyle = g;
+        c.fillText(b.text, 0, 0);
+        if (b.sub) {
+          const sf = fs * 0.55;
+          c.font = `900 ${sf}px "Fredoka One", "M PLUS Rounded 1c", sans-serif`;
+          c.shadowBlur = 12;
+          c.lineWidth = sf * 0.18;
+          c.strokeText(b.sub, 0, fs * 0.82);
+          c.fillStyle = '#ffffff';
+          c.fillText(b.sub, 0, fs * 0.82);
+        }
+        c.restore();
+      }
+    }
+
+    // 画面揺れ
+    if (gameState.shake > 0) {
+      const m = gameState.shake * 9;
+      canvas.style.transform = `translate(${((Math.random() - 0.5) * m).toFixed(1)}px, ${((Math.random() - 0.5) * m).toFixed(1)}px)`;
+      gameState.shake = Math.max(0, gameState.shake - dt * 2.2);
+      if (gameState.shake === 0) canvas.style.transform = '';
+    }
+  }
+
   function updateFever(dt, addGauge) {
     if (gameState.isFever) {
       gameState.feverTimer -= dt;
@@ -2613,11 +2937,14 @@
       addJudgementEffect('MISS', '#f87171', x, y);
     }
 
+    if (type !== 'MISS') spawnTapFx(type, x, y, laneIndex);
+
     if (gameState.combo > gameState.maxCombo) {
       gameState.maxCombo = gameState.combo;
     }
     checkCombo50Milestone();
     updateHud();
+    checkScoreMilestone();
   }
 
   /* ==================== タッチ＆スライド操作（最大2点同時・スライド追従対応） ==================== */
@@ -2761,11 +3088,18 @@
     const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
     lastFrameTime = now;
 
-    if (gameState.playbackConfirmed && !gameState.mediaPaused) {
-      if (now - gameState.startTime >= gameState.duration) {
+    if (gameState.mediaEnded) {
+      // 曲が最後まで再生された：残りのノーツが流れ切るのを待ってから結果へ
+      const sinceEnd = now - gameState.mediaEndedAt;
+      const travelMs = 1000 / (DIFF_SETTINGS[config.difficulty].baseProgSpeed * config.speedMult);
+      const noteLeft = gameState.notes.some(n => !n.completed);
+      if ((sinceEnd >= 900 && !noteLeft) || sinceEnd >= travelMs + 1400) {
         finishGame();
         return;
       }
+    } else if (gameState.playbackConfirmed && !gameState.mediaPaused) {
+      gameState.playedMs += dt * 1000;
+      checkMediaEnd(now);
       updateFever(dt, 0);
       spawnNotesFromAudio(now);
     }
@@ -2832,6 +3166,27 @@
       ctx.globalAlpha = gameState.lanePressed[i] ? 0.55 : 0.24;
       ctx.fill();
       ctx.globalAlpha = 1.0;
+    }
+
+    // タップ時にレーンを駆け上がる光の柱
+    for (let bi = gameState.beams.length - 1; bi >= 0; bi--) {
+      const bm = gameState.beams[bi];
+      bm.life -= dt * 3.0;
+      if (bm.life <= 0) { gameState.beams.splice(bi, 1); continue; }
+      const bT = getLaneBoundsAtP(0, bm.lane);
+      const bH = getLaneBoundsAtP(1.0, bm.lane);
+      const grad = ctx.createLinearGradient(0, hitY, 0, topY);
+      grad.addColorStop(0, bm.color);
+      grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, bm.life) * 0.6;
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(bT.x1, bT.y); ctx.lineTo(bT.x2, bT.y);
+      ctx.lineTo(bH.x2, bH.y); ctx.lineTo(bH.x1, bH.y);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
     }
 
     const bTopEnd = getLaneBoundsAtP(0, config.lanes);
@@ -3013,8 +3368,9 @@
     ctx.save();
     ctx.strokeStyle = gameState.isFever ? '#ffe600' : palette.line;
     ctx.shadowColor = ctx.strokeStyle;
-    ctx.shadowBlur = 14;
-    ctx.lineWidth = 5;
+    gameState.hitGlow = Math.max(0, (gameState.hitGlow || 0) - dt * 5);
+    ctx.shadowBlur = 14 + gameState.hitGlow * 22;
+    ctx.lineWidth = 5 + gameState.hitGlow * 6;
     ctx.beginPath();
     ctx.moveTo(getLaneBoundsAtP(1.0, 0).x1, hitY);
     ctx.lineTo(getLaneBoundsAtP(1.0, config.lanes - 1).x2, hitY);
@@ -3040,10 +3396,19 @@
     // 6. 火花パーティクル描画
     for (let i = gameState.particles.length - 1; i >= 0; i--) {
       const p = gameState.particles[i];
-      p.x += p.vx; p.y += p.vy; p.vy += 0.25; p.life -= dt * 2.2;
+      if (p.drag) { p.vx *= p.drag; p.vy *= p.drag; }
+      p.x += p.vx; p.y += p.vy; p.vy += (p.g !== undefined ? p.g : 0.25); p.life -= dt * (p.decay || 2.2);
+      if (p.vRot) p.rot += p.vRot;
       if (p.life <= 0) { gameState.particles.splice(i, 1); continue; }
-      ctx.globalAlpha = p.life; ctx.fillStyle = p.color;
-      ctx.beginPath(); ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = Math.min(1, p.life * (p.shape === 'confetti' ? 2 : 1)); ctx.fillStyle = p.color;
+      if (p.shape === 'star') {
+        drawFourPointSparkle(ctx, p.x, p.y, p.size * 1.8 * (0.4 + p.life * 0.6), p.rot || 0, p.color);
+      } else if (p.shape === 'confetti') {
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot || 0);
+        ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2); ctx.restore();
+      } else {
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2); ctx.fill();
+      }
       ctx.globalAlpha = 1.0;
     }
 
@@ -3057,6 +3422,9 @@
       ctx.fillStyle = j.color; ctx.strokeStyle = '#000'; ctx.lineWidth = 3.5;
       ctx.strokeText(j.text, j.x, j.y); ctx.fillText(j.text, j.x, j.y); ctx.restore();
     }
+
+    // 8. リング・フラッシュ・スコア到達バナー・画面揺れ
+    drawScoreFx(ctx, w, h, dt);
 
     animFrameId = requestAnimationFrame(gameLoop);
   }
@@ -3076,7 +3444,9 @@
   }
 
   function finishGame() {
+    if (!gameState.isPlaying) return;
     gameState.isPlaying = false;
+    canvas.style.transform = '';
     if (animFrameId) cancelAnimationFrame(animFrameId);
     stopAllMedia();
 
