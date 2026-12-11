@@ -312,7 +312,12 @@
     align-items: center;
     justify-content: center;
   }
-  #bg-video, #yt-player {
+  #bg-media-container.interactive-media {
+    pointer-events: auto;
+    opacity: 0.65;
+    z-index: 4;
+  }
+  #bg-video, #yt-player, #external-embed-frame {
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -344,6 +349,7 @@
     align-items: flex-start;
     z-index: 5;
     pointer-events: none;
+    gap: 8px;
   }
   .score-box {
     background: rgba(15, 10, 35, 0.75);
@@ -401,8 +407,14 @@
     color: #a5b4fc;
     margin-top: 3px;
   }
-  .pause-btn {
+  .hud-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
     pointer-events: auto;
+  }
+  .pause-btn {
     background: rgba(255, 255, 255, 0.18);
     border: 1px solid rgba(255, 255, 255, 0.35);
     color: #fff;
@@ -410,6 +422,21 @@
     border-radius: 10px;
     font-size: 0.76rem;
     font-weight: bold;
+    cursor: pointer;
+  }
+  .force-play-btn {
+    background: rgba(16, 185, 129, 0.85);
+    border: 1px solid #6ee7b7;
+    color: #fff;
+    padding: 5px 10px;
+    border-radius: 8px;
+    font-size: 0.7rem;
+    font-weight: bold;
+    cursor: pointer;
+    display: none;
+  }
+  .force-play-btn.visible {
+    display: inline-block;
   }
 
   /* ==================== 4. リザルト画面 ==================== */
@@ -583,7 +610,7 @@
 
       <div class="menu-col">
         <div class="menu-box" style="flex:1; display:flex; flex-direction:column; justify-content:center;">
-          <span class="menu-label">🎵 ゲームモード（無音判定＆リズム連動）</span>
+          <span class="menu-label">🎵 ゲームモード（再生確認＆無音抑制）</span>
           <div class="btn-group" id="mode-group">
             <button class="select-btn active" data-val="file">スマホ内音声</button>
             <button class="select-btn" data-val="url">URL読み込み</button>
@@ -594,13 +621,13 @@
               📁 タップしてMP3 / WAV等を選択
             </label>
             <input type="file" id="audio-file-input" accept="audio/*,video/*">
-            <div class="url-note">※タップ／長押し半透明帯／左右スライド対応。無音時は自動スキップします。</div>
+            <div class="url-note">※再生確認後にゲーム開始し、無音区間ではノーツ生成を抑制します。</div>
           </div>
 
           <div id="mode-url-area" class="source-area" style="display:none;">
-            <input type="text" id="media-url-input" class="url-input" placeholder="文章やURLを貼り付け（余計な文字は自動除外）">
+            <input type="text" id="media-url-input" class="url-input" placeholder="文章やURLを貼り付け（自動再生コマンド送信対応）">
             <div class="url-extracted" id="url-extracted-preview"></div>
-            <div class="url-note">※余計な文字が混ざっていても自動で https:// 部分を抽出・補正します。</div>
+            <div class="url-note">※接続と同時に再生コマンドを送信し、再生確認後にゲームを開始します。</div>
           </div>
         </div>
       </div>
@@ -627,7 +654,10 @@
         </div>
         <div class="audio-status" id="audio-sync-status">RHYTHM SYNC: STANDBY</div>
       </div>
-      <button class="pause-btn" onclick="finishGame()">終了 / 結果へ</button>
+      <div class="hud-actions">
+        <button class="pause-btn" onclick="finishGame()">終了 / 結果へ</button>
+        <button class="force-play-btn" id="force-play-btn" onclick="triggerManualPlayStart()">▶ 再生コマンド送信</button>
+      </div>
     </div>
   </div>
 
@@ -679,6 +709,9 @@
 
   let gameState = {
     isPlaying: false,
+    playbackConfirmed: false, // 実再生が確認できたか
+    playbackConfirmedAt: 0, // 再生確認が取れた時刻
+    mediaPaused: false,
     score: 0,
     combo: 0,
     maxCombo: 0,
@@ -692,7 +725,7 @@
     judgements: [],
     lanePressed: [],
     laneFlash: [],
-    touchLaneMap: new Map(), // identifier -> laneIndex
+    touchLaneMap: new Map(),
     lastSpawnTime: 0,
     startTime: 0,
     duration: 90000,
@@ -782,18 +815,15 @@
     }
   };
 
-  // 進行度 t (0.0=奥の上端 〜 1.0=手前の判定ライン) ベースの速度設定
   const DIFF_SETTINGS = {
-    easy:   { baseProgSpeed: 0.72, minGap: 520, onsetDelta: 0.085, silenceThresh: 0.018, doubleChance: 0.15, longChance: 0.25, slideChance: 0.22, durMin: 0.34, durMax: 0.56 },
-    normal: { baseProgSpeed: 1.02, minGap: 350, onsetDelta: 0.065, silenceThresh: 0.015, doubleChance: 0.32, longChance: 0.30, slideChance: 0.30, durMin: 0.36, durMax: 0.62 },
-    hard:   { baseProgSpeed: 1.35, minGap: 230, onsetDelta: 0.048, silenceThresh: 0.012, doubleChance: 0.48, longChance: 0.34, slideChance: 0.36, durMin: 0.38, durMax: 0.68 }
+    easy:   { baseProgSpeed: 0.72, minGap: 520, onsetDelta: 0.085, silenceThresh: 0.022, doubleChance: 0.15, longChance: 0.25, slideChance: 0.22, durMin: 0.34, durMax: 0.56 },
+    normal: { baseProgSpeed: 1.02, minGap: 350, onsetDelta: 0.065, silenceThresh: 0.018, doubleChance: 0.32, longChance: 0.30, slideChance: 0.30, durMin: 0.36, durMax: 0.62 },
+    hard:   { baseProgSpeed: 1.35, minGap: 230, onsetDelta: 0.048, silenceThresh: 0.015, doubleChance: 0.48, longChance: 0.34, slideChance: 0.36, durMin: 0.38, durMax: 0.68 }
   };
 
   /* ==================== 「ハ」の字（台形パースペクティブ）座標計算 ==================== */
   function getPerspectiveGeometry(w, h) {
     const isLandscape = w > h;
-
-    // 縦画面・横画面それぞれの画面サイズに合わせて奥行き・横幅を最適化
     const topY = isLandscape ? Math.max(46, h * 0.09) : Math.max(82, h * 0.13);
     const hitY = isLandscape ? h - Math.max(54, h * 0.14) : h - Math.max(115, h * 0.18);
     const bottomY = h;
@@ -806,7 +836,6 @@
       ? Math.min(w * 0.74, 760)
       : Math.min(w * 0.94, 480);
 
-    // 進行度 p (0=上端, 1=判定ライン, >1=判定ライン通過後〜画面下端)
     function getLaneBoundsAtP(p, laneIndex) {
       const topLeft = (w - topWidth) * 0.5;
       const botLeft = (w - bottomWidth) * 0.5;
@@ -819,7 +848,6 @@
       return { x1, x2, cx: (x1 + x2) * 0.5, w: laneW, y };
     }
 
-    // 画面X座標（判定ライン付近）から最も近いレーン番号を返す（スライド操作用）
     function getNearestLaneAtX(clientX) {
       const botLeft = (w - bottomWidth) * 0.5;
       const laneW = bottomWidth / config.lanes;
@@ -974,13 +1002,13 @@
       document.getElementById('audio-sync-status').textContent = 'RHYTHM SYNC: AUDIO WAVE ACTIVE';
     } catch {
       gameState.audioReactive = false;
-      document.getElementById('audio-sync-status').textContent = 'RHYTHM SYNC: AUTO BEAT MODE';
+      document.getElementById('audio-sync-status').textContent = 'RHYTHM SYNC: PLAY VERIFIED';
     }
   }
 
   function analyzeAudioFrame() {
     if (!gameState.audioReactive || !analyser || !freqData) {
-      return { energy: 0.3, onset: 0, isSilent: false };
+      return { energy: 0.25, onset: 0, isSilent: false };
     }
     analyser.getByteFrequencyData(freqData);
 
@@ -1273,11 +1301,13 @@
     }
   });
 
-  /* ==================== メディア読み込み・再生管理 ==================== */
+  /* ==================== メディア読み込み・再生確認＆自動再生コマンド送信管理 ==================== */
   const localAudio = document.getElementById('local-audio-player');
   const bgContainer = document.getElementById('bg-media-container');
   let ytPlayer = null;
   let ytReady = false;
+  let playCommandTimers = [];
+  let playbackPollTimer = null;
 
   const tag = document.createElement('script');
   tag.src = "https://www.youtube.com/iframe_api";
@@ -1292,9 +1322,191 @@
     return (match && match[2].length === 11) ? match[2] : null;
   }
 
+  function resolveMediaEmbedInfo(rawUrl) {
+    if (/\.(mp3|wav|ogg|m4a|aac|flac)(\?.*)?$/i.test(rawUrl)) {
+      return { type: 'direct-audio', url: rawUrl };
+    }
+    if (/\.(mp4|webm|mov|m3u8)(\?.*)?$/i.test(rawUrl)) {
+      return { type: 'direct-video', url: rawUrl };
+    }
+
+    const vimeoMatch = rawUrl.match(/vimeo\.com\/(?:video\/)?(\d+)/i);
+    if (vimeoMatch) {
+      return {
+        type: 'iframe',
+        url: `https://player.vimeo.com/video/${vimeoMatch[1]}?autoplay=1&autopause=0&playsinline=1`,
+        provider: 'vimeo'
+      };
+    }
+
+    if (/soundcloud\.com\//i.test(rawUrl)) {
+      return {
+        type: 'iframe',
+        url: `https://w.soundcloud.com/player/?url=${encodeURIComponent(rawUrl)}&auto_play=true&visual=true`,
+        provider: 'soundcloud'
+      };
+    }
+
+    const dmMatch = rawUrl.match(/(?:dailymotion\.com\/video\/|dai\.ly\/)([a-zA-Z0-9]+)/i);
+    if (dmMatch) {
+      return {
+        type: 'iframe',
+        url: `https://www.dailymotion.com/embed/video/${dmMatch[1]}?autoplay=1&mute=0`,
+        provider: 'dailymotion'
+      };
+    }
+
+    const nicoMatch = rawUrl.match(/nicovideo\.jp\/watch\/([a-z]{2}\d+)/i);
+    if (nicoMatch) {
+      return {
+        type: 'iframe',
+        url: `https://embed.nicovideo.jp/watch/${nicoMatch[1]}?autoplay=1`,
+        provider: 'niconico'
+      };
+    }
+
+    try {
+      const u = new URL(rawUrl);
+      if (!u.searchParams.has('autoplay')) u.searchParams.set('autoplay', '1');
+      if (!u.searchParams.has('auto_play')) u.searchParams.set('auto_play', 'true');
+      if (!u.searchParams.has('playsinline')) u.searchParams.set('playsinline', '1');
+      return { type: 'iframe', url: u.toString(), provider: 'generic' };
+    } catch {
+      return { type: 'iframe', url: rawUrl, provider: 'generic' };
+    }
+  }
+
+  // 再生が実際に始まったことを確認してからゲーム開始（ノーツ生成・ゲームタイマー開始）
+  function confirmPlaybackAndStartGame(labelText) {
+    if (!gameState.isPlaying) return;
+    gameState.mediaPaused = false;
+
+    if (!gameState.playbackConfirmed) {
+      gameState.playbackConfirmed = true;
+      gameState.playbackConfirmedAt = performance.now();
+      gameState.startTime = performance.now();
+      gameState.lastSpawnTime = performance.now();
+      gameState.lastBeatTime = performance.now();
+      if (labelText) {
+        document.getElementById('audio-sync-status').textContent = labelText;
+      }
+    }
+  }
+
+  function sendUniversalPlayCommand(isManualClick = false) {
+    if (!gameState.isPlaying) return;
+    ensureAudioContext();
+
+    if (localAudio && localAudio.src && localAudio.paused) {
+      localAudio.play().then(() => {
+        initAudioAnalyser(localAudio);
+        confirmPlaybackAndStartGame('RHYTHM SYNC: AUDIO PLAYING');
+      }).catch(() => {});
+    }
+
+    const bgVideo = document.getElementById('bg-video');
+    if (bgVideo && bgVideo.paused) {
+      bgVideo.muted = false;
+      bgVideo.play().then(() => {
+        initAudioAnalyser(bgVideo);
+        confirmPlaybackAndStartGame('RHYTHM SYNC: VIDEO PLAYING');
+      }).catch(() => {
+        bgVideo.muted = true;
+        bgVideo.play().then(() => {
+          setTimeout(() => { bgVideo.muted = false; }, 150);
+          initAudioAnalyser(bgVideo);
+          confirmPlaybackAndStartGame('RHYTHM SYNC: VIDEO PLAYING');
+        }).catch(() => {});
+      });
+    }
+
+    if (ytPlayer && typeof ytPlayer.playVideo === 'function') {
+      try {
+        ytPlayer.unMute();
+        ytPlayer.playVideo();
+      } catch {}
+    }
+
+    const extFrame = document.getElementById('external-embed-frame');
+    if (extFrame && extFrame.contentWindow) {
+      const win = extFrame.contentWindow;
+      const payloads = [
+        JSON.stringify({ event: 'command', func: 'playVideo', args: [] }),
+        JSON.stringify({ event: 'command', func: 'unMute', args: [] }),
+        JSON.stringify({ method: 'play' }),
+        JSON.stringify({ method: 'setVolume', value: 1 }),
+        { type: 'play' },
+        { action: 'play' },
+        { command: 'play' },
+        'play'
+      ];
+      payloads.forEach(msg => {
+        try { win.postMessage(msg, '*'); } catch {}
+      });
+
+      try {
+        const doc = extFrame.contentDocument || win.document;
+        if (doc) {
+          doc.querySelectorAll('video, audio').forEach(el => {
+            el.muted = false;
+            el.play().then(() => {
+              confirmPlaybackAndStartGame('RHYTHM SYNC: EMBED MEDIA PLAYING');
+            }).catch(() => {});
+          });
+          const playBtn = doc.querySelector(
+            'button[aria-label*="Play" i], button[aria-label*="再生"], .ytp-large-play-button, .play-button, [data-testid="play-button"]'
+          );
+          if (playBtn) playBtn.click();
+        }
+      } catch {}
+    }
+
+    if (isManualClick) {
+      confirmPlaybackAndStartGame('RHYTHM SYNC: PLAY TRIGGERED');
+    }
+  }
+
+  function triggerManualPlayStart() {
+    sendUniversalPlayCommand(true);
+  }
+
+  function clearMediaTimers() {
+    playCommandTimers.forEach(id => clearTimeout(id));
+    playCommandTimers = [];
+    if (playbackPollTimer) {
+      clearInterval(playbackPollTimer);
+      playbackPollTimer = null;
+    }
+  }
+
+  function scheduleAutoPlayCommands(allowFallbackStartAfterMs = 2500) {
+    clearMediaTimers();
+    [120, 500, 1200, 2200, 3600].forEach(delay => {
+      const id = setTimeout(() => {
+        if (gameState.isPlaying && !gameState.playbackConfirmed) {
+          sendUniversalPlayCommand(false);
+        }
+      }, delay);
+      playCommandTimers.push(id);
+    });
+
+    // 外部iframe等でクロスオリジンにより再生完了イベントを返さないサイト向けのフォールバック確認
+    if (allowFallbackStartAfterMs > 0) {
+      const fallbackId = setTimeout(() => {
+        if (gameState.isPlaying && !gameState.playbackConfirmed) {
+          confirmPlaybackAndStartGame('RHYTHM SYNC: COMMAND SENT / START');
+        }
+      }, allowFallbackStartAfterMs);
+      playCommandTimers.push(fallbackId);
+    }
+  }
+
   function stopAllMedia() {
+    clearMediaTimers();
     localAudio.pause();
     bgContainer.innerHTML = '';
+    bgContainer.classList.remove('interactive-media');
+    document.getElementById('force-play-btn').classList.remove('visible');
     if (ytPlayer && typeof ytPlayer.destroy === 'function') {
       ytPlayer.destroy();
       ytPlayer = null;
@@ -1305,27 +1517,41 @@
     stopAllMedia();
     gameState.duration = 90000;
     gameState.audioReactive = false;
+    gameState.playbackConfirmed = false;
+    gameState.playbackConfirmedAt = 0;
+    gameState.mediaPaused = false;
 
     if (config.mode === 'file') {
       if (!config.fileUrl) {
         alert('音声ファイルが未選択のため、デモモード（45秒）で開始します！');
         config.trackTitle = 'DEMO_FILE';
         gameState.duration = 45000;
-        document.getElementById('audio-sync-status').textContent = 'RHYTHM SYNC: DEMO MODE';
-        beginLoop();
+        confirmPlaybackAndStartGame('RHYTHM SYNC: DEMO MODE');
         return;
       }
+
+      document.getElementById('audio-sync-status').textContent = 'RHYTHM SYNC: WAITING AUDIO PLAY...';
       localAudio.src = config.fileUrl;
       localAudio.onloadedmetadata = () => {
         if (localAudio.duration && isFinite(localAudio.duration)) {
           gameState.duration = localAudio.duration * 1000;
         }
       };
+      localAudio.onplaying = () => {
+        initAudioAnalyser(localAudio);
+        confirmPlaybackAndStartGame('RHYTHM SYNC: AUDIO WAVE ACTIVE');
+      };
+      localAudio.onpause = () => {
+        if (!localAudio.ended) gameState.mediaPaused = true;
+      };
       localAudio.onended = () => finishGame();
+
       localAudio.play().then(() => {
         initAudioAnalyser(localAudio);
-      }).catch(() => {});
-      beginLoop();
+        confirmPlaybackAndStartGame('RHYTHM SYNC: AUDIO WAVE ACTIVE');
+      }).catch(() => {
+        document.getElementById('audio-sync-status').textContent = 'RHYTHM SYNC: TAP SCREEN TO PLAY';
+      });
 
     } else if (config.mode === 'url') {
       const url = updateUrlInputSanitize();
@@ -1333,20 +1559,22 @@
         alert('有効なURLが見つからないため、デモモード（45秒）で開始します！');
         config.trackTitle = 'DEMO_URL';
         gameState.duration = 45000;
-        document.getElementById('audio-sync-status').textContent = 'RHYTHM SYNC: DEMO MODE';
-        beginLoop();
+        confirmPlaybackAndStartGame('RHYTHM SYNC: DEMO MODE');
         return;
       }
 
+      const forceBtn = document.getElementById('force-play-btn');
+      forceBtn.classList.add('visible');
+
       const ytId = extractYouTubeID(url);
       if (ytId && ytReady) {
-        document.getElementById('audio-sync-status').textContent = 'RHYTHM SYNC: YT VIDEO + BEAT';
+        document.getElementById('audio-sync-status').textContent = 'RHYTHM SYNC: WAITING YT PLAY...';
         const div = document.createElement('div');
         div.id = 'yt-player';
         bgContainer.appendChild(div);
         ytPlayer = new YT.Player('yt-player', {
           videoId: ytId,
-          playerVars: { autoplay: 1, controls: 0, modestbranding: 1, playsinline: 1, rel: 0 },
+          playerVars: { autoplay: 1, controls: 0, modestbranding: 1, playsinline: 1, rel: 0, enablejsapi: 1 },
           events: {
             onReady: (e) => {
               e.target.playVideo();
@@ -1354,15 +1582,51 @@
               if (d > 0) gameState.duration = d * 1000;
             },
             onStateChange: (e) => {
-              if (e.data === YT.PlayerState.ENDED) finishGame();
+              if (e.data === YT.PlayerState.PLAYING) {
+                confirmPlaybackAndStartGame('RHYTHM SYNC: YT PLAYING');
+              } else if (e.data === YT.PlayerState.PAUSED || e.data === YT.PlayerState.BUFFERING) {
+                gameState.mediaPaused = true;
+              } else if (e.data === YT.PlayerState.ENDED) {
+                finishGame();
+              }
             }
           }
         });
-        beginLoop();
-      } else {
+        scheduleAutoPlayCommands(3500);
+        return;
+      }
+
+      const mediaInfo = resolveMediaEmbedInfo(url);
+
+      if (mediaInfo.type === 'direct-audio') {
+        document.getElementById('audio-sync-status').textContent = 'RHYTHM SYNC: WAITING STREAM PLAY...';
+        localAudio.src = mediaInfo.url;
+        localAudio.onloadedmetadata = () => {
+          if (localAudio.duration && isFinite(localAudio.duration)) {
+            gameState.duration = localAudio.duration * 1000;
+          }
+        };
+        localAudio.onplaying = () => {
+          initAudioAnalyser(localAudio);
+          confirmPlaybackAndStartGame('RHYTHM SYNC: STREAM PLAYING');
+        };
+        localAudio.onpause = () => {
+          if (!localAudio.ended) gameState.mediaPaused = true;
+        };
+        localAudio.onended = () => finishGame();
+        localAudio.play().then(() => {
+          initAudioAnalyser(localAudio);
+          confirmPlaybackAndStartGame('RHYTHM SYNC: STREAM PLAYING');
+        }).catch(() => {
+          document.getElementById('audio-sync-status').textContent = 'RHYTHM SYNC: TAP TO START PLAY';
+        });
+        scheduleAutoPlayCommands(2500);
+
+      } else if (mediaInfo.type === 'direct-video') {
+        document.getElementById('audio-sync-status').textContent = 'RHYTHM SYNC: WAITING VIDEO PLAY...';
         const video = document.createElement('video');
         video.id = 'bg-video';
-        video.src = url;
+        video.src = mediaInfo.url;
         video.playsInline = true;
         video.autoplay = true;
         video.crossOrigin = 'anonymous';
@@ -1373,13 +1637,35 @@
             gameState.duration = video.duration * 1000;
           }
         };
+        video.onplaying = () => {
+          initAudioAnalyser(video);
+          confirmPlaybackAndStartGame('RHYTHM SYNC: VIDEO PLAYING');
+        };
+        video.onpause = () => {
+          if (!video.ended) gameState.mediaPaused = true;
+        };
         video.onended = () => finishGame();
+
         video.play().then(() => {
           initAudioAnalyser(video);
+          confirmPlaybackAndStartGame('RHYTHM SYNC: VIDEO PLAYING');
         }).catch(() => {
-          document.getElementById('audio-sync-status').textContent = 'RHYTHM SYNC: FALLBACK BEAT';
+          sendUniversalPlayCommand(false);
         });
-        beginLoop();
+        scheduleAutoPlayCommands(2500);
+
+      } else {
+        document.getElementById('audio-sync-status').textContent = `RHYTHM SYNC: CONNECTING ${mediaInfo.provider.toUpperCase()}...`;
+        const iframe = document.createElement('iframe');
+        iframe.id = 'external-embed-frame';
+        iframe.src = mediaInfo.url;
+        iframe.allow = 'autoplay; fullscreen; encrypted-media; picture-in-picture';
+        iframe.setAttribute('playsinline', '1');
+        iframe.onload = () => {
+          sendUniversalPlayCommand(false);
+        };
+        bgContainer.appendChild(iframe);
+        scheduleAutoPlayCommands(2200);
       }
     }
   }
@@ -1406,6 +1692,9 @@
 
     gameState = {
       isPlaying: true,
+      playbackConfirmed: false,
+      playbackConfirmedAt: 0,
+      mediaPaused: false,
       score: 0,
       combo: 0,
       maxCombo: 0,
@@ -1429,51 +1718,65 @@
     };
     updateHud();
     setupMediaAndStart();
+    beginLoop();
   }
 
   function beginLoop() {
-    gameState.startTime = performance.now();
-    gameState.lastSpawnTime = performance.now();
-    gameState.lastBeatTime = performance.now();
     if (animFrameId) cancelAnimationFrame(animFrameId);
     gameLoop(performance.now());
   }
 
-  // ノーツ生成（通常タップ / ロングトーン長押し / 左右スライド）
+  // ノーツ生成（再生確認後＆無音区間抑制＆交差/同一レーン着地完全防止）
   function spawnNotesFromAudio(now) {
+    // 再生が確認されるまで、または一時停止中はブロックを一切生成しない
+    if (!gameState.playbackConfirmed || gameState.mediaPaused) return;
+
+    // 再生確認直後の出だし無音区間（約1.4秒）はノーツ生成を抑える
+    if (now - gameState.playbackConfirmedAt < 1400) return;
+
     const diff = DIFF_SETTINGS[config.difficulty];
     const elapsedSinceSpawn = now - gameState.lastSpawnTime;
     if (elapsedSinceSpawn < diff.minGap) return;
 
-    const { energy, onset, isSilent } = analyzeAudioFrame();
-    if (gameState.audioReactive && isSilent) {
-      return;
-    }
-
-    let shouldSpawn = false;
     if (gameState.audioReactive) {
+      const { energy, onset, isSilent } = analyzeAudioFrame();
+      // 無音状態時はブロックを生成しない
+      if (isSilent) {
+        return;
+      }
+      let shouldSpawn = false;
       if (onset >= diff.onsetDelta) {
         shouldSpawn = true;
       } else if (energy > diff.silenceThresh * 1.8 && elapsedSinceSpawn >= diff.minGap * 1.65) {
         shouldSpawn = true;
       }
+      if (!shouldSpawn) return;
+
+      gameState.lastSpawnTime = now;
+      createNonConflictingNotes(diff, onset);
     } else {
-      const bpmInterval = config.difficulty === 'easy' ? 640 : config.difficulty === 'normal' ? 440 : 300;
-      if (now - gameState.lastBeatTime >= bpmInterval) {
-        shouldSpawn = true;
-        gameState.lastBeatTime = now;
-      }
+      // 波形解析が取得できない外部メディア等の場合は出だし・無音休符を交えて控えめに生成
+      const bpmInterval = config.difficulty === 'easy' ? 760 : config.difficulty === 'normal' ? 540 : 380;
+      if (now - gameState.lastBeatTime < bpmInterval) return;
+      gameState.lastBeatTime = now;
+
+      // 約25%の確率で無音休符区間としてスキップ
+      if (Math.random() < 0.25) return;
+
+      gameState.lastSpawnTime = now;
+      createNonConflictingNotes(diff, 0);
     }
+  }
 
-    if (!shouldSpawn) return;
-    gameState.lastSpawnTime = now;
-
-    // すでに長押し/スライド帯が上部に展開中のレーンを除外
+  function createNonConflictingNotes(diff, onset) {
     const busyLanes = new Set();
     gameState.notes.forEach(n => {
-      if ((n.type === 'long' || n.type === 'slide') && (n.headP - n.durP) < 0.35) {
-        busyLanes.add(n.startLane);
-        busyLanes.add(n.endLane);
+      if ((n.type === 'long' || n.type === 'slide') && (n.headP - n.durP) < 0.38) {
+        const minL = Math.min(n.startLane, n.endLane);
+        const maxL = Math.max(n.startLane, n.endLane);
+        for (let l = minL; l <= maxL; l++) {
+          busyLanes.add(l);
+        }
       }
     });
 
@@ -1485,42 +1788,75 @@
 
     const doubleProb = diff.doubleChance + (onset > 0.14 ? 0.15 : 0);
     const count = (availableLanes.length >= 2 && Math.random() < doubleProb) ? 2 : 1;
-    const groupId = count === 2 ? (now + Math.random()) : null;
+    const groupId = count === 2 ? (performance.now() + Math.random()) : null;
 
-    for (let c = 0; c < count; c++) {
-      const idx = Math.floor(Math.random() * availableLanes.length);
-      const startLane = availableLanes.splice(idx, 1)[0];
+    if (count === 1) {
+      const startLane = availableLanes[Math.floor(Math.random() * availableLanes.length)];
+      const spec = buildNonConflictingNoteSpec(startLane, 0, config.lanes - 1, busyLanes, diff);
+      pushNoteFromSpec(spec, null);
+    } else {
+      availableLanes.sort((a, b) => a - b);
+      const splitIdx = 1 + Math.floor(Math.random() * (availableLanes.length - 1));
+      const leftCandidates = availableLanes.slice(0, splitIdx);
+      const rightCandidates = availableLanes.slice(splitIdx);
 
-      const roll = Math.random();
-      let type = 'tap';
-      let endLane = startLane;
-      let durP = 0;
+      const leftStart = leftCandidates[Math.floor(Math.random() * leftCandidates.length)];
+      const rightStart = rightCandidates[Math.floor(Math.random() * rightCandidates.length)];
 
-      if (roll < diff.longChance) {
+      const leftSpec = buildNonConflictingNoteSpec(leftStart, 0, rightStart - 1, busyLanes, diff);
+      const leftMaxUsed = Math.max(leftSpec.startLane, leftSpec.endLane);
+
+      const rightSpec = buildNonConflictingNoteSpec(rightStart, leftMaxUsed + 1, config.lanes - 1, busyLanes, diff);
+
+      pushNoteFromSpec(leftSpec, groupId);
+      pushNoteFromSpec(rightSpec, groupId);
+    }
+  }
+
+  function buildNonConflictingNoteSpec(startLane, allowedMin, allowedMax, busyLanes, diff) {
+    const roll = Math.random();
+    let type = 'tap';
+    let endLane = startLane;
+    let durP = 0;
+
+    if (roll < diff.longChance) {
+      type = 'long';
+      durP = diff.durMin + Math.random() * (diff.durMax - diff.durMin);
+    } else if (roll < diff.longChance + diff.slideChance && allowedMax > allowedMin) {
+      const validTargets = [];
+      [-1, 1].forEach(dir => {
+        const cand = startLane + dir;
+        if (cand >= allowedMin && cand <= allowedMax && cand !== startLane && !busyLanes.has(cand)) {
+          validTargets.push(cand);
+        }
+      });
+
+      if (validTargets.length > 0) {
+        type = 'slide';
+        endLane = validTargets[Math.floor(Math.random() * validTargets.length)];
+        durP = diff.durMin + Math.random() * (diff.durMax - diff.durMin);
+      } else {
         type = 'long';
         durP = diff.durMin + Math.random() * (diff.durMax - diff.durMin);
-      } else if (roll < diff.longChance + diff.slideChance && config.lanes >= 2) {
-        type = 'slide';
-        // 左右どちらかに1〜2レーン移動するスライドノーツ（画像2右側のイメージ）
-        const dir = startLane === 0 ? 1 : (startLane === config.lanes - 1 ? -1 : (Math.random() < 0.5 ? -1 : 1));
-        const step = Math.min(config.lanes - 1, Math.max(0, startLane + dir));
-        endLane = step !== startLane ? step : (startLane === 0 ? 1 : startLane - 1);
-        durP = diff.durMin + Math.random() * (diff.durMax - diff.durMin);
       }
-
-      gameState.notes.push({
-        type: type,          // 'tap' | 'long' | 'slide'
-        startLane: startLane,
-        endLane: endLane,
-        currentLane: startLane,
-        headP: 0.0,        // 先端の進行度 (0.0=上端, 1.0=判定ライン)
-        durP: durP,          // 帯の長さ（進行度差）
-        groupId: groupId,
-        hit: false,
-        holding: false,
-        completed: false
-      });
     }
+
+    return { type, startLane, endLane, durP };
+  }
+
+  function pushNoteFromSpec(spec, groupId) {
+    gameState.notes.push({
+      type: spec.type,
+      startLane: spec.startLane,
+      endLane: spec.endLane,
+      currentLane: spec.startLane,
+      headP: 0.0,
+      durP: spec.durP,
+      groupId: groupId,
+      hit: false,
+      holding: false,
+      completed: false
+    });
   }
 
   function spawnSparks(x, y, color, count = 18) {
@@ -1621,14 +1957,20 @@
     if (!gameState.isPlaying) return;
     e.preventDefault();
 
+    if (e.type === 'touchstart') {
+      if (!gameState.playbackConfirmed && config.mode === 'url') {
+        confirmPlaybackAndStartGame('RHYTHM SYNC: PLAY STARTED ON TOUCH');
+      } else {
+        sendUniversalPlayCommand(false);
+      }
+    }
+
     const rect = canvas.getBoundingClientRect();
     const geom = getPerspectiveGeometry(canvas.width, canvas.height);
 
-    // 同時に押せるのは2つまで
     const activeTouches = Array.from(e.touches).slice(0, 2);
     const activeIds = new Set(activeTouches.map(t => t.identifier));
 
-    // 離れた指を解除
     for (const id of Array.from(gameState.touchLaneMap.keys())) {
       if (!activeIds.has(id)) {
         gameState.touchLaneMap.delete(id);
@@ -1645,13 +1987,11 @@
       newPressed[lane] = true;
 
       if (prevLane === undefined) {
-        // 新規タップ開始
         gameState.touchLaneMap.set(touch.identifier, lane);
         gameState.laneFlash[lane] = 1.0;
         const b = geom.getLaneBoundsAtP(1.0, lane);
         checkNoteTap(lane, b.cx, geom.hitY);
       } else if (prevLane !== lane) {
-        // 指を左右にスライド移動中
         gameState.touchLaneMap.set(touch.identifier, lane);
         gameState.laneFlash[lane] = 1.0;
         handleSlideMove(lane, geom);
@@ -1664,7 +2004,6 @@
   function handleSlideMove(newLane, geom) {
     for (const n of gameState.notes) {
       if (n.type === 'slide' && n.holding && !n.completed) {
-        // スライド進行度に応じて期待されるレーン位置へ近づいたか判定
         const span = Math.max(0.05, n.durP);
         const holdProgress = Math.min(1, Math.max(0, (n.headP - 1.0) / span));
         const expectedLane = Math.round(n.startLane + (n.endLane - n.startLane) * holdProgress);
@@ -1683,9 +2022,13 @@
   canvas.addEventListener('touchend', syncTouches, { passive: false });
   canvas.addEventListener('touchcancel', syncTouches, { passive: false });
 
-  // PCマウス確認用
   canvas.addEventListener('mousedown', (e) => {
     if (!gameState.isPlaying) return;
+    if (!gameState.playbackConfirmed && config.mode === 'url') {
+      confirmPlaybackAndStartGame('RHYTHM SYNC: PLAY STARTED ON CLICK');
+    } else {
+      sendUniversalPlayCommand(false);
+    }
     const geom = getPerspectiveGeometry(canvas.width, canvas.height);
     const lane = geom.getNearestLaneAtX(e.clientX);
     gameState.lanePressed[lane] = true;
@@ -1742,7 +2085,7 @@
     }
   }
 
-  /* ==================== メイン描画ループ（ハの字レーン・半透明ロング帯・スライド帯） ==================== */
+  /* ==================== メイン描画ループ ==================== */
   let lastFrameTime = performance.now();
 
   function gameLoop(now) {
@@ -1750,13 +2093,16 @@
     const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
     lastFrameTime = now;
 
-    if (now - gameState.startTime >= gameState.duration) {
-      finishGame();
-      return;
+    // 再生確認後のみ経過時間を進行させる
+    if (gameState.playbackConfirmed && !gameState.mediaPaused) {
+      if (now - gameState.startTime >= gameState.duration) {
+        finishGame();
+        return;
+      }
+      updateFever(dt, 0);
+      spawnNotesFromAudio(now);
     }
 
-    updateFever(dt, 0);
-    spawnNotesFromAudio(now);
     updateAndDrawBgEffects(dt);
 
     const geom = getPerspectiveGeometry(canvas.width, canvas.height);
@@ -1784,7 +2130,6 @@
     ctx.fill();
     ctx.clip();
 
-    // 各レーンの光るビームと区切り線（「ハ」の字に広がるライン）
     for (let i = 0; i < config.lanes; i++) {
       const bTop = getLaneBoundsAtP(0, i);
       const bHit = getLaneBoundsAtP(1.0, i);
@@ -1803,7 +2148,6 @@
         gameState.laneFlash[i] = Math.max(0, gameState.laneFlash[i] - dt * 4.5);
       }
 
-      // レーン境界線
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
       ctx.lineWidth = 1.5;
       ctx.beginPath();
@@ -1811,7 +2155,6 @@
       ctx.lineTo(bBot.x1, bBot.y);
       ctx.stroke();
 
-      // 判定ラインより手前のタッチパッドゾーン（鍵盤風）
       ctx.beginPath();
       ctx.moveTo(bHit.x1, bHit.y + 4);
       ctx.lineTo(bHit.x2, bHit.y + 4);
@@ -1824,7 +2167,6 @@
       ctx.globalAlpha = 1.0;
     }
 
-    // 右端境界線
     const bTopEnd = getLaneBoundsAtP(0, config.lanes);
     const bBotEnd = getLaneBoundsAtP(1.25, config.lanes);
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
@@ -1833,7 +2175,17 @@
     ctx.lineTo(bBotEnd.x1, bBotEnd.y);
     ctx.stroke();
 
-    // 2. コンボ表示（レーン中央）
+    // 再生確認待ち表示
+    if (!gameState.playbackConfirmed) {
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.font = 'bold 0.95rem "M PLUS Rounded 1c", sans-serif';
+      ctx.fillStyle = '#ffe600';
+      ctx.fillText('再生確認中... 再生開始後にブロックが流れます', w * 0.5, (topY + hitY) * 0.52);
+      ctx.restore();
+    }
+
+    // 2. コンボ表示
     if (gameState.combo >= 2) {
       ctx.save();
       ctx.textAlign = 'center';
@@ -1869,22 +2221,22 @@
       }
     });
 
-    // 4. ノーツ更新＆描画（通常「ー」・長押し半透明帯・左右スライド帯）
+    // 4. ノーツ更新＆描画
     for (let i = gameState.notes.length - 1; i >= 0; i--) {
       const n = gameState.notes[i];
-      n.headP += progSpeed * dt;
+      if (gameState.playbackConfirmed && !gameState.mediaPaused) {
+        n.headP += progSpeed * dt;
+      }
 
       const tailP = Math.max(0, n.headP - n.durP);
       const startTheme = theme[n.startLane];
       const endTheme = theme[n.endLane];
 
-      // 長押し（long）＆ スライド（slide）の半透明区間描画（画像1・2イメージ）
       if ((n.type === 'long' || n.type === 'slide') && !n.completed) {
         const activeFrontP = n.holding ? Math.max(tailP, 1.0) : Math.max(0, n.headP);
         const activeBackP = tailP;
 
         if (activeFrontP > activeBackP) {
-          // 進行度に沿ってスライド位置を補間する関数
           const getLaneAtProgress = (p) => {
             if (n.type !== 'slide') return n.startLane;
             const span = Math.max(0.05, n.durP);
@@ -1924,24 +2276,29 @@
           }
           ctx.fill();
 
-          // 区間エッジの縁取りライン
           ctx.strokeStyle = n.holding ? '#ffe600' : endTheme.note;
           ctx.lineWidth = 2;
           ctx.stroke();
         }
 
-        // 長押し・スライド継続中の判定
-        if (n.holding) {
-          const anyFingerDown = gameState.lanePressed.some(Boolean);
-          if (anyFingerDown) {
+        if (n.holding && gameState.playbackConfirmed && !gameState.mediaPaused) {
+          const span = Math.max(0.05, n.durP);
+          const ratio = Math.min(1, Math.max(0, (n.headP - (1.0 - n.durP)) / span));
+          const curLaneFloat = n.type === 'slide'
+            ? n.startLane + (n.endLane - n.startLane) * ratio
+            : n.startLane;
+          const targetLaneNow = Math.round(curLaneFloat);
+
+          const isTargetHeld = n.type === 'slide'
+            ? (gameState.lanePressed[targetLaneNow] ||
+               gameState.lanePressed[Math.max(0, targetLaneNow - 1)] ||
+               gameState.lanePressed[Math.min(config.lanes - 1, targetLaneNow + 1)])
+            : gameState.lanePressed[n.startLane];
+
+          if (isTargetHeld) {
             gameState.score += (520 * dt) * (gameState.isFever ? 1.5 : 1.0);
             updateHud();
-            const span = Math.max(0.05, n.durP);
-            const ratio = Math.min(1, Math.max(0, (n.headP - (1.0 - n.durP)) / span));
-            const curLaneFloat = n.type === 'slide'
-              ? n.startLane + (n.endLane - n.startLane) * ratio
-              : n.startLane;
-            const bHit = getLaneBoundsAtP(1.0, Math.round(curLaneFloat));
+            const bHit = getLaneBoundsAtP(1.0, targetLaneNow);
             if (Math.random() < 0.42) {
               spawnSparks(bHit.cx, hitY, n.type === 'slide' ? '#ffe600' : endTheme.note, 2);
             }
@@ -1949,7 +2306,6 @@
               n.completed = true;
             }
           } else {
-            // 指を離した場合はMISS
             n.holding = false;
             n.completed = true;
             const bMiss = getLaneBoundsAtP(1.0, n.currentLane);
@@ -1958,7 +2314,6 @@
         }
       }
 
-      // ノーツ始点（「ー」バー）描画（未ヒットまたは長押し待ち中）
       if (!n.completed && !n.holding && n.headP >= 0 && n.headP <= 1.25) {
         const b = getLaneBoundsAtP(n.headP, n.startLane);
         const scale = 0.45 + 0.55 * n.headP;
@@ -1973,11 +2328,9 @@
         ctx.roundRect(b.x1 + padX, b.y - noteH * 0.5, Math.max(6, b.w - padX * 2), noteH, 5 * scale);
         ctx.fill();
 
-        // 中央の白いハイライトライン
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(b.x1 + padX * 2, b.y - noteH * 0.14, Math.max(4, b.w - padX * 4), noteH * 0.28);
 
-        // スライドノーツは移動先方向矢印表示
         if (n.type === 'slide') {
           const arrow = n.endLane > n.startLane ? '▶' : '◀';
           ctx.fillStyle = '#ffe600';
@@ -1988,20 +2341,18 @@
         ctx.restore();
       }
 
-      // 見逃し（MISS）判定
       if (!n.hit && !n.completed && n.headP > 1.22) {
         n.completed = true;
         const bMiss = getLaneBoundsAtP(1.0, n.startLane);
         registerHit('MISS', bMiss.cx, hitY, n.startLane);
       }
 
-      // 画面外削除
       if (n.completed || tailP > 1.35) {
         gameState.notes.splice(i, 1);
       }
     }
 
-    // 5. 判定ライン（「ハ」の字の底辺ライン）
+    // 5. 判定ライン
     ctx.save();
     ctx.strokeStyle = gameState.isFever ? '#ffe600' : palette.line;
     ctx.shadowColor = ctx.strokeStyle;
@@ -2013,7 +2364,7 @@
     ctx.stroke();
     ctx.restore();
 
-    ctx.restore(); // 台形クリップ解除
+    ctx.restore();
 
     // 6. 火花パーティクル描画
     for (let i = gameState.particles.length - 1; i >= 0; i--) {
